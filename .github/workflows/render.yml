@@ -151,6 +151,7 @@ jobs:
         working-directory: ${{ inputs.project }}
         run: |
           chmod +x finish.sh
+          mkdir -p out
           bash finish.sh "${{ inputs.title }}"
           ls -lh out/
 
