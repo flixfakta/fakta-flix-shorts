@@ -90,22 +90,19 @@ export const camAt = (f) => {
     return { pos: [H.x, 7.55, H.z + d], look: [H.x, 7.25, H.z], fov: 40, roll: 0, flash: 0, shadowAt: [H.x, 7, H.z] };
   }
   // bed
-  if (S.id === 's10') { // close-up: staring at the phone, nervous. Camera
-    // and look shift right so the glowing phone (table at x=-38.8) reads
-    // at the frame's right edge. Round-4 fix: the first version (d 3.4,
-    // look +0.55) cropped half the hero's face off the left edge — pulled
-    // back to d 3.9 and look +0.25 so the whole face stays in frame.
-    return { pos: [H.x + 0.2, 7.5, H.z + 3.9 - t * 0.15], look: [H.x + 0.25, 7.3, H.z], fov: 40, roll: 0, flash: 0, shadowAt: [H.x, 7, H.z] };
+  if (S.id === 's10') { // close-up: staring at the phone, nervous.
+    // Motion fix: tighter than the old d 3.9 — head + phone + chest in
+    // frame, legs cropped. look +0.2 keeps the face whole (the old +0.55
+    // cropped half the face off the left edge).
+    return { pos: [H.x + 0.2, 7.5, H.z + 3.4 - t * 0.15], look: [H.x + 0.2, 7.45, H.z], fov: 40, roll: 0, flash: 0, shadowAt: [H.x, 7, H.z] };
   }
   if (S.id === 's11') { // realisation: push-in + slight roll
     const d = 5.2 - t * 0.8;
     return { pos: [H.x, 7.55, H.z + d], look: [H.x, 7.25, H.z], fov: 40, roll: 2 * t, flash: 0, shadowAt: [H.x, 7, H.z] };
   }
-  if (S.id === 's13') { // typing the message: closer, look drifts to the phone (right)
-    // Round-4 fix: look +0.6 cropped the hero's left arm off the frame
-    // edge; +0.35 keeps the whole figure in while the phone still reads.
-    const d = 4.2 - t * 0.2;
-    return { pos: [H.x + 0.25, 7.5, H.z + d], look: [H.x + 0.35, 7.15, H.z], fov: 40, roll: 0, flash: 0, shadowAt: [H.x, 7, H.z] };
+  if (S.id === 's13') { // typing the message: closer, phone + face in frame
+    const d = 3.6 - t * 0.2;
+    return { pos: [H.x + 0.25, 7.5, H.z + d], look: [H.x + 0.25, 7.4, H.z], fov: 40, roll: 0, flash: 0, shadowAt: [H.x, 7, H.z] };
   }
   const d = 5.2 - t * 0.3;
   return { pos: [H.x, 7.55, H.z + d], look: [H.x, 7.25, H.z], fov: 40, roll: 0, flash: 0, shadowAt: [H.x, 7, H.z] };
@@ -122,9 +119,43 @@ export const worldAt = (f) => {
   const S = shotAt(f), H = heroPos(f);
   let expr = S.expr || 'neutral';
   if (S.id === 's13' && f >= 1475) expr = 'neutral'; // nervous -> determined
-  const hero3d = { x: H.x, z: H.z, yaw: H.yaw, walk: 0, walking: false, wave: false, expr, headYaw: 0 };
-  if (S.id === 's10') hero3d.headYaw = -0.4; // glancing toward the phone (right side)
-  if (S.id === 's3') hero3d.headYaw = 0.15 * Math.sin(f * 0.12); // laughing shake
+  // Reaction beats (motion fix): the hero holds his phone in every bedroom
+  // shot and looks AT it, not at the camera. headPitch + = down toward the
+  // phone, headYaw + = toward the phone (left hand, screen right).
+  // phoneLow 0..1 lowers the held phone; tremble shakes hand + head.
+  const hero3d = { x: H.x, z: H.z, yaw: H.yaw, walk: 0, walking: false, wave: false, expr,
+    headYaw: 0, headPitch: 0, phone: S.set === 'bed', lean: 0, tremble: 0, phoneLow: 0, laugh: false };
+  const reading = { headPitch: 0.24, headYaw: 0.28 }; // looking down at the phone
+  if (S.id === 's1' || S.id === 's4' || S.id === 's8') Object.assign(hero3d, reading);
+  if (S.id === 's3') { // laughs at the warning: head up, laughing shake
+    hero3d.laugh = true; hero3d.headPitch = -0.05; hero3d.headYaw = 0.15 * Math.sin(f * 0.12);
+  }
+  if (S.id === 's6') hero3d.headYaw = 0.3 * Math.sin(f * 0.03); // looking around the lift
+  if (S.id === 's7') { // pulls back from the phone, worried
+    hero3d.headPitch = 0.10; hero3d.lean = -0.03; hero3d.phoneLow = 0.4;
+  }
+  if (S.id === 's10') { // staring at the screen, finger trembling
+    hero3d.headPitch = 0.30; hero3d.headYaw = 0.30; hero3d.tremble = 0.012;
+  }
+  if (S.id === 's11') { // realisation: head SNAPS up from the phone
+    const t = smooth((f - S.a) / 14);
+    hero3d.headPitch = lerp(0.30, -0.14, t);
+    hero3d.headYaw = lerp(0.30, 0, t);
+    hero3d.lean = lerp(0, 0.04, t);
+    hero3d.phoneLow = t;
+  }
+  if (S.id === 's12') { // phone lowered, head up, determined
+    hero3d.headPitch = 0.02; hero3d.lean = 0.02; hero3d.phoneLow = 1;
+  }
+  if (S.id === 's13') { // typing the message, then resolves
+    hero3d.headPitch = 0.28; hero3d.headYaw = 0.28; hero3d.tremble = 0.012;
+    if (f >= 1475) {
+      const t = smooth((f - 1475) / 15);
+      hero3d.headPitch = lerp(0.28, 0.05, t);
+      hero3d.headYaw = lerp(0.28, 0, t);
+      hero3d.tremble = 0.012 * (1 - t);
+    }
+  }
   return { collapse: 0, banner: 'gone', bannerFall: 0, old: false, braceFall: 0, helmet: null, hero3d };
 };
 

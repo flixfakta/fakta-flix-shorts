@@ -362,6 +362,11 @@ const heroBones = {};   // bone name -> Bone
 const heroFace = {};    // part name -> SkinnedMesh (Brow.L/R, Mouth, Pupil.L/R, EyeWhite.L/R)
 const heroBase = {};    // part name -> { pos, rot } at load (expression deltas are relative)
 let heroLoaded = false;
+// Phone prop, parented to the LEFT hand bone once the GLB loads, so it
+// follows the arm, the breathing and the tremble. Screen is a glowing
+// plane (ndSkip, like the table phone). Visible only when the shot says
+// the hero holds it (poseHeroGLB toggles it per frame).
+const phoneHand = new THREE.Group(); phoneHand.visible = false;
 
 const ndMatSkinned = new THREE.ShaderMaterial({
   vertexShader: `
@@ -429,6 +434,29 @@ new GLTFLoader().load('./dimas.glb', (g) => {
     }
   });
   heroRoot.add(root);
+  // Attach the phone prop to the left hand bone (HandL). The hand bone
+  // points down the arm (local +Y = along the limb), so the phone hangs
+  // just below the wrist, long axis along the palm; the screen faces
+  // local +Z (tuned by stills — see phoneHand.rotation below).
+  {
+    const body = new THREE.Mesh(box(0.085, 0.165, 0.014), toon({ color: '#1c1f26' }));
+    body.castShadow = true;
+    const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.075, 0.152), phoneGlowMat);
+    scr.position.z = 0.008; scr.userData.ndSkip = true;
+    phoneHand.add(body, scr);
+    // Centre 2.5 cm past the wrist along the bone (toward the fingers):
+    // the fist sits at the phone's lower third and the screen clears it.
+    // (At -0.075 the phone sat 14 cm BEHIND the fist from the camera's
+    // side and the hand sphere hid all but a sliver of screen.)
+    phoneHand.position.set(0, 0.025, 0.015);
+    // rotation.x ≈ -120°: the phone's long axis points up-back toward
+    // the face (top leaning to him, like reading) and the glowing
+    // screen faces up-forward, so the camera sees it. (A phone held
+    // vertical with the screen square to the face shows the camera only
+    // its dark back — the tilt is what makes the screen readable.)
+    phoneHand.rotation.set(-2.1, 0, 0);
+    if (heroBones['HandL']) heroBones['HandL'].add(phoneHand);
+  }
   heroLoaded = true;
   window.__heroBones = heroBones; // debug hook: inspect bone rest orientations
   window.__heroRoot = heroRoot;
@@ -457,15 +485,23 @@ const FACE3D = {
 };
 const poseHeroGLB = (H3, f) => {
   heroRoot.visible = !!H3 && heroLoaded; if (!H3 || !heroLoaded) return;
+  if (phoneHand) phoneHand.visible = !!H3.phone;
   const walking = !!H3.walking, ph = H3.walk || 0;
+  // --- idle life (EVERY shot): breathing, sway, irregular blinks ---
+  // Breath: 4 s cycle. The chest bone scales (feet stay planted — the
+  // root never bobs, so he does not float), the spine leans with it and
+  // the head drifts slowly. All pure functions of f (deterministic).
+  const b = Math.sin(f * Math.PI * 2 / 120);
+  const B = heroBones;
+  if (B['Chest']) B['Chest'].scale.set(1 + 0.03 * b, 1 + 0.008 * b, 1 + 0.02 * b);
+  if (B['Spine']) setBoneRot(B['Spine'], 0.012 * b, 0, 0);
   // weight shift: lateral sway + side roll toward the stance leg,
   // and a slight forward lean into the step (local frame via YXZ order)
   const sway = walking ? 0.03 * Math.sin(ph) : 0;
-  heroRoot.position.set(H3.x, DECK + (walking ? Math.abs(Math.cos(ph)) * 0.04 : Math.sin(f * 0.06) * 0.012), H3.z + sway);
+  heroRoot.position.set(H3.x, DECK + (walking ? Math.abs(Math.cos(ph)) * 0.04 : 0), H3.z + sway);
   heroRoot.rotation.y = H3.yaw || 0;
-  heroRoot.rotation.x = walking ? 0.05 + 0.015 * Math.sin(ph) : 0;
-  heroRoot.rotation.z = walking ? 0.03 * Math.sin(ph) : 0;
-  const B = heroBones;
+  heroRoot.rotation.x = (H3.lean || 0) + (walking ? 0.05 + 0.015 * Math.sin(ph) : 0.008 * b + (H3.laugh ? 0.012 * Math.sin(f * 0.35) : 0));
+  heroRoot.rotation.z = walking ? 0.03 * Math.sin(ph) : 0.01 * Math.sin(f * 0.05);
   // legs: thigh swings, knee bends while the leg swings forward (shin trails),
   // ankle keeps the foot near-flat to the ground
   for (const [leg, phase] of [[['ThighL', 'ShinL', 'FootL'], ph], [['ThighR', 'ShinR', 'FootR'], ph + Math.PI]]) {
@@ -475,9 +511,10 @@ const poseHeroGLB = (H3, f) => {
     setBoneRot(B[leg[1]], -kneeBend, 0, 0);
     setBoneRot(B[leg[2]], walking ? -(thigh - kneeBend) * 0.75 + 0.25 * Math.sin(phase - 0.8) : 0, 0, 0);
   }
-  // arms: opposite swing to the same-side leg; elbow stays slightly bent
+  // arms: opposite swing to the same-side leg; elbow stays slightly bent.
+  // Idle micro-sway so the arms never hang dead still.
   for (const [arm, phase] of [[['UpperArmL', 'ForearmL'], ph], [['UpperArmR', 'ForearmR'], ph + Math.PI]]) {
-    setBoneRot(B[arm[0]], walking ? -0.35 * Math.sin(phase) : 0, 0, 0);
+    setBoneRot(B[arm[0]], walking ? -0.35 * Math.sin(phase) : 0.02 * Math.sin(f * 0.11 + (arm[0] === 'UpperArmL' ? 0 : 2)), 0, 0);
     setBoneRot(B[arm[1]], walking ? 0.30 + 0.12 * Math.max(0, Math.sin(phase)) : 0.15, 0, 0);
   }
   if (H3.wave) { // LEFT arm raised high, wiggling; right arm hangs.
@@ -488,12 +525,32 @@ const poseHeroGLB = (H3, f) => {
     setBoneRot(B['UpperArmL'], Math.sin(f * 0.45) * 0.25, 0, -2.35);
     setBoneRot(B['ForearmL'], -0.35, 0, 0);
   }
-  // head: independent yaw (turns without the body), slight tilt back on shock
+  // --- phone in the LEFT hand (screen-right side, where the bedside
+  // table is): upper arm forward and slightly out, forearm bent up so
+  // the hand sits in front of the chest, hand tilted so the glowing
+  // screen faces up toward the face/camera. phoneLow (0..1) lowers the
+  // hold (realisation / determination beats). Tremble shakes the hand
+  // and the head at ~4.5 Hz when the shot asks for it.
+  const trem = H3.tremble || 0, tremWave = trem * Math.sin(f * 0.85);
+  if (H3.phone) {
+    const low = H3.phoneLow || 0;
+    setBoneRot(B['UpperArmL'], -0.5 + 0.3 * low + 0.02 * Math.sin(f * 0.11), 0, -0.35);
+    setBoneRot(B['ForearmL'], -1.7 + 0.55 * low + 0.05 * Math.sin(f * 0.09) + tremWave, 0, 0);
+    setBoneRot(B['HandL'], 0.35, 0, 0);
+  }
+  // head: pitch + = down toward the phone, yaw + = toward the phone.
+  // Independent yaw (turns without the body) + slow sway + tremble;
+  // laugh adds a faster shake. (The old shock -0.10 tilt is gone — S11
+  // drives the pitch through H3.headPitch so the snap-up is visible.)
   const expr = H3.expr || 'neutral';
-  setBoneRot(B['Head'], expr === 'shock' ? -0.10 : 0, H3.headYaw || 0, 0);
-  // face: blink (3 frames per 90) + per-expression eyes/brows/mouth
+  const headPitch = (H3.headPitch || 0) + 0.02 * Math.sin(f * 0.07 + 1) + tremWave;
+  let headYaw = (H3.headYaw || 0) + 0.05 * Math.sin(f * 0.045) + trem * 0.5 * Math.sin(f * 0.85 + 2);
+  if (H3.laugh) headYaw += 0.12 * Math.sin(f * 0.35);
+  setBoneRot(B['Head'], headPitch, headYaw, 0);
+  // face: blink (irregular ~2.8 s / ~4.2 s cycles, 3 frames each) +
+  // per-expression eyes/brows/mouth
   const F = FACE3D[expr] || FACE3D.neutral;
-  const blink = ((f + 40) % 90) < 3 ? 0.15 : 1;
+  const blink = (((f + 13) % 83) < 3 || ((f + 47) % 127) < 3) ? 0.15 : 1;
   for (const s of ['L', 'R']) {
     const eye = heroFace['EyeWhite' + s], pup = heroFace['Pupil' + s];
     if (eye) eye.scale.set(F.eye, blink * F.eye, 1);
@@ -633,6 +690,10 @@ function worldState(S, f) {
   if (S.braceFall > 0) { const t = S.braceFall; br.position.y -= 0.5 * 9.8 * t * t * 0.55; br.position.x += t * 0.6; br.rotation.z = br.userData.r0 + t * 1.3; br.rotation.x = t * 0.5; br.visible = br.position.y > -0.4; }
   else br.visible = true;
   waterU.t.value = f / 30;
+  // Motion fix: the hero holds his phone in the bedroom shots now, so
+  // the spare phone on the bedside table is hidden — two glowing phones
+  // in one shot would read as a continuity error. (The table stays.)
+  phone.visible = false; phoneGlow.visible = false;
   poseHeroGLB(S.hero3d, f);
 }
 

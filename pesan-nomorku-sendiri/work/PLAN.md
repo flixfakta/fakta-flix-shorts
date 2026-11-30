@@ -53,6 +53,27 @@ ends f1516 (0.22 s tail). Chat message `start` = first frame of the
 All `side: 'in'`, from "Nomorku Sendiri". Later chat shots keep earlier
 messages visible above (natural chat history).
 
+## Motion fix (2026-11-30, after bos's note that Dimas "diem doang")
+Root cause: the Blender hero had NO idle motion wired in — no breathing,
+no blink, no head sway; `story.js` set `walk: 0, walking: false` and only
+S3 had a laughing head shake, so Dimas stood in his bind pose in all 8
+bedroom shots with only a slow camera creep moving the frame.
+Fix (web/main.js `poseHeroGLB` + web/story.js `worldAt`, all pure functions
+of frame): phone prop parented to the left Hand bone (glowing screen, tilted
+so the camera sees it) held up in every bedroom shot; head pitched down
+toward the phone (he looks AT it, not at the camera); breathing via the
+Chest bone (4 s cycle, feet stay planted); irregular blinks (~2.8 s / ~4.2 s);
+slow head sway + arm micro-sway; per-shot beats — S3 laugh shake, S7 worried
+pull-back, S10/S13 tremble, S11 head snaps up from the phone (0.44 s) with
+the phone lowering, S12 determined head-up, S13 resolves at f1475. The spare
+phone on the bedside table is hidden (two glowing phones = continuity error).
+Also fixed: the old S10 headYaw -0.4 looked AWAY from the phone (wrong side);
+S10/S13 cameras tightened (d 3.4 / 3.6) on phone + face. No lip-sync (kit
+cannot do it); reactions follow the sentence, not the word.
+Proof: stills/sheet_b.jpg (13 frames: S1/S10/S11 early-mid-late + S3/S7/S6/
+chat). Render cost unchanged ~8.5 s/frame. Re-render needs: push web/ to
+flixfakta/fakta-flix-shorts, trigger run (pesan-nomorku-sendiri, 1516 frames).
+
 ## Audio (audio.py — stems regenerated to measured timing, NOT mixed yet)
 Music: plucked-bass + brass-pad loop, NO drums at all (standing rule: music
 −12 dB below voice in mix.py, NO low sine-sweep kick — it sounds like
