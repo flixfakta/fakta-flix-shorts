@@ -1,0 +1,144 @@
+// ---------- 3D hero: Blender-modelled Dimas (dimas.glb) ----------
+// Modelled in Blender (model_dimas.py): smooth low-poly character, curved
+// hairline, 19-bone armature, exported as glTF. Faces +z. Posed by
+// worldState() from S.hero3d. On load, materials are swapped to the kit's
+// toon materials so the hero matches the world; the normal/depth pass uses
+// a skinning-aware ND material (ndMatSkinned) so ink + DOF see the posed
+// hero instead of its bind pose. window.ready is set only after the GLB
+// loads (render.mjs waits for it).
+const heroRoot = new THREE.Group(); heroRoot.rotation.order = 'YXZ';
+scene.add(heroRoot); heroRoot.visible = false;
+const heroBones = {};   // bone name -> Bone
+const heroFace = {};    // part name -> SkinnedMesh (Brow.L/R, Mouth, Pupil.L/R, EyeWhite.L/R)
+const heroBase = {};    // part name -> { pos, rot } at load (expression deltas are relative)
+let heroLoaded = false;
+
+const ndMatSkinned = new THREE.ShaderMaterial({
+  vertexShader: `
+    #include <common>
+    #include <skinning_pars_vertex>
+    varying vec3 vN; varying float vD;
+    void main() {
+      #include <beginnormal_vertex>
+      #include <skinbase_vertex>
+      #include <skinnormal_vertex>
+      #include <defaultnormal_vertex>
+      #include <begin_vertex>
+      #include <skinning_vertex>
+      vec4 mvPosition = modelViewMatrix * transformed;
+      vD = -mvPosition.z;
+      gl_Position = projectionMatrix * mvPosition;
+      vN = normalize( transformedNormal );
+    }`,
+  fragmentShader: `
+    varying vec3 vN; varying float vD;
+    void main() {
+      vec3 n = normalize( vN );
+      if ( ! gl_FrontFacing ) n = - n;
+      gl_FragColor = vec4( n * .5 + .5, vD );
+    }`,
+  skinning: true,
+  side: THREE.DoubleSide,
+});
+
+const heroFaceNames = new Set(['Brow.L', 'Brow.R', 'Mouth', 'Pupil.L', 'Pupil.R', 'EyeWhite.L', 'EyeWhite.R']);
+const toonMatFor = (col) => {
+  const m = toon({ color: '#' + col.getHexString() });
+  m.skinning = true;
+  m.side = THREE.DoubleSide;
+  return m;
+};
+
+new GLTFLoader().load('./dimas.glb', (g) => {
+  const root = g.scene;
+  root.traverse((o) => {
+    if (o.isBone) {
+      heroBones[o.name] = o;
+      o.userData.restQ = o.quaternion.clone();
+    }
+    if (o.isMesh || o.isSkinnedMesh) {
+      const src = o.material;
+      const col = src && src.color ? src.color : new THREE.Color('#ffffff');
+      o.material = toonMatFor(col);
+      o.castShadow = true;
+      o.receiveShadow = true;
+      if (heroFaceNames.has(o.name)) {
+        heroFace[o.name] = o;
+        heroBase[o.name] = { pos: o.position.clone(), rot: o.rotation.clone() };
+      }
+    }
+  });
+  heroRoot.add(root);
+  heroLoaded = true;
+  window.ready = true;
+}, undefined, (e) => { window.err = 'GLB load failed: ' + (e && e.message ? e.message : e); });
+
+// Pose a bone relative to its rest orientation: restQ * local-rotation.
+// (Setting bone.rotation.x directly would destroy the rest orientation,
+// which for downward bones is a ~180 deg turn.)
+const _eq = new THREE.Quaternion();
+const setBoneRot = (bone, x, y, z) => {
+  if (!bone) return;
+  _eq.setFromEuler(new THREE.Euler(x, y, z, 'XYZ'));
+  bone.quaternion.copy(bone.userData.restQ).multiply(_eq);
+};
+
+const FACE3D = {
+  neutral: { eye: 1, browY: 0, browRot: 0.12, mouth: [1, 1, 1], mouthY: 0 },
+  grin: { eye: 1, browY: 0.005, browRot: 0.05, mouth: [1.7, 0.8, 1], mouthY: 0.01 },
+  shock: { eye: 1.35, browY: 0.045, browRot: 0.02, mouth: [0.9, 3.5, 1.2], mouthY: -0.01 },
+  nervous: { eye: 1.05, browY: 0.015, browRot: 0.38, mouth: [0.75, 0.6, 1], mouthY: -0.005 },
+};
+const poseHeroGLB = (H3, f) => {
+  heroRoot.visible = !!H3 && heroLoaded; if (!H3 || !heroLoaded) return;
+  const walking = !!H3.walking, ph = H3.walk || 0;
+  // weight shift: lateral sway + side roll toward the stance leg,
+  // and a slight forward lean into the step (local frame via YXZ order)
+  const sway = walking ? 0.03 * Math.sin(ph) : 0;
+  heroRoot.position.set(H3.x, DECK + (walking ? Math.abs(Math.cos(ph)) * 0.04 : Math.sin(f * 0.06) * 0.012), H3.z + sway);
+  heroRoot.rotation.y = H3.yaw || 0;
+  heroRoot.rotation.x = walking ? 0.05 + 0.015 * Math.sin(ph) : 0;
+  heroRoot.rotation.z = walking ? 0.03 * Math.sin(ph) : 0;
+  const B = heroBones;
+  // legs: thigh swings, knee bends while the leg swings forward (shin trails),
+  // ankle keeps the foot near-flat to the ground
+  for (const [leg, phase] of [[['Thigh.L', 'Shin.L', 'Foot.L'], ph], [['Thigh.R', 'Shin.R', 'Foot.R'], ph + Math.PI]]) {
+    const thigh = walking ? 0.5 * Math.sin(phase) : 0;
+    const kneeBend = walking ? 0.85 * Math.max(0, Math.sin(phase)) : 0;
+    setBoneRot(B[leg[0]], thigh, 0, 0);
+    setBoneRot(B[leg[1]], -kneeBend, 0, 0);
+    setBoneRot(B[leg[2]], walking ? -(thigh - kneeBend) * 0.75 + 0.25 * Math.sin(phase - 0.8) : 0, 0, 0);
+  }
+  // arms: opposite swing to the same-side leg; elbow stays slightly bent
+  for (const [arm, phase] of [[['UpperArm.L', 'Forearm.L'], ph], [['UpperArm.R', 'Forearm.R'], ph + Math.PI]]) {
+    setBoneRot(B[arm[0]], walking ? -0.35 * Math.sin(phase) : 0, 0, 0);
+    setBoneRot(B[arm[1]], walking ? 0.30 + 0.12 * Math.max(0, Math.sin(phase)) : 0.15, 0, 0);
+  }
+  if (H3.wave) { // right arm raised high, wiggling; left arm hangs
+    // Right arm is on -x: raise it outward with a negative z rotation.
+    setBoneRot(B['UpperArm.R'], Math.sin(f * 0.45) * 0.25, 0, -2.35);
+    setBoneRot(B['Forearm.R'], 0.35, 0, 0);
+  }
+  // head: independent yaw (turns without the body), slight tilt back on shock
+  const expr = H3.expr || 'neutral';
+  setBoneRot(B['Head'], expr === 'shock' ? -0.10 : 0, H3.headYaw || 0, 0);
+  // face: blink (3 frames per 90) + per-expression eyes/brows/mouth
+  const F = FACE3D[expr] || FACE3D.neutral;
+  const blink = ((f + 40) % 90) < 3 ? 0.15 : 1;
+  for (const s of ['L', 'R']) {
+    const eye = heroFace['EyeWhite.' + s], pup = heroFace['Pupil.' + s];
+    if (eye) eye.scale.set(F.eye, blink * F.eye, 1);
+    if (pup) pup.scale.set(F.eye, blink * F.eye, 1);
+    const brow = heroFace['Brow.' + s], base = heroBase['Brow.' + s];
+    if (brow && base) {
+      brow.position.y = base.pos.y + F.browY;
+      brow.rotation.z = base.rot.z + (s === 'L' ? F.browRot : -F.browRot);
+    }
+  }
+  const mouth = heroFace['Mouth'], mbase = heroBase['Mouth'];
+  if (mouth) {
+    mouth.scale.set(...F.mouth);
+    if (mbase) mouth.position.y = mbase.pos.y + F.mouthY;
+  }
+};
+

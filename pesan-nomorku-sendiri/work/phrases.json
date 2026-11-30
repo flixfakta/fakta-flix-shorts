@@ -1,0 +1,286 @@
+{
+ "duration": 50.520813,
+ "frames30": 1516,
+ "source": "silence-align (cost 1.60)",
+ "segments": [
+  [
+   0.0,
+   0.625624
+  ],
+  [
+   0.794989,
+   2.536463
+  ],
+  [
+   3.052426,
+   4.194875
+  ],
+  [
+   4.817211,
+   6.25068
+  ],
+  [
+   6.625306,
+   7.352018
+  ],
+  [
+   7.964059,
+   8.77059
+  ],
+  [
+   9.163719,
+   9.854399
+  ],
+  [
+   10.021247,
+   12.875374
+  ],
+  [
+   13.427324,
+   16.229887
+  ],
+  [
+   16.612993,
+   17.11034
+  ],
+  [
+   17.456168,
+   18.6622
+  ],
+  [
+   18.962449,
+   19.52805
+  ],
+  [
+   19.651474,
+   20.430544
+  ],
+  [
+   20.914376,
+   21.842336
+  ],
+  [
+   21.992676,
+   24.708254
+  ],
+  [
+   25.243197,
+   25.95551
+  ],
+  [
+   26.384195,
+   28.239116
+  ],
+  [
+   28.765442,
+   30.239478
+  ],
+  [
+   30.658118,
+   31.45161
+  ],
+  [
+   31.893084,
+   32.384785
+  ],
+  [
+   32.732562,
+   33.082494
+  ],
+  [
+   33.215147,
+   35.664989
+  ],
+  [
+   36.191451,
+   37.220771
+  ],
+  [
+   37.603651,
+   38.154921
+  ],
+  [
+   38.324263,
+   39.398685
+  ],
+  [
+   39.896077,
+   40.638073
+  ],
+  [
+   41.051565,
+   42.390068
+  ],
+  [
+   42.810113,
+   43.432902
+  ],
+  [
+   43.569524,
+   43.736757
+  ],
+  [
+   44.097619,
+   44.65585
+  ],
+  [
+   44.992177,
+   47.372426
+  ],
+  [
+   47.7522,
+   48.505034
+  ],
+  [
+   48.837914,
+   50.301678
+  ]
+ ],
+ "phrases": [
+  {
+   "text": "Semalam,",
+   "s": 0.0,
+   "e": 0.626
+  },
+  {
+   "text": "aku dapat pesan dari nomorku sendiri.",
+   "s": 0.795,
+   "e": 2.536
+  },
+  {
+   "text": "Pesannya cuma satu kalimat:",
+   "s": 3.052,
+   "e": 4.195
+  },
+  {
+   "text": "jangan naik motor besok pagi,",
+   "s": 4.817,
+   "e": 6.251
+  },
+  {
+   "text": "remnya blong.",
+   "s": 6.625,
+   "e": 7.352
+  },
+  {
+   "text": "Aku ketawa,",
+   "s": 7.964,
+   "e": 8.771
+  },
+  {
+   "text": "lalu tidur,",
+   "s": 9.164,
+   "e": 9.854
+  },
+  {
+   "text": "dan besok paginya rem motorku memang blong di tikungan.",
+   "s": 10.021,
+   "e": 12.875
+  },
+  {
+   "text": "Malam berikutnya, pesan lain masuk dari nomor yang sama.",
+   "s": 13.427,
+   "e": 16.23
+  },
+  {
+   "text": "Katanya,",
+   "s": 16.613,
+   "e": 17.11
+  },
+  {
+   "text": "jangan naik lift kantor,",
+   "s": 17.456,
+   "e": 18.662
+  },
+  {
+   "text": "kabelnya putus jam sembilan.",
+   "s": 18.962,
+   "e": 20.431
+  },
+  {
+   "text": "Jam sembilan pagi,",
+   "s": 20.914,
+   "e": 21.842
+  },
+  {
+   "text": "lift kantor memang jatuh dua lantai dan pintunya macet.",
+   "s": 21.993,
+   "e": 24.708
+  },
+  {
+   "text": "Aku mulai takut,",
+   "s": 25.243,
+   "e": 25.956
+  },
+  {
+   "text": "karena semua pesan itu selalu benar.",
+   "s": 26.384,
+   "e": 28.239
+  },
+  {
+   "text": "Pesan ketiga datang lebih cepat,",
+   "s": 28.765,
+   "e": 30.239
+  },
+  {
+   "text": "jam sebelas malam.",
+   "s": 30.658,
+   "e": 31.452
+  },
+  {
+   "text": "Katanya,",
+   "s": 31.893,
+   "e": 32.385
+  },
+  {
+   "text": "besok giliranmu yang mengirim pesan ini ke dirimu kemarin.",
+   "s": 32.733,
+   "e": 35.665
+  },
+  {
+   "text": "Aku menatap layar,",
+   "s": 36.191,
+   "e": 37.221
+  },
+  {
+   "text": "jariku gemetar di atas tombol kirim.",
+   "s": 37.604,
+   "e": 39.399
+  },
+  {
+   "text": "Lalu aku sadar,",
+   "s": 39.896,
+   "e": 40.638
+  },
+  {
+   "text": "pengirimnya bukan orang lain.",
+   "s": 41.052,
+   "e": 42.39
+  },
+  {
+   "text": "Pengirimnya aku,",
+   "s": 42.81,
+   "e": 43.737
+  },
+  {
+   "text": "dari besok,",
+   "s": 44.098,
+   "e": 44.656
+  },
+  {
+   "text": "yang sedang berusaha menyelamatkan diriku kemarin.",
+   "s": 44.992,
+   "e": 47.372
+  },
+  {
+   "text": "Dan malam ini,",
+   "s": 47.752,
+   "e": 48.505
+  },
+  {
+   "text": "giliranku mengirim pesan itu.",
+   "s": 48.838,
+   "e": 50.302
+  }
+ ]
+}
