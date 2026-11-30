@@ -55,9 +55,11 @@ rms_v = float(np.sqrt(np.mean(voice[gate] ** 2)))
 print(f"voice: dur={N/SR:.3f}s peak={peak_v:.3f} ({db(peak_v):.1f} dBFS) "
       f"gated_rms={rms_v:.4f} ({db(rms_v):.1f} dBFS) gated_samples={int(gate.sum())}/{N}")
 
-# --- music: scale so its RMS = 0.5 * voice gated RMS (-6.02 dB) ---
+# --- music: Lawang Sewu pakai 25% (-12 dB), bukan 50% (-6 dB) ---
+# Kakak bilang musiknya terlalu keras dan mengganggu voiceover (2026-11-30),
+# jadi level musik diturunkan atas permintaan Kakak. SFX tetap di -6 dB.
 rms_m = float(np.sqrt(np.mean(music ** 2)))
-g_music = 0.5 * rms_v / rms_m if rms_m > 0 else 0.0
+g_music = 0.25 * rms_v / rms_m if rms_m > 0 else 0.0
 music_s = music * g_music
 print(f"music: rms={rms_m:.4f} gain={g_music:.4f} -> scaled_rms={float(np.sqrt(np.mean(music_s**2))):.4f} "
       f"({db(float(np.sqrt(np.mean(music_s**2)))) - db(rms_v):.1f} dB vs voice)")
@@ -96,6 +98,6 @@ with wave.open("mix_raw.wav", "wb") as w:
     w.setframerate(SR)
     w.writeframes(pcm.tobytes())
 print(f"mix_raw.wav: {len(pcm)/SR:.3f}s peak={float(np.max(np.abs(mix))):.3f}")
-print("LEVEL CHECK: music -6.0 dB vs voice target; "
+print("LEVEL CHECK: music -12.0 dB vs voice target (Kakak minta lebih pelan); "
       f"music actual {db(float(np.sqrt(np.mean(music_s**2)))) - db(rms_v):.1f} dB, "
       f"sfx active {db(rms_s_scaled) - db(rms_v):.1f} dB (must be <= -6.0)")

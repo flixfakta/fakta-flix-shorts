@@ -87,12 +87,12 @@ bar = 0; tt = 0.0
 while tt < MUSIC_END:
     root, ch = prog[bar % 4]
     place(music, brass([midi(m) for m in ch], beat * 4 * 0.98), tt, 0.10)
-    if bar % 4 == 0: place(music, gong(), tt, 0.35)
+    if bar % 4 == 0: place(music, gong(), tt, 0.20)
     for b in range(4):
         tb = tt + b * beat
         if tb >= MUSIC_END: break
-        place(music, drum("kick" if b % 2 == 0 else "snare"), tb, 0.55 if b % 2 == 0 else 0.32)
-        place(music, pluck(midi(root - 12), 0.4, 0.4), tb, 0.35)
+        # Drum dihapus (2026-11-30): kick-nya terdengar seperti kentut di speaker HP dan mengganggu voiceover. Bed tinggal brass + petik + gong saja.
+        place(music, pluck(midi(root - 12), 0.4, 0.4), tb, 0.18)
         place(music, pluck(midi(ch[(b + bar) % 3] + 12), 0.22, 0.6), tb + beat / 2, 0.13)
     if bar % 2 == 1:  # little fanfare figure
         for k, m in enumerate([ch[0] + 12, ch[1] + 12, ch[2] + 12]):
@@ -104,7 +104,7 @@ i0 = int((MUSIC_END - 0.08) * SR); music[i0:] *= np.linspace(1, 0, N - i0) ** 8
 dn = int((DUR - MUSIC_END) * SR); td = np.arange(dn) / SR
 drone = (np.sin(2 * np.pi * 55 * td) + 0.5 * np.sin(2 * np.pi * 82.4 * td) + 0.3 * np.sin(2 * np.pi * 110.3 * td)) * np.minimum(1, td / 1.2)
 drone = lp_fast(drone.astype(np.float32), 600)
-place(music, drone, MUSIC_END, 0.09)
+place(music, drone, MUSIC_END, 0.05)
 
 # ---------------- sfx ----------------
 sfx = np.zeros(N, np.float32)
