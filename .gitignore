@@ -1,0 +1,10 @@
+# Jangan commit hasil render (besar, bisa dibuat ulang)
+frames/
+out/*.mp4
+out/qa_sheet.jpg
+node_modules/
+stills/
+
+# Tetap commit: web/, render.mjs, finish.sh, audio.py, mix.py, timing.py,
+# voice.mp3, script.txt, music.wav, sfx.wav, mix_raw.wav,
+# work/phrases.json, package.json, package-lock.json

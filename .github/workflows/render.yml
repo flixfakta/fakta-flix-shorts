@@ -1,0 +1,165 @@
+# Render Cartoon Short — paralel di GitHub Actions (gratis)
+#
+# Cara pakai: Actions tab -> "Render Cartoon Short" -> Run workflow
+#   project:      folder video, contoh: leak-bali
+#   total_frames: total frame dari work/phrases.json (frames30), contoh: 1470
+#   title:        judul untuk nama file MP4, contoh: Penyihir-Bali-yang-Bukan-Sekadar-Jahat
+#
+# Cara kerja:
+#   - 6 job render jalan PARALEL, masing-masing 1/6 frame (245 frame untuk 1470).
+#     Tiap job: Ubuntu 4 vCPU / 16 GB, install Node 22 + Playwright Chromium + ffmpeg,
+#     lalu: node render.mjs frames "START-END"
+#   - Tiap job upload frame-nya sebagai artifact (retention 1 hari).
+#   - Job combine: download semua artifact, cek jumlah frame lengkap,
+#     lalu bash finish.sh "Title" -> out/<Title>.mp4 + out/qa_sheet.jpg
+#     lalu upload MP4 sebagai artifact (retention 7 hari).
+#
+# Biaya (akun GitHub Free, repo PRIVATE):
+#   6 job x ~31 menit = ~186 menit per video. Jatah gratis 2.000 menit/bulan
+#   = sekitar 10 video/bulan. Repo PUBLIC: unlimited menit Linux.
+#   Artifact shard dihapus otomatis setelah 1 hari supaya tidak makan jatah 500 MB.
+#
+# Catatan penting:
+#   - JANGAN commit frames/ dan out/*.mp4 ke git (sudah ada di .gitignore).
+#     Yang di-commit: web/, render.mjs, finish.sh, audio.py, mix.py, timing.py,
+#     voice.mp3, script.txt, music.wav, sfx.wav, mix_raw.wav, work/phrases.json,
+#     package.json.
+#   - Render di sini pakai SwiftShader (CPU), sama seperti di mesin Beibei,
+#     jadi kecepatan per frame sama (~7 detik). Yang dipercepat adalah
+#     WALL TIME karena 6 mesin jalan bareng, bukan kecepatan per frame.
+#   - Timeout tiap job render: 120 menit. Kalau satu shard gagal, re-run
+#     hanya job itu (Re-run failed jobs), tidak perlu dari nol.
+
+name: Render Cartoon Short
+
+on:
+  workflow_dispatch:
+    inputs:
+      project:
+        description: 'Folder project (contoh: leak-bali)'
+        required: true
+        default: 'leak-bali'
+        type: string
+      total_frames:
+        description: 'Total frame (lihat work/phrases.json -> frames30)'
+        required: true
+        default: '1470'
+        type: string
+      title:
+        description: 'Judul untuk nama file MP4'
+        required: true
+        default: 'Penyihir-Bali-yang-Bukan-Sekadar-Jahat'
+        type: string
+
+jobs:
+  render:
+    name: Render shard ${{ matrix.shard }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: ${{ inputs.project }}/package-lock.json
+
+      - name: Install ffmpeg + Python deps
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg python3-numpy python3-pil
+          python3 -c "import numpy, PIL; print('numpy+PIL ok')"
+
+      - name: Install Playwright + Chromium
+        working-directory: ${{ inputs.project }}
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: Hitung range shard
+        id: range
+        run: |
+          python3 -c "
+          import math
+          total = int('${{ inputs.total_frames }}')
+          shards = 6
+          shard = int('${{ matrix.shard }}')
+          per = math.ceil(total / shards)
+          start = shard * per
+          end = min(start + per - 1, total - 1)
+          print(f'shard {shard}: {start}-{end} ({end - start + 1} frames)')
+          open('$GITHUB_OUTPUT', 'a').write(f'range={start}-{end}\n')
+          open('$GITHUB_OUTPUT', 'a').write(f'count={end - start + 1}\n')
+          "
+
+      - name: Render shard ${{ matrix.shard }} (${{ steps.range.outputs.range }})
+        working-directory: ${{ inputs.project }}
+        run: |
+          mkdir -p frames
+          node render.mjs frames "${{ steps.range.outputs.range }}"
+          echo "--- hasil ---"
+          ls frames/ | wc -l
+          ls frames/ | head -n 3
+          ls frames/ | tail -n 3
+
+      - name: Upload frames shard ${{ matrix.shard }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: frames-shard-${{ matrix.shard }}
+          path: ${{ inputs.project }}/frames/f*.jpg
+          retention-days: 1
+          if-no-files-found: error
+
+  combine:
+    name: Gabung jadi MP4
+    needs: render
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install ffmpeg
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+
+      - name: Download semua shard
+        uses: actions/download-artifact@v4
+        with:
+          pattern: frames-shard-*
+          path: ${{ inputs.project }}/frames
+          merge-multiple: true
+
+      - name: Cek frame lengkap
+        working-directory: ${{ inputs.project }}
+        run: |
+          echo "total frame di disk: $(ls frames/ | wc -l) / ${{ inputs.total_frames }} diharapkan"
+          ls frames/ | sort | head -n 3
+          ls frames/ | sort | tail -n 3
+          # gagalkan job kalau ada frame hilang
+          test "$(ls frames/ | wc -l)" -eq "${{ inputs.total_frames }}"
+
+      - name: Encode MP4 + QA
+        working-directory: ${{ inputs.project }}
+        run: |
+          chmod +x finish.sh
+          bash finish.sh "${{ inputs.title }}"
+          ls -lh out/
+
+      - name: Upload video jadi
+        uses: actions/upload-artifact@v4
+        with:
+          name: video-final
+          path: |
+            ${{ inputs.project }}/out/*.mp4
+            ${{ inputs.project }}/out/qa_sheet.jpg
+          retention-days: 7
+          if-no-files-found: error

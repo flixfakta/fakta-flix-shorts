@@ -1,0 +1,268 @@
+{
+ "duration": 49.005688,
+ "frames30": 1470,
+ "source": "silence-align (cost 1.58)",
+ "segments": [
+  [
+   0.0,
+   0.674626
+  ],
+  [
+   0.91619,
+   2.937687
+  ],
+  [
+   3.366644,
+   3.960408
+  ],
+  [
+   4.144104,
+   4.430181
+  ],
+  [
+   5.155601,
+   7.623447
+  ],
+  [
+   8.0278,
+   10.429569
+  ],
+  [
+   11.027959,
+   11.838367
+  ],
+  [
+   12.195692,
+   13.352426
+  ],
+  [
+   13.674626,
+   15.017234
+  ],
+  [
+   15.159388,
+   16.345896
+  ],
+  [
+   16.937528,
+   17.84195
+  ],
+  [
+   18.173492,
+   19.221338
+  ],
+  [
+   19.606304,
+   20.486395
+  ],
+  [
+   20.707755,
+   21.490794
+  ],
+  [
+   21.824399,
+   23.066349
+  ],
+  [
+   23.430454,
+   24.269388
+  ],
+  [
+   24.942902,
+   25.862132
+  ],
+  [
+   26.324943,
+   27.745079
+  ],
+  [
+   27.867143,
+   28.674626
+  ],
+  [
+   29.294807,
+   30.285329
+  ],
+  [
+   30.45644,
+   31.550658
+  ],
+  [
+   31.938571,
+   33.270499
+  ],
+  [
+   33.467846,
+   33.953537
+  ],
+  [
+   34.492426,
+   34.869048
+  ],
+  [
+   34.989229,
+   36.105873
+  ],
+  [
+   36.412676,
+   38.208844
+  ],
+  [
+   38.736054,
+   39.824059
+  ],
+  [
+   40.056531,
+   41.659456
+  ],
+  [
+   42.204853,
+   44.273492
+  ],
+  [
+   44.715465,
+   45.742971
+  ],
+  [
+   46.148685,
+   48.77932
+  ]
+ ],
+ "phrases": [
+  {
+   "text": "Di Bali,",
+   "s": 0.0,
+   "e": 0.675
+  },
+  {
+   "text": "ada penyihir yang ditakuti semua orang,",
+   "s": 0.916,
+   "e": 2.938
+  },
+  {
+   "text": "namanya Leak.",
+   "s": 3.367,
+   "e": 3.96
+  },
+  {
+   "text": "Siang hari,",
+   "s": 4.144,
+   "e": 4.43
+  },
+  {
+   "text": "ia tampak seperti manusia biasa,",
+   "s": 5.156,
+   "e": 7.623
+  },
+  {
+   "text": "bekerja dan tersenyum seperti tetangga kita.",
+   "s": 8.028,
+   "e": 10.43
+  },
+  {
+   "text": "Tapi malam hari,",
+   "s": 11.028,
+   "e": 11.838
+  },
+  {
+   "text": "ia pergi ke kuburan,",
+   "s": 12.196,
+   "e": 13.352
+  },
+  {
+   "text": "mencari organ manusia untuk ramuan sihirnya.",
+   "s": 13.675,
+   "e": 16.346
+  },
+  {
+   "text": "Dengan ramuan itu,",
+   "s": 16.938,
+   "e": 17.842
+  },
+  {
+   "text": "ia bisa berubah wujud,",
+   "s": 18.173,
+   "e": 19.221
+  },
+  {
+   "text": "menjadi harimau,",
+   "s": 19.606,
+   "e": 20.486
+  },
+  {
+   "text": "menjadi babi,",
+   "s": 20.708,
+   "e": 21.491
+  },
+  {
+   "text": "bahkan menjadi Rangda,",
+   "s": 21.824,
+   "e": 23.066
+  },
+  {
+   "text": "ratu para leak.",
+   "s": 23.43,
+   "e": 24.269
+  },
+  {
+   "text": "Tapi tunggu dulu,",
+   "s": 24.943,
+   "e": 25.862
+  },
+  {
+   "text": "Leak bukan sekadar penjahat dalam cerita Bali.",
+   "s": 26.325,
+   "e": 28.675
+  },
+  {
+   "text": "Dalam ajaran Bali,",
+   "s": 29.295,
+   "e": 30.285
+  },
+  {
+   "text": "ada Rwa Bhineda,",
+   "s": 30.456,
+   "e": 31.551
+  },
+  {
+   "text": "keseimbangan antara gelap dan terang.",
+   "s": 31.939,
+   "e": 33.954
+  },
+  {
+   "text": "Leak adalah sisi gelapnya,",
+   "s": 34.492,
+   "e": 36.106
+  },
+  {
+   "text": "dan Barong adalah sisi terangnya.",
+   "s": 36.413,
+   "e": 38.209
+  },
+  {
+   "text": "Keduanya harus ada,",
+   "s": 38.736,
+   "e": 39.824
+  },
+  {
+   "text": "supaya dunia tetap seimbang.",
+   "s": 40.057,
+   "e": 41.659
+  },
+  {
+   "text": "Jadi Leak bukan cuma hantu yang menakutkan,",
+   "s": 42.205,
+   "e": 44.273
+  },
+  {
+   "text": "ia adalah pengingat,",
+   "s": 44.715,
+   "e": 45.743
+  },
+  {
+   "text": "bahwa gelap dan terang selalu berjalan bersama.",
+   "s": 46.149,
+   "e": 48.779
+  }
+ ]
+}
