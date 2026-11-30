@@ -1,0 +1,280 @@
+{
+ "duration": 60.995875,
+ "frames30": 1830,
+ "source": "silence-align (cost 4.34)",
+ "segments": [
+  [
+   0.0,
+   0.760113
+  ],
+  [
+   1.04102,
+   2.953923
+  ],
+  [
+   3.31288,
+   4.818526
+  ],
+  [
+   5.339002,
+   8.793719
+  ],
+  [
+   9.295556,
+   9.941156
+  ],
+  [
+   10.068435,
+   10.914172
+  ],
+  [
+   11.279728,
+   12.362834
+  ],
+  [
+   12.573401,
+   13.840862
+  ],
+  [
+   14.441429,
+   17.514331
+  ],
+  [
+   17.853832,
+   20.088503
+  ],
+  [
+   20.253673,
+   21.055397
+  ],
+  [
+   21.613832,
+   22.319184
+  ],
+  [
+   22.500363,
+   25.208844
+  ],
+  [
+   25.743401,
+   26.65068
+  ],
+  [
+   26.881746,
+   28.417687
+  ],
+  [
+   28.594444,
+   29.065488
+  ],
+  [
+   29.23746,
+   29.951678
+  ],
+  [
+   30.519909,
+   32.140884
+  ],
+  [
+   32.475782,
+   32.561882
+  ],
+  [
+   32.69551,
+   33.759297
+  ],
+  [
+   33.932993,
+   34.898934
+  ],
+  [
+   35.416621,
+   37.138254
+  ],
+  [
+   37.362721,
+   40.493537
+  ],
+  [
+   41.070748,
+   43.638073
+  ],
+  [
+   44.004467,
+   46.161701
+  ],
+  [
+   46.577075,
+   48.794286
+  ],
+  [
+   49.262245,
+   51.998617
+  ],
+  [
+   52.487574,
+   54.310839
+  ],
+  [
+   54.434966,
+   54.633878
+  ],
+  [
+   54.953855,
+   55.537982
+  ],
+  [
+   55.746236,
+   56.512744
+  ],
+  [
+   57.084104,
+   57.745034
+  ],
+  [
+   58.021202,
+   58.974376
+  ],
+  [
+   59.144717,
+   60.786689
+  ]
+ ],
+ "phrases": [
+  {
+   "text": "Di Semarang,",
+   "s": 0.0,
+   "e": 0.76
+  },
+  {
+   "text": "ada gedung yang disebut Lawang Sewu,",
+   "s": 1.041,
+   "e": 2.954
+  },
+  {
+   "text": "artinya seribu pintu.",
+   "s": 3.313,
+   "e": 4.819
+  },
+  {
+   "text": "Tapi kenyataannya, pintunya cuma 429.",
+   "s": 5.339,
+   "e": 8.794
+  },
+  {
+   "text": "Yang seribu itu jendelanya,",
+   "s": 9.296,
+   "e": 10.914
+  },
+  {
+   "text": "tinggi dan lebar,",
+   "s": 11.28,
+   "e": 12.363
+  },
+  {
+   "text": "sampai dikira pintu.",
+   "s": 12.573,
+   "e": 13.841
+  },
+  {
+   "text": "Gedung ini dibangun Belanda tahun 1904,",
+   "s": 14.441,
+   "e": 17.514
+  },
+  {
+   "text": "sebagai kantor pusat perusahaan kereta api NIS.",
+   "s": 17.854,
+   "e": 21.055
+  },
+  {
+   "text": "Siang hari,",
+   "s": 21.614,
+   "e": 22.319
+  },
+  {
+   "text": "gedung ini megah dan ramai dikunjungi wisatawan.",
+   "s": 22.5,
+   "e": 25.209
+  },
+  {
+   "text": "Tapi malam hari,",
+   "s": 25.743,
+   "e": 26.651
+  },
+  {
+   "text": "banyak orang bilang gedung ini angker dan berhantu.",
+   "s": 26.882,
+   "e": 29.952
+  },
+  {
+   "text": "Cerita hantunya memang terkenal,",
+   "s": 30.52,
+   "e": 32.141
+  },
+  {
+   "text": "tapi sejarahnya jauh lebih seram.",
+   "s": 32.476,
+   "e": 34.899
+  },
+  {
+   "text": "Waktu Jepang menduduki Indonesia,",
+   "s": 35.417,
+   "e": 37.138
+  },
+  {
+   "text": "ruang bawah tanah gedung ini dijadikan penjara yang kejam.",
+   "s": 37.363,
+   "e": 40.494
+  },
+  {
+   "text": "Lalu tahun 1945,",
+   "s": 41.071,
+   "e": 43.638
+  },
+  {
+   "text": "di sini terjadi Pertempuran Lima Hari,",
+   "s": 44.004,
+   "e": 46.162
+  },
+  {
+   "text": "pemuda kereta api melawan tentara Jepang.",
+   "s": 46.577,
+   "e": 48.794
+  },
+  {
+   "text": "Jadi Lawang Sewu bukan cuma gedung seribu pintu.",
+   "s": 49.262,
+   "e": 51.999
+  },
+  {
+   "text": "Ia adalah saksi sejarah kereta api,",
+   "s": 52.488,
+   "e": 54.634
+  },
+  {
+   "text": "penjara,",
+   "s": 54.954,
+   "e": 55.538
+  },
+  {
+   "text": "dan pertempuran.",
+   "s": 55.746,
+   "e": 56.513
+  },
+  {
+   "text": "Menurut Kakak,",
+   "s": 57.084,
+   "e": 57.745
+  },
+  {
+   "text": "yang paling seram,",
+   "s": 58.021,
+   "e": 58.974
+  },
+  {
+   "text": "hantunya atau sejarahnya?",
+   "s": 59.145,
+   "e": 60.787
+  }
+ ]
+}
