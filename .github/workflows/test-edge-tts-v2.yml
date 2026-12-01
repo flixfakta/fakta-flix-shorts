@@ -1,0 +1,84 @@
+# Test Edge TTS v2: Ardi tidak datar seperti pembawa berita
+# Perbaikan: tempo -12%, pitch -5Hz, jeda 700ms antar kalimat,
+# penekanan pada kata kunci. Varian B coba gaya narration-professional,
+# varian C coba suara Gadis dengan setting sama.
+# Gratis, tanpa API key, tanpa kartu.
+name: Test Edge TTS v2
+
+on:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install edge-tts + ffmpeg
+        run: |
+          pip install edge-tts
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+
+      - name: Generate v2
+        run: |
+          mkdir -p vo2
+          cat > /tmp/gen_v2.py << 'PY'
+          import asyncio, pathlib, re
+          import edge_tts
+
+          text = pathlib.Path("roy-sullivan/script.txt").read_text(encoding="utf-8")
+          sentences = [s.strip().replace("\n", " ") for s in text.strip().split("\n\n") if s.strip()]
+          print(f"kalimat: {len(sentences)}")
+
+          # Penekanan kata kunci di kalimat 1, 7, 10
+          def emph(s):
+              s = s.replace("tujuh kali", '<emphasis level="strong">tujuh kali</emphasis>')
+              s = s.replace("selamat", '<emphasis level="moderate">selamat</emphasis>')
+              s = s.replace("rekor dunia", '<emphasis level="strong">rekor dunia</emphasis>')
+              s = s.replace("petir", '<emphasis level="moderate">petir</emphasis>')
+              return s
+
+          def ssml(sentences, style=None):
+              body = '<break time="700ms"/>'.join(emph(s) for s in sentences)
+              inner = f'<prosody rate="-12%" pitch="-5Hz">{body}</prosody>'
+              if style:
+                  inner = f'<mstts:express-as style="{style}" styledegree="1.2">{inner}</mstts:express-as>'
+              return ('<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" '
+                      'xmlns:mstts="https://www.w3.org/2001/mstts" xml:lang="id-ID">'
+                      f'<voice name="VOICE">{inner}</voice></speak>')
+
+          async def gen(name, voice, style):
+              ss = ssml(sentences, style).replace("VOICE", voice)
+              pathlib.Path(f"vo2/{name}.xml").write_text(ss, encoding="utf-8")
+              try:
+                  comm = edge_tts.Communicate(ss, voice=voice)
+                  await comm.save(f"vo2/{name}.mp3")
+                  print(f"OK {name}")
+              except Exception as e:
+                  print(f"FAIL {name}: {e}")
+
+          async def main():
+              await gen("v2a_ardi_lambat", "id-ID-ArdiNeural", None)
+              await gen("v2b_ardi_narasi", "id-ID-ArdiNeural", "narration-professional")
+              await gen("v2c_gadis_lambat", "id-ID-GadisNeural", None)
+
+          asyncio.run(main())
+          PY
+          python3 /tmp/gen_v2.py
+          ls -lh vo2/
+          for f in vo2/*.mp3; do echo -n "$f: "; ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "$f"; done | tee vo2/durations.txt
+
+      - name: Upload v2
+        uses: actions/upload-artifact@v4
+        with:
+          name: tts-v2-test
+          path: vo2/
+          retention-days: 7
