@@ -2450,6 +2450,14 @@ FACE.snore = { eye: ["dash", "dash"], brow: [0, -1], mouth: "o" };
 FACE.stubborn = { eye: ["lid", "lid"], brow: [4, -3], mouth: "frown" };
 FACE.squint = { eye: ["slit", "slit"], brow: [3, -2], mouth: "dash" };
 FACE.sad = { eye: ["lid", "lid"], brow: [-3, 2], mouth: "frown" };
+// Mouth flap (V3): mulut buka-tutup mengikuti ucapan, bukan lip-sync fonem.
+// Tiap basis ekspresi punya varian mulut terbuka (O), setengah (o), tertutup (dash/frown/smile).
+FACE.talk_neutral_open = { eye: ["lid", "lid"], brow: [0, -1], mouth: "O" };
+FACE.talk_neutral_mid = { eye: ["lid", "lid"], brow: [0, -1], mouth: "o" };
+FACE.talk_stubborn_open = { eye: ["lid", "lid"], brow: [4, -3], mouth: "O" };
+FACE.talk_stubborn_mid = { eye: ["lid", "lid"], brow: [4, -3], mouth: "o" };
+FACE.talk_smile_open = { eye: ["happy", "happy"], brow: [0, -1], mouth: "O" };
+FACE.talk_smile_mid = { eye: ["happy", "happy"], brow: [0, -1], mouth: "o" };
 
 // ---------------- Roman-era cast (our own designs), built on the Pen / blob / face helpers above ----------------
 const STEEL = "#aeb6bf", BRASS = "#d9a845", LEATHER = "#7a4a2a";

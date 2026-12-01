@@ -2,6 +2,7 @@ import * as THREE from './lib/three.module.js';
 import * as T from './toon.js';
 import * as P from './paint.js';
 import { SHOTS, TOTAL, shotAt, camAt, dofAt, LIGHTS, lightFor, actorsAt, worldAt, fxAt } from './story.js';
+import { createRain } from './rain.js'; // Rain v2 — adaptasi procedural-weather (MIT)
 
 const W = 1080, H = 1920;
 const canvas = document.getElementById('c');
@@ -86,6 +87,7 @@ const sun = new THREE.DirectionalLight('#ffffff', 2); sun.castShadow = true;
 sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.03; sun.shadow.radius = 2;
 scene.add(sun); scene.add(sun.target);
 scene.fog = new THREE.Fog('#ffffff', 40, 600);
+const rainSys = createRain(scene); // Rain v2 — hujan 3D + cipratan + petir S14
 
 // ---------- world ----------
 // Gang kampung Indonesia saat senja — semua dari primitives + tekstur lukisan (paint.js).
@@ -239,7 +241,12 @@ const floodPhoto = (() => {
   g.beginPath(); g.moveTo(170, 78); g.lineTo(215, 48); g.lineTo(260, 78); g.fill();
   g.fillStyle = '#4a7a9a'; g.fillRect(16, 126, 268, 78); // air banjir
   g.fillStyle = '#6a9ab8'; for (let i = 0; i < 5; i++) g.fillRect(24 + i * 52, 140 + (i % 2) * 14, 44, 5);
-  g.fillStyle = '#3a3a3a'; g.fillRect(120, 100, 60, 26); // warga mengangkat barang
+  // warga mengangkat barang di tengah banjir (3 orang, kotak di atas kepala / di tangan)
+  for (const [x, col] of [[44, '#b8322f'], [128, '#3f7fc4'], [212, '#d9a441']]) {
+    g.fillStyle = col; g.fillRect(x, 138, 20, 34); // badan terendam setinggi lutut
+    g.fillStyle = '#f5c9a0'; g.beginPath(); g.arc(x + 10, 130, 9, 0, Math.PI * 2); g.fill(); // kepala
+    g.fillStyle = '#4a2f6b'; g.fillRect(x - 4, 112, 28, 14); // kotak UNGU di atas kepala (dulu #7a4a2a, sama warna rumah jadi tak terbaca)
+  }
   return P.tex(c);
 })();
 const photoFrame = new THREE.Group(); photoFrame.position.set(-1.5, 1.7, -9.2); world.add(photoFrame);
@@ -271,6 +278,81 @@ const mound = add(new THREE.ConeGeometry(1.1, 0.7, 8), M.mud, 0, 0.3, 0, landsli
 mound.scale.set(1.4, 1, 1); mound.rotation.z = 0.35;
 const leanPost = add(tbox(0.1, 1.05, 0.12, 1), M.beam, 0.3, 0.5, 0.4, landslide);
 leanPost.rotation.z = 0.5;
+
+// ---------- V3 sets & props ----------
+// Sepeda tua bersandar di belakang tumpukan ban (S3/S4).
+const bike = new THREE.Group(); bike.position.set(3.1, 0, -5.0); bike.rotation.y = 1.2; bike.rotation.z = 0.1; world.add(bike); // roda menghadap kamera (dulu edge-on, tak terbaca)
+for (const z of [-0.55, 0.55]) {
+  const w = add(new THREE.TorusGeometry(0.34, 0.045, 8, 20), M.tire, 0, 0.34, z, bike);
+  w.rotation.y = Math.PI / 2;
+}
+{ const frame = (a, b) => { const d = new THREE.Vector3().subVectors(b, a), len = d.length();
+    const m = add(new THREE.CylinderGeometry(0.03, 0.03, len, 6), M.poleDark, (a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2, bike, { cast: false });
+    m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize()); };
+  const V = (x, y, z) => new THREE.Vector3(x, y, z);
+  frame(V(0, 0.34, -0.55), V(0, 0.75, 0.05)); frame(V(0, 0.34, 0.55), V(0, 0.75, 0.05));
+  frame(V(0, 0.75, 0.05), V(0, 0.72, -0.42)); frame(V(0, 0.72, -0.42), V(0, 0.34, -0.55));
+  frame(V(0, 0.75, 0.05), V(0, 0.95, 0.55)); // stang ke roda depan
+  add(tbox(0.5, 0.05, 0.08, 1), M.poleDark, 0, 0.97, 0.55, bike, { cast: false }); // stang
+  add(tbox(0.28, 0.06, 0.18, 1), M.door, 0, 0.78, -0.42, bike, { cast: false }); // sadel
+}
+
+// Interior rumah Pakde (S10/S11): ruangan terbuka menghadap gang (sisi +x terbuka),
+// dinding belakang di x=-8.5, lantai kayu, tikar, meja kecil, lampu gantung, foto di dinding.
+const interior = new THREE.Group(); world.add(interior);
+add(tbox(0.2, 2.9, 4.6, 2), M.plaster2, -8.5, 1.45, -7, interior); // dinding belakang
+add(tbox(3.4, 0.12, 4.6, 2), M.oldWood, -6.8, 0.06, -7, interior, { cast: false }); // lantai kayu
+add(tbox(3.4, 2.9, 0.2, 2), M.plaster, -6.8, 1.45, -9.25, interior); // dinding samping
+add(tbox(3.4, 2.9, 0.2, 2), M.plaster, -6.8, 1.45, -4.75, interior); // dinding samping
+add(tbox(1.4, 0.04, 2.0, 1), M.red, -7.0, 0.14, -7, interior, { cast: false }); // tikar merah
+add(tbox(0.9, 0.55, 0.6, 1), M.wood, -7.6, 0.4, -8.3, interior); // meja kecil
+add(new THREE.CylinderGeometry(0.05, 0.05, 0.9, 6), M.poleDark, -7.6, 2.45, -8.3, interior, { cast: false }); // gantungan lampu (di sudut, jangan menutupi foto)
+add(new THREE.SphereGeometry(0.11, 10, 8), new THREE.MeshBasicMaterial({ color: '#ffe9a8', fog: false }), -7.6, 2.0, -8.3, interior, { cast: false });
+const interiorPhoto = new THREE.Group(); interiorPhoto.position.set(-8.36, 1.85, -7); interiorPhoto.rotation.y = Math.PI / 2; interior.add(interiorPhoto);
+add(box(1.15, 0.9, 0.06), toon({ color: '#5a3a24' }), 0, 0, 0, interiorPhoto, { cast: false });
+const interiorPhotoFace = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 0.76), new THREE.MeshBasicMaterial({ map: floodPhoto }));
+interiorPhotoFace.position.set(0, 0, 0.04); interiorPhotoFace.userData.ndSkip = true; interiorPhoto.add(interiorPhotoFace);
+
+// Beranda rumah Andi (S8): di depan rumah kayu tua, lantai papan, atap, tiang, kursi, pot.
+const porch = new THREE.Group(); porch.position.set(3.4, 0, -9.4); world.add(porch);
+add(tbox(2.4, 0.18, 1.9, 2), M.oldWood, 0, 0.09, 0, porch, { cast: false }); // lantai beranda
+add(tbox(2.6, 0.12, 2.1, 1), M.roof, 0, 2.7, 0, porch); // atap beranda
+for (const x of [-1.1, 1.1]) add(tbox(0.12, 2.6, 0.12, 1), M.beam, x, 1.35, 0.85, porch);
+add(tbox(0.7, 0.5, 0.6, 1), M.wood, -0.7, 0.45, -0.5, porch); // kursi kayu
+add(new THREE.CylinderGeometry(0.22, 0.16, 0.35, 10), M.pot, 0.9, 0.36, -0.5, porch);
+add(new THREE.SphereGeometry(0.3, 10, 8), M.bush, 0.9, 0.68, -0.5, porch).scale.y = 0.8;
+
+// Pintu rumah Andi (S16): dinding + pintu yang ditahan Andi, air di depan pintu.
+const doorSet = new THREE.Group(); doorSet.position.set(0, 0, -3.9); world.add(doorSet);
+add(tbox(3.2, 2.9, 0.25, 2), M.warmMint, 0, 1.45, 0, doorSet);
+add(box(0.95, 1.95, 0.1), M.door, 0.35, 0.98, 0.16, doorSet, { cast: false });
+add(box(0.5, 0.6, 0.08), M.window, -0.9, 1.8, 0.16, doorSet, { cast: false });
+
+// Pagar rendah untuk adegan mengintip (S12): Andi di baliknya.
+const peekFence = new THREE.Group(); peekFence.position.set(1.1, 0, -2.9); world.add(peekFence);
+for (let x = -0.8; x <= 0.8; x += 0.8) add(tbox(0.1, 1.1, 0.12, 1), M.beam, x, 0.55, 0, peekFence);
+for (const y of [0.4, 0.9]) add(tbox(1.8, 0.09, 0.08, 1), M.beam, 0, y, 0, peekFence);
+
+// Keranjang pasar Pakde (S12/S17): anyaman, dibawa di tangan.
+const basket = new THREE.Group(); world.add(basket);
+add(new THREE.CylinderGeometry(0.26, 0.2, 0.3, 12), toon({ color: '#a8763e' }), 0, 0.15, 0, basket);
+{ const h = add(new THREE.TorusGeometry(0.24, 0.03, 6, 16, Math.PI), M.poleDark, 0, 0.3, 0, basket, { cast: false }); }
+
+// Ban yang sedang diangkat (S1/S18): torus, ketinggiannya digerakkan worldState.
+const liftTire = new THREE.Group(); world.add(liftTire);
+{ const t = add(new THREE.TorusGeometry(0.32, 0.13, 10, 20), M.tire, 0, 0, 0, liftTire); t.rotation.x = Math.PI / 2; }
+
+// Pagar miring karena longsor (S15-S17).
+const tiltFence = new THREE.Group(); tiltFence.position.set(1.5, 0, -4.0); tiltFence.rotation.z = 0.42; world.add(tiltFence);
+for (let x = -0.7; x <= 0.7; x += 0.7) add(tbox(0.1, 1.05, 0.12, 1), M.beam, x, 0.52, 0, tiltFence);
+for (const y of [0.35, 0.85]) add(tbox(1.6, 0.09, 0.08, 1), M.beam, 0, y, 0, tiltFence);
+
+// Tanah basah (S9/S14-S17): bidang gelap di atas jalan.
+const wetPlane = add(new THREE.PlaneGeometry(5.6, 30), toon({ color: '#4a4038' }), 0, 0.045, -8, world, { cast: false });
+wetPlane.rotation.x = -Math.PI / 2;
+// Aliran air di selokan (S9): bidang terang yang bergeser mengikuti frame.
+const flowPlane = add(new THREE.PlaneGeometry(0.7, 6), toon({ color: '#8fb8c8' }), 2.6, 0.09, -4, world, { cast: false });
+flowPlane.rotation.x = -Math.PI / 2;
 
 // ---------- helmet prop (3D) ----------
 const helmet = new THREE.Group(); scene.add(helmet); helmet.visible = false;
@@ -389,6 +471,24 @@ function worldState(S, f) {
   truck.visible = id === 's13';
   flood.visible = id === 's15' || id === 's16';
   landslide.visible = id === 's15' || id === 's16' || id === 's17';
+  // V3 sets & props (toggles per shot, mengikuti storyboard)
+  bike.visible = id === 's3' || id === 's4';
+  interior.visible = id === 's10' || id === 's11';
+  porch.visible = id === 's8';
+  doorSet.visible = id === 's16';
+  peekFence.visible = id === 's12';
+  tiltFence.visible = id === 's15' || id === 's16' || id === 's17';
+  wetPlane.visible = id === 's9' || (n >= 14 && n <= 17);
+  flowPlane.visible = id === 's9';
+  if (flowPlane.visible) flowPlane.position.z = -4 + 0.6 * Math.sin(f * 0.05);
+  // Keranjang pasar: di tangan Pakde (S12 berjalan pergi, S17 pulang).
+  basket.visible = id === 's12' || id === 's17';
+  if (id === 's12') { const u = Math.min(1, Math.max(0, (f - 1434) / 142)); basket.position.set(0.55 + u * 0.1, 0.75, -3.0 - u * 3.4); }
+  if (id === 's17') basket.position.set(1.35, 0.75, -3.4);
+  // Ban yang diangkat: S1 Pakde membungkuk lalu mengangkat, S18 Andi menyusun kembali.
+  liftTire.visible = id === 's1' || id === 's18';
+  if (id === 's1') { const u = Math.min(1, Math.max(0, f / 121)); liftTire.position.set(1.3, 0.15 + 0.55 * (u * u * (3 - 2 * u)), -3.0); }
+  if (id === 's18') { const u = Math.min(1, Math.max(0, (f - 2208) / 139)); const v = Math.min(1, Math.max(0, (u - 0.55) / 0.45)); liftTire.position.set(1.6, 0.15 + 0.55 * (v * v * (3 - 2 * v)), -3.6); }
 }
 
 function drawActors(list, cam) {
@@ -433,6 +533,7 @@ window.renderFrame = (f) => {
   const W_ = worldAt(f); worldState(W_, f);
   placeSun(L, new THREE.Vector3(...(C.shadowAt || C.look)));
   drawActors([...actorsAt(f, T), ...fxAt(f, T)], camera);
+  rainSys.update(f, camera, S.id, C.look); // Rain v2 (procedural-weather): pure function of f
   helmetState(W_.helmet);
   sky.position.copy(camera.position);
   for (const c of clouds) c.quaternion.copy(camera.quaternion);
