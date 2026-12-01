@@ -1,0 +1,374 @@
+{
+ "duration": 82.442438,
+ "frames30": 2473,
+ "source": "silence-align (cost 5.33)",
+ "segments": [
+  [
+   0.0,
+   0.888231
+  ],
+  [
+   1.141701,
+   2.113356
+  ],
+  [
+   2.237732,
+   2.561837
+  ],
+  [
+   2.688027,
+   3.74542
+  ],
+  [
+   4.370272,
+   5.621451
+  ],
+  [
+   5.751837,
+   6.379206
+  ],
+  [
+   6.514966,
+   8.253787
+  ],
+  [
+   8.899342,
+   10.484354
+  ],
+  [
+   10.630181,
+   11.085556
+  ],
+  [
+   11.233878,
+   11.627392
+  ],
+  [
+   11.756916,
+   12.571837
+  ],
+  [
+   13.198435,
+   14.122517
+  ],
+  [
+   14.443991,
+   16.927664
+  ],
+  [
+   17.591497,
+   18.064127
+  ],
+  [
+   18.208866,
+   19.048821
+  ],
+  [
+   19.324966,
+   20.735782
+  ],
+  [
+   20.857234,
+   21.62966
+  ],
+  [
+   22.270499,
+   25.054921
+  ],
+  [
+   25.761927,
+   27.742834
+  ],
+  [
+   28.193016,
+   29.777098
+  ],
+  [
+   30.40254,
+   31.296825
+  ],
+  [
+   31.629819,
+   32.35585
+  ],
+  [
+   32.496757,
+   34.081859
+  ],
+  [
+   34.680839,
+   35.979751
+  ],
+  [
+   36.305488,
+   38.589501
+  ],
+  [
+   39.228662,
+   40.301859
+  ],
+  [
+   40.579161,
+   43.086395
+  ],
+  [
+   43.65839,
+   44.625329
+  ],
+  [
+   44.750363,
+   45.723878
+  ],
+  [
+   45.849592,
+   47.476644
+  ],
+  [
+   48.085215,
+   48.775011
+  ],
+  [
+   49.065669,
+   49.250068
+  ],
+  [
+   49.380816,
+   50.433832
+  ],
+  [
+   50.782063,
+   52.273107
+  ],
+  [
+   52.835941,
+   56.252857
+  ],
+  [
+   56.732585,
+   57.338798
+  ],
+  [
+   57.640567,
+   59.347506
+  ],
+  [
+   59.497234,
+   60.471202
+  ],
+  [
+   60.992517,
+   62.018707
+  ],
+  [
+   62.457868,
+   65.161519
+  ],
+  [
+   65.751882,
+   65.987302
+  ],
+  [
+   66.118163,
+   69.023107
+  ],
+  [
+   69.586599,
+   70.088435
+  ],
+  [
+   70.244807,
+   71.407256
+  ],
+  [
+   71.861179,
+   72.256939
+  ],
+  [
+   72.377619,
+   73.281361
+  ],
+  [
+   73.893152,
+   74.908118
+  ],
+  [
+   75.249456,
+   76.440658
+  ],
+  [
+   76.571905,
+   77.992404
+  ],
+  [
+   78.507506,
+   82.279751
+  ]
+ ],
+ "phrases": [
+  {
+   "text": "Setiap pagi,",
+   "s": 0.0,
+   "e": 0.888
+  },
+  {
+   "text": "Pakde Slamet menumpuk ban bekas di pinggir selokan.",
+   "s": 1.142,
+   "e": 3.745
+  },
+  {
+   "text": "Warga Gang Melati menganggap kebiasaan itu aneh dan mengganggu pemandangan.",
+   "s": 4.37,
+   "e": 8.254
+  },
+  {
+   "text": "Ban-ban hitam itu disusun rapi seperti pagar kecil di tepi jalan.",
+   "s": 8.899,
+   "e": 11.627
+  },
+  {
+   "text": "Di antara ban itu,",
+   "s": 11.757,
+   "e": 12.572
+  },
+  {
+   "text": "terselip satu ban merah milik sepeda lamanya.",
+   "s": 13.198,
+   "e": 16.928
+  },
+  {
+   "text": "Andi,",
+   "s": 17.591,
+   "e": 18.064
+  },
+  {
+   "text": "tetangga mudanya,",
+   "s": 18.209,
+   "e": 19.049
+  },
+  {
+   "text": "selalu menutup hidung setiap kali lewat sana.",
+   "s": 19.325,
+   "e": 21.63
+  },
+  {
+   "text": "\"Buat apa sih, Pakde, menumpuk sampah di depan rumah orang?\"",
+   "s": 22.27,
+   "e": 25.055
+  },
+  {
+   "text": "Pakde Slamet hanya tersenyum dan berkata,",
+   "s": 25.762,
+   "e": 27.743
+  },
+  {
+   "text": "\"Nanti kamu juga tahu.\"",
+   "s": 28.193,
+   "e": 29.777
+  },
+  {
+   "text": "Sejak saat itu,",
+   "s": 30.403,
+   "e": 31.297
+  },
+  {
+   "text": "Andi makin yakin ban itu hanya sarang nyamuk.",
+   "s": 31.63,
+   "e": 34.082
+  },
+  {
+   "text": "Padahal setiap hujan,",
+   "s": 34.681,
+   "e": 35.98
+  },
+  {
+   "text": "air selokan tidak pernah masuk ke halaman warga.",
+   "s": 36.305,
+   "e": 38.59
+  },
+  {
+   "text": "Di dinding rumah Pakde,",
+   "s": 39.229,
+   "e": 40.302
+  },
+  {
+   "text": "tergantung foto lama banjir besar tahun lalu.",
+   "s": 40.579,
+   "e": 43.086
+  },
+  {
+   "text": "Foto itu menunjukkan air setinggi lutut merendam seluruh Gang Melati.",
+   "s": 43.658,
+   "e": 47.477
+  },
+  {
+   "text": "Suatu siang,",
+   "s": 48.085,
+   "e": 48.775
+  },
+  {
+   "text": "saat Pakde pergi ke pasar,",
+   "s": 49.066,
+   "e": 50.434
+  },
+  {
+   "text": "Andi mengambil keputusan nekat.",
+   "s": 50.782,
+   "e": 52.273
+  },
+  {
+   "text": "Ia memanggil truk sampah dan membuang semua ban itu sekaligus.",
+   "s": 52.836,
+   "e": 56.253
+  },
+  {
+   "text": "Sore itu,",
+   "s": 56.733,
+   "e": 57.339
+  },
+  {
+   "text": "langit mendung dan hujan deras turun tanpa henti.",
+   "s": 57.641,
+   "e": 60.471
+  },
+  {
+   "text": "Air selokan meluap,",
+   "s": 60.993,
+   "e": 62.019
+  },
+  {
+   "text": "tanah tepi jalan longsor dan menggerus halaman rumah.",
+   "s": 62.458,
+   "e": 65.162
+  },
+  {
+   "text": "Andi panik melihat air keruh hampir masuk ke pintu rumahnya.",
+   "s": 65.752,
+   "e": 69.023
+  },
+  {
+   "text": "Pakde Slamet pulang dan hanya berkata,",
+   "s": 69.587,
+   "e": 71.407
+  },
+  {
+   "text": "\"Ban itu tanggulnya.\"",
+   "s": 71.861,
+   "e": 73.281
+  },
+  {
+   "text": "Tanpa banyak bicara,",
+   "s": 73.893,
+   "e": 74.908
+  },
+  {
+   "text": "Andi mengumpulkan ban bekas dan menyusunnya kembali.",
+   "s": 75.249,
+   "e": 77.992
+  },
+  {
+   "text": "Ia menunggu Pakde di tepi selokan sampai hujan benar-benar reda.",
+   "s": 78.508,
+   "e": 82.28
+  }
+ ]
+}
