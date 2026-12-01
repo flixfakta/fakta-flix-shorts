@@ -1,0 +1,56 @@
+# Kalibrasi 2: bandingkan CLI vs Python, SSML vs parameter rate/pitch
+name: Test Edge TTS Kalibrasi 2
+
+on:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install edge-tts + ffmpeg
+        run: |
+          pip install edge-tts
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          edge-tts --version; pip show edge-tts | grep Version
+      - name: Kalibrasi 2
+        run: |
+          mkdir -p calib2
+          S="Pria ini disambar petir tujuh kali, dan selamat semua."
+          # 1. CLI plain + rate/pitch parameter
+          edge-tts --voice id-ID-ArdiNeural --rate=-12% --pitch=-5Hz --text "$S" --write-media calib2/cli_rate_pitch.mp3
+          # 2. CLI custom SSML file (prosody only)
+          cat > calib2/ssml_rate.xml << 'EOF'
+          <speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xmlns:mstts="https://www.w3.org/2001/mstts" xml:lang="id-ID"><voice name="id-ID-ArdiNeural"><prosody rate="-12%" pitch="-5Hz">Pria ini disambar petir tujuh kali, dan selamat semua.</prosody></voice></speak>
+          EOF
+          edge-tts --voice id-ID-ArdiNeural --custom-ssml --file calib2/ssml_rate.xml --write-media calib2/cli_ssml_rate.mp3 || echo "cli_ssml_rate FAILED"
+          # 3. CLI custom SSML break only
+          cat > calib2/ssml_break.xml << 'EOF'
+          <speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xmlns:mstts="https://www.w3.org/2001/mstts" xml:lang="id-ID"><voice name="id-ID-ArdiNeural">Pria ini disambar petir tujuh kali, dan selamat semua.<break time="700ms"/></voice></speak>
+          EOF
+          edge-tts --voice id-ID-ArdiNeural --custom-ssml --file calib2/ssml_break.xml --write-media calib2/cli_ssml_break.mp3 || echo "cli_ssml_break FAILED"
+          # 4. Python Communicate plain text + rate/pitch params (no SSML)
+          python3 - << 'PY'
+          import asyncio, edge_tts
+          S="Pria ini disambar petir tujuh kali, dan selamat semua."
+          async def main():
+              await edge_tts.Communicate(S, voice="id-ID-ArdiNeural", rate="-12%", pitch="-5Hz").save("calib2/py_rate_pitch.mp3")
+              print("OK py_rate_pitch")
+          asyncio.run(main())
+          PY
+          ls -lh calib2/
+          for f in calib2/*.mp3; do echo -n "$f: "; ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "$f"; done | tee calib2/durations.txt
+      - name: Upload kalibrasi 2
+        uses: actions/upload-artifact@v4
+        with:
+          name: tts-calib2
+          path: calib2/
+          retention-days: 7
