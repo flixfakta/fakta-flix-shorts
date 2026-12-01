@@ -1,0 +1,57 @@
+# Test Edge TTS full naskah Roy Sullivan (13 kalimat, suara Ardi)
+# Gratis, tanpa API key, tanpa kartu. Sekali jalan saja.
+name: Test Edge TTS Full
+
+on:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install edge-tts + ffmpeg
+        run: |
+          pip install edge-tts
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+
+      - name: Generate full VO Ardi
+        run: |
+          mkdir -p vo
+          python3 - << 'PY'
+          import subprocess, pathlib
+          text = pathlib.Path("roy-sullivan/script.txt").read_text(encoding="utf-8")
+          sentences = [s.strip().replace("\n", " ") for s in text.strip().split("\n\n") if s.strip()]
+          print(f"kalimat: {len(sentences)}")
+          for i, s in enumerate(sentences, 1):
+              print(f"{i}: {s}")
+              subprocess.run(["edge-tts", "--voice", "id-ID-ArdiNeural",
+                              "--text", s,
+                              "--write-media", f"vo/sent_{i:02d}.mp3"], check=True)
+          # full: satu file utuh, kalimat dipisah spasi
+          full = " ".join(sentences)
+          subprocess.run(["edge-tts", "--voice", "id-ID-ArdiNeural",
+                          "--text", full,
+                          "--write-media", "vo/full-ardi.mp3",
+                          "--write-subtitles", "vo/full-ardi.srt"], check=True)
+          PY
+          ls -lh vo/
+          echo "--- durasi per kalimat ---"
+          for f in vo/sent_*.mp3 vo/full-ardi.mp3; do echo -n "$f: "; ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "$f"; done | tee vo/durations.txt
+          cat vo/durations.txt
+
+      - name: Upload full VO
+        uses: actions/upload-artifact@v4
+        with:
+          name: tts-full-test
+          path: vo/
+          retention-days: 7
