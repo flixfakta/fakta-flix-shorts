@@ -1,0 +1,38 @@
+# Test Edge TTS (gratis, tanpa API key, tanpa kartu) - sekali jalan saja
+# Tujuan: buktikan suara Indonesia Ardi bisa dibuat di GitHub Actions,
+# karena di mesin Beibei koneksinya gagal (proxy SSL).
+name: Test Edge TTS
+
+on:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install edge-tts
+        run: pip install edge-tts
+
+      - name: List Indonesian voices
+        run: edge-tts --list-voices | grep id-ID || true
+
+      - name: Generate sample Ardi
+        run: |
+          edge-tts --voice id-ID-ArdiNeural --text "Roy Sullivan disambar petir tujuh kali, dan dia selamat dari semuanya." --write-media edge-ardi.mp3 --write-subtitles edge-ardi.srt
+          ls -lh edge-ardi.mp3 edge-ardi.srt
+          ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1 edge-ardi.mp3 || true
+
+      - name: Upload sample
+        uses: actions/upload-artifact@v4
+        with:
+          name: tts-test
+          path: |
+            edge-ardi.mp3
+            edge-ardi.srt
+          retention-days: 7
