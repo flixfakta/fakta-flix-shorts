@@ -1,0 +1,1 @@
+{"dependencies":{"playwright":"^1.55.0"},"description":"Fakta Flix cartoon short — Storybook Lampu Gang (render di GitHub Actions, lihat .github/workflows/render.yml)","name":"storybook-code-test","private":true,"type":"module","version":"1.0.0"}
