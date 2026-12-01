@@ -64,7 +64,7 @@ const CAMS = {
   s4: [ // Quick Punch-In ke ban merah
     { f: 351, pos: [0.6, 1.4, 0.2], look: [2.6, 0.6, -4.4], fov: 44 },
     { f: 381, pos: [0.9, 1.3, -0.6], look: [2.6, 0.6, -4.4], fov: 40 },
-    { f: 517, pos: [0.9, 1.3, -0.6], look: [2.6, 0.6, -4.4], fov: 40 },
+    { f: 517, pos: [1.05, 1.28, -0.9], look: [2.6, 0.6, -4.4], fov: 39 }, // FIX freeze 12.7-16.9s: hold identik -> creep pelan terus
   ],
   s5: [ // Pan Left
     { f: 518, pos: [0.0, 1.7, 1.8], look: [0.4, 1.3, -3.2], fov: 44 },
@@ -73,7 +73,7 @@ const CAMS = {
   s6: [ // Quick Punch-In: Andi protes, Pakde tenang
     { f: 659, pos: [0.2, 1.8, 2.8], look: [0.7, 1.25, -3.3], fov: 46 },
     { f: 689, pos: [0.2, 1.75, 2.0], look: [0.7, 1.25, -3.3], fov: 44 },
-    { f: 761, pos: [0.2, 1.75, 2.0], look: [0.7, 1.25, -3.3], fov: 44 },
+    { f: 761, pos: [0.25, 1.73, 1.9], look: [0.7, 1.25, -3.3], fov: 43 }, // creep pelan (antisipasi freeze)
   ],
   s7: [ // Slow Push-In: Pakde tersenyum misterius
     { f: 762, pos: [0.3, 1.8, 2.6], look: [1.0, 1.25, -3.4], fov: 46 },
@@ -94,7 +94,7 @@ const CAMS = {
   s11: [ // Quick Punch-In ke foto banjir
     { f: 1301, pos: [-1.3, 1.6, -4.2], look: [-1.5, 1.7, -9.2], fov: 40 },
     { f: 1331, pos: [-1.4, 1.55, -5.5], look: [-1.5, 1.7, -9.2], fov: 36 },
-    { f: 1433, pos: [-1.4, 1.55, -5.5], look: [-1.5, 1.7, -9.2], fov: 36 },
+    { f: 1433, pos: [-1.45, 1.53, -6.0], look: [-1.5, 1.7, -9.2], fov: 35 }, // FIX freeze 44.3-47.8s: hold identik -> creep pelan terus
   ],
   s12: [ // Pan Left: Pakde pergi ke pasar, Andi mengintip
     { f: 1434, pos: [0.5, 1.8, 2.8], look: [0.3, 1.3, -4.0], fov: 46 },
@@ -103,7 +103,7 @@ const CAMS = {
   s13: [
     { f: 1577, pos: [0.2, 1.9, 3.2], look: [0.3, 1.2, -5.0], fov: 48 },
     { f: 1617, pos: [0.2, 1.85, 2.4], look: [0.3, 1.2, -5.0], fov: 46 },
-    { f: 1694, pos: [0.2, 1.85, 2.4], look: [0.3, 1.2, -5.0], fov: 46 },
+    { f: 1694, pos: [0.25, 1.83, 2.2], look: [0.3, 1.2, -5.0], fov: 45 }, // creep pelan (freeze marginal 0.43s di 53.9s)
   ],
   s14: [ // Slow Push-In: langit mendung, hujan deras
     { f: 1695, pos: [0.2, 2.0, 4.0], look: [0.5, 1.5, -5.0], fov: 48 },
@@ -112,7 +112,7 @@ const CAMS = {
   s15: [
     { f: 1822, pos: [0.0, 2.15, 2.2], look: [0.9, 0.65, -4.2], fov: 46 },
     { f: 1862, pos: [-0.2, 2.1, 1.6], look: [0.9, 0.65, -4.2], fov: 44 },
-    { f: 1963, pos: [-0.2, 2.1, 1.6], look: [0.9, 0.65, -4.2], fov: 44 },
+    { f: 1963, pos: [-0.25, 2.08, 1.5], look: [0.9, 0.65, -4.2], fov: 43 }, // creep pelan (antisipasi freeze)
   ],
   s16: [ // Slow Push-In: Andi panik di ambang pintu
     { f: 1964, pos: [0.0, 1.9, 2.4], look: [0.0, 1.2, -3.0], fov: 46 },
@@ -121,7 +121,7 @@ const CAMS = {
   s17: [
     { f: 2079, pos: [0.5, 1.8, 1.6], look: [0.55, 1.3, -3.4], fov: 44 },
     { f: 2119, pos: [0.5, 1.75, 1.4], look: [0.55, 1.3, -3.4], fov: 42 },
-    { f: 2207, pos: [0.5, 1.75, 1.4], look: [0.55, 1.3, -3.4], fov: 42 },
+    { f: 2207, pos: [0.55, 1.73, 1.3], look: [0.55, 1.3, -3.4], fov: 41 }, // creep pelan (antisipasi freeze)
   ],
   s18: [ // Pan Right: Andi menyusun ban kembali, Pakde membantu
     { f: 2208, pos: [-0.2, 1.8, 2.4], look: [1.8, 0.8, -4.2], fov: 46 },
