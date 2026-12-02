@@ -1,0 +1,398 @@
+{
+ "duration": 88.189375,
+ "frames30": 2646,
+ "source": "silence-align (cost 4.50)",
+ "segments": [
+  [
+   0.0,
+   0.914104
+  ],
+  [
+   1.143855,
+   3.101519
+  ],
+  [
+   3.245986,
+   4.373855
+  ],
+  [
+   4.983288,
+   5.887778
+  ],
+  [
+   6.749887,
+   7.462834
+  ],
+  [
+   7.875034,
+   8.023379
+  ],
+  [
+   8.189932,
+   9.381247
+  ],
+  [
+   10.151338,
+   11.932336
+  ],
+  [
+   12.17381,
+   13.405306
+  ],
+  [
+   14.033152,
+   15.459955
+  ],
+  [
+   15.759546,
+   17.208435
+  ],
+  [
+   17.329864,
+   18.251633
+  ],
+  [
+   18.84483,
+   19.806077
+  ],
+  [
+   20.00288,
+   21.462971
+  ],
+  [
+   21.959433,
+   23.960408
+  ],
+  [
+   24.534966,
+   26.227664
+  ],
+  [
+   26.812585,
+   29.365692
+  ],
+  [
+   29.70127,
+   31.289592
+  ],
+  [
+   31.926735,
+   34.80644
+  ],
+  [
+   35.476893,
+   36.051905
+  ],
+  [
+   36.41059,
+   37.910975
+  ],
+  [
+   38.108753,
+   38.483537
+  ],
+  [
+   38.623923,
+   39.469887
+  ],
+  [
+   40.060227,
+   41.25805
+  ],
+  [
+   41.666349,
+   42.006417
+  ],
+  [
+   42.176803,
+   44.301406
+  ],
+  [
+   44.907642,
+   45.532948
+  ],
+  [
+   45.983016,
+   48.817506
+  ],
+  [
+   49.421043,
+   49.754467
+  ],
+  [
+   49.921383,
+   51.458526
+  ],
+  [
+   51.924626,
+   53.309977
+  ],
+  [
+   54.090272,
+   55.943946
+  ],
+  [
+   56.493061,
+   58.556667
+  ],
+  [
+   59.128118,
+   59.217075
+  ],
+  [
+   59.338889,
+   59.491179
+  ],
+  [
+   59.701361,
+   60.771383
+  ],
+  [
+   61.208141,
+   62.471247
+  ],
+  [
+   62.657415,
+   63.580454
+  ],
+  [
+   64.196644,
+   65.027347
+  ],
+  [
+   65.372245,
+   68.277823
+  ],
+  [
+   68.97,
+   69.973447
+  ],
+  [
+   70.142653,
+   70.70517
+  ],
+  [
+   71.118027,
+   72.22771
+  ],
+  [
+   72.349932,
+   73.393605
+  ],
+  [
+   74.018707,
+   76.167959
+  ],
+  [
+   76.430204,
+   78.300249
+  ],
+  [
+   78.993039,
+   79.893469
+  ],
+  [
+   80.109932,
+   82.704785
+  ],
+  [
+   83.266689,
+   83.783583
+  ],
+  [
+   83.91458,
+   84.911088
+  ],
+  [
+   85.3022,
+   87.947211
+  ]
+ ],
+ "phrases": [
+  {
+   "text": "Setiap malam,",
+   "s": 0.0,
+   "e": 0.914
+  },
+  {
+   "text": "Mbah Karso menabuh kentongan bambu di pos ronda Gang Kenanga.",
+   "s": 1.144,
+   "e": 4.374
+  },
+  {
+   "text": "Tiga kali ketukan,",
+   "s": 4.983,
+   "e": 5.888
+  },
+  {
+   "text": "tepat jam dua pagi,",
+   "s": 6.75,
+   "e": 7.463
+  },
+  {
+   "text": "tidak pernah sekali pun terlewat.",
+   "s": 7.875,
+   "e": 9.381
+  },
+  {
+   "text": "Warga menganggap kebiasaan itu aneh dan mengganggu tidur mereka.",
+   "s": 10.151,
+   "e": 13.405
+  },
+  {
+   "text": "Bagas, tetangga mudanya,",
+   "s": 14.033,
+   "e": 15.46
+  },
+  {
+   "text": "selalu terbangun dan menutup telinga dengan bantal.",
+   "s": 15.76,
+   "e": 18.252
+  },
+  {
+   "text": "\"Buat apa sih, Mbah,",
+   "s": 18.845,
+   "e": 19.806
+  },
+  {
+   "text": "menabuh kayu tengah malam begitu?\"",
+   "s": 20.003,
+   "e": 21.463
+  },
+  {
+   "text": "Mbah Karso hanya tersenyum dan berkata,",
+   "s": 21.959,
+   "e": 23.96
+  },
+  {
+   "text": "\"Nanti kamu juga tahu.\"",
+   "s": 24.535,
+   "e": 26.228
+  },
+  {
+   "text": "Suatu sore, saat Mbah Karso pergi ke pasar,",
+   "s": 26.813,
+   "e": 29.366
+  },
+  {
+   "text": "Bagas mengambil keputusan nekat.",
+   "s": 29.701,
+   "e": 31.29
+  },
+  {
+   "text": "Ia menyembunyikan kentongan itu di gudang belakang rumahnya.",
+   "s": 31.927,
+   "e": 34.806
+  },
+  {
+   "text": "Malam itu,",
+   "s": 35.477,
+   "e": 36.052
+  },
+  {
+   "text": "kabel warung Bu Siti terbakar dan api mulai membesar.",
+   "s": 36.411,
+   "e": 39.47
+  },
+  {
+   "text": "Asap mengepul ke gang,",
+   "s": 40.06,
+   "e": 41.258
+  },
+  {
+   "text": "tapi tidak ada suara kentongan yang membangunkan warga.",
+   "s": 41.666,
+   "e": 44.301
+  },
+  {
+   "text": "Bagas panik,",
+   "s": 44.908,
+   "e": 45.533
+  },
+  {
+   "text": "lalu berlari mengambil kentongan dan menabuhnya keras-keras.",
+   "s": 45.983,
+   "e": 48.818
+  },
+  {
+   "text": "Tapi tidak satu pun jendela terbuka,",
+   "s": 49.421,
+   "e": 51.459
+  },
+  {
+   "text": "tidak satu pun warga keluar.",
+   "s": 51.925,
+   "e": 53.31
+  },
+  {
+   "text": "Mbah Karso pulang dan hanya berkata,",
+   "s": 54.09,
+   "e": 55.944
+  },
+  {
+   "text": "\"Bukan kentongannya yang membangunkan warga.\"",
+   "s": 56.493,
+   "e": 58.557
+  },
+  {
+   "text": "\"Tapi tangan yang menabuhnya,",
+   "s": 59.128,
+   "e": 60.771
+  },
+  {
+   "text": "yang mereka kenal selama tiga puluh tahun.\"",
+   "s": 61.208,
+   "e": 63.58
+  },
+  {
+   "text": "Bagas terdiam,",
+   "s": 64.197,
+   "e": 65.027
+  },
+  {
+   "text": "lalu menyerahkan kentongan itu kembali kepada Mbah Karso.",
+   "s": 65.372,
+   "e": 68.278
+  },
+  {
+   "text": "Mbah Karso menabuh tiga kali,",
+   "s": 68.97,
+   "e": 70.705
+  },
+  {
+   "text": "dan satu per satu jendela pun terbuka.",
+   "s": 71.118,
+   "e": 73.394
+  },
+  {
+   "text": "Warga berhamburan keluar membawa ember,",
+   "s": 74.019,
+   "e": 76.168
+  },
+  {
+   "text": "dan api pun berhasil dipadamkan.",
+   "s": 76.43,
+   "e": 78.3
+  },
+  {
+   "text": "Sejak malam itu,",
+   "s": 78.993,
+   "e": 79.893
+  },
+  {
+   "text": "Bagas belajar menabuh kentongan dari Mbah Karso.",
+   "s": 80.11,
+   "e": 82.705
+  },
+  {
+   "text": "Kini setiap jam dua pagi,",
+   "s": 83.267,
+   "e": 84.911
+  },
+  {
+   "text": "dua pasang tangan menabuh kentongan bersama-sama.",
+   "s": 85.302,
+   "e": 87.947
+  }
+ ]
+}
