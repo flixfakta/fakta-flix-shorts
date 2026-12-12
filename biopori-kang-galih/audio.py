@@ -89,20 +89,70 @@ def ting():
                 for f, k in [(2093, 4), (3136, 6), (4186, 8)]) * 0.3).astype(np.float32)
 
 
-# cue storyboard biopori (volume wajar, di bawah VO)
+# cue storyboard biopori — SFX wajib (permintaan bos 2026-12-12):
+# sampel CC0 dari workspace/shorts/sfx-library/github-cc0/ + prosedural.
+# Volume di bawah VO (maks -6 dB), musik tetap -12 dB tanpa kick.
+import subprocess as _sp, os as _os
+LIB = _os.path.expanduser("~/workspace/shorts/sfx-library/github-cc0")
+def sample(name):
+    raw = _sp.run(["ffmpeg","-v","error","-i",f"{LIB}/{name}","-ac","1",
+                   "-ar",str(SR),"-f","f32le","-"],capture_output=True).stdout
+    return np.frombuffer(raw, np.float32).copy()
+def place_loop(buf, sig, t0, dur, gain=1.0, fade=0.4):
+    n = int(dur*SR); reps = int(np.ceil(n/max(1,len(sig))))
+    seg = np.tile(sig, reps)[:n].astype(np.float32)
+    t = np.arange(n)/SR
+    seg *= np.minimum(1, t/fade) * np.minimum(1, (dur-t)/fade)
+    place(buf, seg, t0, gain)
 def rain(d=2.7):
     n=int(d*SR); t=np.arange(n)/SR
     env=np.minimum(1,t/0.4)*np.minimum(1,(d-t)/0.5)
     return (lp_fast(noise(d),3500)*env*0.35).astype(np.float32)
-place(sfx, rain(2.7), 23.9, 0.5)          # malam hujan deras
-place(sfx, rain(4.5), 50.7, 0.3)          # hujan perbandingan beton vs biopori
-place(sfx, splash(), 28.9, 0.35)          # banjir coklat meluber
-place(sfx, whoosh(), 42.1, 0.4)           # masuk cutaway bawah tanah
-place(sfx, ting(), 66.25, 0.6)            # kartu TAMAT
-# contoh cue lama:
-# place(sfx, splash(), 1.2, 0.5)
-# place(sfx, whoosh(), 4.0, 0.6)
-# place(sfx, ting(), DUR - 2.5, 0.7)
+def drill(d=0.7):  # gesekan bor tanah: noise kasar berdenyut
+    n=int(d*SR); t=np.arange(n)/SR
+    pulse = 0.55 + 0.45*np.sin(2*np.pi*9*t)
+    return (lp_fast(noise(d),900)*pulse*np.minimum(1,t/0.05)
+            *np.minimum(1,(d-t)/0.1)*0.5).astype(np.float32)
+def leaves(d=0.8):  # daun kering: noise terang pendek-pendek
+    n=int(d*SR); t=np.arange(n)/SR
+    x = noise(d) - lp_fast(noise(d),2500)
+    return (x*np.sin(np.pi*t/d)**2*0.35).astype(np.float32)
+def drip(f=1400):  # tetesan meresap: plink turun
+    d=0.18; n=int(d*SR); t=np.arange(n)/SR
+    ph = 2*np.pi*(f*t - 0.5*f*0.6*t*t/d)
+    return (np.sin(ph)*np.exp(-t*22)*0.4).astype(np.float32)
+
+bird = sample("bird-chirp-1.wav"); rainloop = sample("rain-loop-1.wav")
+thunder = sample("thunder-crack-1.wav"); splashs = sample("props-splash.wav")
+bell = sample("bright-bell-chime.wav"); frog = sample("frog-croak-1.wav")
+
+# 1 hook 0-5.8: Kang Galih mengebor, pagi desa
+for tt in (0.4, 1.8, 3.2, 4.6): place(sfx, drill(), tt, 0.35)
+place(sfx, bird, 0.8, 0.25); place(sfx, bird, 5.0, 0.2)
+# 4 bor + isi daun 14.1-19.1
+for tt in (14.4, 15.8): place(sfx, drill(), tt, 0.3)
+for tt in (16.6, 17.4, 18.2): place(sfx, leaves(), tt, 0.5)
+# 7 malam hujan deras 23.9-26.6
+place_loop(sfx, rainloop, 23.9, 2.7, 0.55)
+place(sfx, thunder, 24.1, 0.22)
+# 8 pagi 26.6: burung + katak sisa hujan
+place(sfx, bird, 26.8, 0.3); place(sfx, frog, 27.6, 0.25)
+# 9 banjir coklat 28.9-32.3: cipratan genangan
+place(sfx, splashs, 29.1, 0.5); place(sfx, splashs, 30.6, 0.4)
+place(sfx, splash(), 31.4, 0.3)
+# 10 halaman kering 32.3: burung pagi cerah
+place(sfx, bird, 32.6, 0.3); place(sfx, bird, 34.8, 0.22)
+# 13-14 cutaway + air meresap 42.1-50.7
+place(sfx, whoosh(), 42.1, 0.4)
+for i, tt in enumerate((47.6, 48.3, 49.0, 49.7, 50.3)):
+    place(sfx, drip(1200+180*i), tt, 0.55)
+# 15 perbandingan hujan 50.7-55.2 (lebih ringan)
+place_loop(sfx, rainloop, 50.7, 4.5, 0.32)
+place(sfx, splashs, 53.0, 0.3)
+# 16-18 sore 55.2-66.4: burung sore, daun penutup
+place(sfx, bird, 55.6, 0.22); place(sfx, leaves(), 63.5, 0.4)
+# 19 kartu TAMAT 66.25
+place(sfx, bell, 66.25, 0.45); place(sfx, ting(), 66.3, 0.5)
 
 for name, buf in (("music.wav", music), ("sfx.wav", sfx)):
     peak = float(np.max(np.abs(buf)))
