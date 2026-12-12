@@ -913,3 +913,61 @@ export function makeSky() {
   sky.userData.u = u;
   return sky;
 }
+
+// ---------- anti-tembus karakter (2026-12-13) ----------
+/** Bayangan kontak lembut di bawah kaki: cakram gelap transparan di tanah.
+ *  Selalu pasang + ikuti posisi karakter supaya tidak terasa melayang. */
+export function contactShadow(rx = 1.05, rz = 0.42, opacity = 0.34) {
+  const m = new THREE.Mesh(new THREE.CircleGeometry(1, 28),
+    new THREE.MeshBasicMaterial({ color: '#1d3319', transparent: true,
+      opacity, depthWrite: false }));
+  m.rotation.x = -Math.PI / 2; m.scale.set(rx, rz, 1); m.renderOrder = 2;
+  return m;
+}
+/**
+ * Taruh kartu karakter menapak tanah + bayangan kontak mengikuti.
+ * mesh: plane kartu tinggi h (geometri diterjemahkan h/2, kaki di y=970/1000
+ * tekstur). groundY: permukaan tanah adegan. bobY: angkat badan saat
+ * melangkah/tertawa (bayangan mengecil+memudar, kaki tidak tenggelam).
+ */
+export function placeChar(mesh, shadow, x, z, groundY, h, bobY = 0) {
+  mesh.position.set(x, groundY - h * 0.03 + Math.max(0, bobY), z);
+  if (shadow) {
+    shadow.position.set(x, groundY + 0.02, z);
+    const k = Math.max(0.55, 1 - Math.max(0, bobY) * 1.6);
+    shadow.scale.set(1.05 * k, 0.42 * k, 1);
+    shadow.material.opacity = 0.34 * k;
+  }
+}
+/**
+ * Dorong titik (x,z) keluar dari rintangan supaya karakter tidak menembus
+ * bak/kolam/pagar/dinding. obstacles: {x,z,r} lingkaran atau
+ * {minX,maxX,minZ,maxZ} kotak; radius = jari-jari badan karakter.
+ * Kembalikan [x,z] terkoreksi (deterministik, murni fungsi posisi).
+ */
+export function avoidObstacles(x, z, obstacles = [], radius = 0.55) {
+  let px = x, pz = z;
+  for (const ob of obstacles) {
+    if (ob.r != null) {
+      const dx = px - ob.x, dz = pz - ob.z, d = Math.hypot(dx, dz), min = ob.r + radius;
+      if (d < min) {
+        const s = d > 0.001 ? min / d : 0;
+        px = d > 0.001 ? ob.x + dx * s : ob.x + min;
+        pz = d > 0.001 ? ob.z + dz * s : ob.z;
+      }
+    } else {
+      const cx = Math.max(ob.minX, Math.min(ob.maxX, px));
+      const cz = Math.max(ob.minZ, Math.min(ob.maxZ, pz));
+      const dx = px - cx, dz = pz - cz, d = Math.hypot(dx, dz);
+      if (d < radius) {
+        if (d > 0.001) { px = cx + dx / d * radius; pz = cz + dz / d * radius; }
+        else { // titik di dalam kotak: keluar lewat sisi terdekat
+          const exits = [[px - ob.minX, ob.minX - radius, pz], [ob.maxX - px, ob.maxX + radius, pz],
+                         [pz - ob.minZ, px, ob.minZ - radius], [ob.maxZ - pz, px, ob.maxZ + radius]];
+          exits.sort((a, b) => a[0] - b[0]); px = exits[0][1]; pz = exits[0][2];
+        }
+      }
+    }
+  }
+  return [px, pz];
+}
