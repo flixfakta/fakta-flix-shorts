@@ -3,10 +3,10 @@
 // angle bervariasi (wide, top-down bak, low angle, over-shoulder,
 // cutaway bawah air, perbandingan). Semua animasi fungsi frame.
 import * as THREE from './lib/three.module.js';
-import { drawRefChar, cornerLabel, endCard, makePhrases, karaokeTimed, signCanvas } from './refstyle.js';
+import { drawRefChar, charAction, fishArc, cornerLabel, endCard, makePhrases, karaokeTimed, signCanvas } from './refstyle.js';
 import { house, palm, leafyTree, banana, bush, mountain, cloudGroup, birds,
          groundSet, dirtRoad, fence, clothesline, powerPole, wire, warung,
-         bucket, particles, skyAt, makeSky, mat } from './village.js';
+         bucket, particles, skyAt, makeSky, mat, contactShadow, placeChar as placeOnGround, avoidObstacles } from './village.js';
 
 const W = 1080, H = 1920, FPS = 30;
 const out = document.getElementById('c'), og = out.getContext('2d');
@@ -51,6 +51,8 @@ function makeChar(h = 3.8) {
   };
   mesh.userData.faceCam = () => { mesh.rotation.y = Math.atan2(
     camera.position.x - mesh.position.x, camera.position.z - mesh.position.z); };
+  mesh.userData.h = h;
+  mesh.userData.shadow = contactShadow();
   return mesh;
 }
 const box = (w, h, d, m, x, y, z, parent) => {
@@ -301,7 +303,7 @@ addMosquitoes(world, 14, 8.2, 3.1, 6.4, 2.6, 1.25);
 const mozHendra = flyers.slice(mozHendraStart);
 
 // kabut semprot insektisida
-const sprayMist = particles(1300, { color: '#f2f7e8', size: 0.2, opacity: 0.62 }); world.add(sprayMist);
+const sprayMist = particles(900, { color: '#f2f7e8', size: 0.15, opacity: 0.45 }); world.add(sprayMist);
 sprayMist.visible = false;
 
 // ================= CUTAWAY BAWAH AIR (zona x=90) =================
@@ -379,37 +381,89 @@ addLarvae(cmp, 5, 4.4, 4.52, 0.9, 4.4, 1.5, 1.9);
 // ================= KARAKTER =================
 const GALIH = { shirt: '#ffffff', stripes: false, pants: '#1d2a52', headband: true };
 const HENDRA = { shirt: '#f2c21b', pants: '#3a3a44' };
-const galih = makeChar(3.95); world.add(galih);
-const hendra = makeChar(3.9); world.add(hendra);
+const galih = makeChar(3.95); world.add(galih); world.add(galih.userData.shadow);
+const hendra = makeChar(3.9); world.add(hendra); world.add(hendra.userData.shadow);
 const warga = [
   { mesh: makeChar(3.7), base: { shirt: '#2a9d8f', pants: '#264653' } },
   { mesh: makeChar(3.65), base: { shirt: '#e76f51', pants: '#5a3a2a' } },
   { mesh: makeChar(3.75), base: { shirt: '#7b6fd0', pants: '#2a2a4a' } },
 ];
-for (const w of warga) world.add(w.mesh);
-const P = {
-  laugh: (f) => ({ expr: 'happy', armR: [128, -30], armL: [-104, 60], legSpread: 58,
-                   bob: Math.abs(Math.sin(f / 30 * 7)) * 16 }),
-  spray: (f) => ({ expr: 'smug', armR: [118, -52 + Math.sin(f / 30 * 3.4) * 34],
-                   armL: [-118, -40], legSpread: 64, prop: 'spray',
-                   bob: Math.abs(Math.sin(f / 30 * 3.4)) * 8 }),
-  sprayUp: (f) => ({ expr: 'shout', symbol: 'anger', armR: [104, -128], armL: [-104, -70],
-                     legSpread: 68, prop: 'spray' }),
-  release: () => ({ expr: 'smile', armR: [92, 96], armL: [-70, 120], legSpread: 54, bob: 34 }),
-  santai: () => ({ expr: 'smile', armR: [66, 118], armL: [-66, 118], legSpread: 50 }),
-  ask: () => ({ expr: 'confused', symbol: '?!', armR: [96, 30], armL: [-96, 30], legSpread: 52 }),
-  point: () => ({ expr: 'smile', armR: [142, -6], armL: [-62, 126], legSpread: 52 }),
-  scratch: (f) => ({ expr: 'annoyed', bumps: true,
-                     armR: [96, -96 + Math.sin(f / 30 * 13) * 26],
-                     armL: [-92, 66 + Math.sin(f / 30 * 11) * 22], legSpread: 56,
-                     bob: Math.abs(Math.sin(f / 30 * 6)) * 9 }),
-  peer: () => ({ expr: 'panic', symbol: 'shock', armR: [76, 140], armL: [-76, 140], legSpread: 74, bob: 58 }),
-  carryJar: () => ({ expr: 'smile', armR: [84, 62], armL: [-62, 126], prop: 'jar', legSpread: 54 }),
-  plead: () => ({ expr: 'sad', armR: [88, 40], armL: [-88, 40], prop: 'jar', legSpread: 50, bob: 22 }),
-  giveFish: () => ({ expr: 'happy', armR: [92, 78], armL: [-70, 110], legSpread: 54, bob: 26 }),
-  holdJarFish: () => ({ expr: 'happy', armR: [86, 52], armL: [-96, -30], prop: 'jar', jarFish: true, legSpread: 56 }),
-  wave: (f) => ({ expr: 'happy', armR: [128, -118 + Math.sin(f / 30 * 8) * 22], armL: [-80, 90], legSpread: 56 }),
+for (const w of warga) { world.add(w.mesh); world.add(w.mesh.userData.shadow); }
+// ATURAN AKSI-NARASI (prinsip bos): setiap kalimat narasi yang mengandung
+// aksi karakter wajib divisualkan karakter melakukan aksi itu tepat saat
+// kalimatnya diucapkan, sinkron timing VO. Pemetaan pose lama -> action kit:
+const ACTION = {
+  laugh: (t) => charAction('laugh', t),
+  spray: (t) => charAction('spray', t, { dir: 1, expr: 'happy' }), // tertawa sambil menyemprot
+  sprayUp: (t) => ({ ...charAction('shout', t, { dir: 1 }), prop: 'spray' }),
+  release: (t, spec) => charAction('scatterFish', t, { dir: spec.dir ?? 1 }), // menebar/memasukkan ikan
+  santai: (t) => charAction('idle', t, { expr: 'smile' }),
+  talk: (t) => charAction('talk', t),
+  ask: (t) => charAction('confused', t),
+  point: (t) => charAction('point', t, { dir: -1 }),
+  scratch: (t) => charAction('scratch', t),
+  peer: (t) => charAction('peek', t, { dir: -1 }),
+  carryJar: (t) => ({ ...charAction('walk', t, { dir: -1 }), prop: 'jar' }), // datang membawa toples
+  plead: (t) => charAction('holdJar', t, { expr: 'sad' }),
+  giveFish: (t) => charAction('scatterFish', t, { dir: 1 }), // memasukkan dua ikan ke toples
+  holdJarFish: (t) => charAction('holdJar', t, { expr: 'happy', jarFish: true }),
+  wave: (t) => charAction('laugh', t),
 };
+// rintangan anti-tembus: bak, kolam, rumah (kaki menapak, badan tidak menembus)
+const OBSTACLES = [
+  { minX: -11.2, maxX: -6.0, minZ: 3.8, maxZ: 7.4 },   // bak Kang Galih
+  { minX: 9.8, maxX: 13.4, minZ: 5.0, maxZ: 7.8 },     // bak Pak Hendra
+  { x: -3.4, z: 7.6, r: 2.35 },                        // kolam ikan
+  { minX: -13.4, maxX: -3.0, minZ: -9.6, maxZ: -1.6 }, // rumah Kang Galih
+  { minX: 3.0, maxX: 13.4, minZ: -9.6, maxZ: -1.6 },   // rumah Pak Hendra
+];
+// ikan meluncur saat ditebar (adegan 1 & 4) dan dimasukkan ke toples (adegan 19)
+const flyFish = [];
+{
+  const cols = ['#ff8f2b', '#3a7bd5', '#e83e6b', '#ffd166', '#2a9d8f'];
+  for (let i = 0; i < 10; i++) {
+    const f = makeFish(cols[i % 5], 0.8); f.visible = false; world.add(f);
+    const ring = new THREE.Mesh(new THREE.RingGeometry(0.18, 0.27, 24),
+      new THREE.MeshBasicMaterial({ color: '#eaf9ff', transparent: true, opacity: 0, depthWrite: false }));
+    ring.rotation.x = -Math.PI / 2; ring.renderOrder = 3; world.add(ring);
+    flyFish.push({ f, ring });
+  }
+}
+const SCATTER = [
+  { t0: 0.5, every: 0.72, n: 8, from: [-5.35, 2.75, 9.3], to: [-3.4, 1.08, 7.6], spread: 1.1 },
+  { t0: 18.1, every: 0.66, n: 8, from: [-5.85, 2.75, 9.6], to: [-8.6, 1.82, 5.6], spread: 1.5 },
+  { t0: 78.6, every: 1.15, n: 2, from: [-7.25, 2.7, 8.45], to: [-4.2, 2.35, 9.2], spread: 0.12 },
+];
+function updateFlyFish(t) {
+  flyFish.forEach((fi, i) => {
+    let shown = false;
+    for (const seg of SCATTER) {
+      if (i >= seg.n) continue;
+      const launch = seg.t0 + i * seg.every;
+      const lt = (t - launch) / 0.55;
+      if (lt < 0 || lt > 2.2) continue;
+      const to = [seg.to[0] + ((i * 37) % 10 - 5) / 10 * seg.spread, seg.to[1],
+                  seg.to[2] + ((i * 53) % 10 - 5) / 14 * seg.spread];
+      shown = true; fi.f.visible = true;
+      if (lt < 1) {
+        const a = fishArc(lt, seg.from, to, 1.0);
+        fi.f.position.set(...a.pos);
+        fi.f.rotation.set(0, -0.4, Math.max(-0.9, Math.min(0.9, a.angle * 0.5)));
+        fi.ring.material.opacity = 0;
+      } else {
+        const st = (lt - 1) * 0.55;
+        fi.f.position.set(to[0] + Math.sin(st * 2 + i) * 0.3, to[1] - 0.03, to[2] + Math.cos(st * 1.7 + i) * 0.2);
+        fi.f.rotation.set(0, Math.cos(st * 2 + i), Math.sin(st * 7 + i) * 0.12);
+        const rp = clamp01(st / 0.75);
+        fi.ring.position.set(to[0], to[1] + 0.05, to[2]);
+        const rs = 0.5 + rp * 2.6; fi.ring.scale.set(rs, rs, 1);
+        fi.ring.material.opacity = 0.8 * (1 - rp);
+      }
+      break;
+    }
+    if (!shown) { fi.f.visible = false; fi.ring.material.opacity = 0; }
+  });
+}
 
 // ================= ADEGAN =================
 // Kamera LEBIH JAUH dari biopori (jarak 17-27), angle bervariasi.
@@ -417,7 +471,7 @@ const SHOTS = [
   { t0: 0, t1: 6.8, zone: 'desa', sky: [0.05, 0.1], angle: 'wide dua halaman',
     label: { text: 'Gang Melati', sub: 'pagi hari', icon: 'pin' },
     cam: [[-1.4, 6.6, 26.5], [-1.7, 6.3, 24.8]], look: [[-2.3, 2.7, 5.0], [-2.4, 2.7, 5.0]],
-    galih: { p: [-5.1, 9.5], pose: 'release' },
+    galih: { p: [-6.3, 9.6], pose: 'release' },
     hendra: { p: [0.1, 8.8], pose: 'laugh' }, warga: [] },
   { t0: 6.8, t1: 12.7, zone: 'desa', sky: [0.1, 0.16], spray: true, angle: 'wide halaman Hendra',
     label: { text: 'Halaman Pak Hendra', sub: 'disemprot insektisida', icon: 'sun' },
@@ -432,7 +486,7 @@ const SHOTS = [
   { t0: 17.6, t1: 23.7, zone: 'desa', sky: [0.22, 0.3], angle: 'top-down bak + kolam',
     label: { text: 'Halaman Kang Galih', sub: 'ikan masuk bak + kolam', icon: 'pin' },
     cam: [[-6.4, 12.5, 19.5], [-6.1, 11.6, 18.4]], look: [[-6.2, 0.8, 6.2], [-6.1, 0.8, 6.2]],
-    galih: { p: [-5.4, 9.3], pose: 'release' },
+    galih: { p: [-4.9, 9.9], pose: 'release', dir: -1 },
     hendra: { p: [6.4, 7.6], pose: 'ask' }, warga: [] },
   { t0: 23.7, t1: 27.2, zone: 'desa', sky: [0.3, 0.4], angle: 'medium-wide warga',
     label: { text: 'Ditanya warga', sub: 'Kang Galih santai', icon: 'clock' },
@@ -537,14 +591,19 @@ function applySky(t) {
   fill.intensity = lerp(0.5, 0.16, t);
   renderer.toneMappingExposure = lerp(1.14, 0.96, clamp01((t - 0.35) / 0.55));
 }
-function placeChar(mesh, base, spec, f, k, seed) {
+function placeChar(mesh, base, spec, f, k, seed, shot) {
   mesh.visible = !!spec;
+  mesh.userData.shadow.visible = !!spec;
   if (!spec) return;
-  const x = spec.p2 ? lerp(spec.p[0], spec.p2[0], k) : spec.p[0];
-  const z = spec.p2 ? lerp(spec.p[1], spec.p2[1], k) : spec.p[1];
-  const walkBob = spec.bobWalk ? Math.abs(Math.sin(f / 30 * 8)) * 0.14 : 0;
-  mesh.position.set(x, (spec.y ?? 0.22) + walkBob, z);
-  const opts = { ...base, blink: blink(f, seed), t: f / FPS, ...(P[spec.pose] || P.santai)(f) };
+  let x = spec.p2 ? lerp(spec.p[0], spec.p2[0], k) : spec.p[0];
+  let z = spec.p2 ? lerp(spec.p[1], spec.p2[1], k) : spec.p[1];
+  [x, z] = avoidObstacles(x, z, OBSTACLES, 0.5);
+  if (spec.p2) z = Math.min(z, 9.85); // jalan lewat celah pagar, tidak menembus pagar
+  const tAct = f / FPS - (shot ? shot.t0 : 0);
+  const bobY = spec.bobWalk ? Math.abs(Math.sin(tAct * 1.55 * Math.PI * 2)) * 0.05 : 0;
+  placeOnGround(mesh, mesh.userData.shadow, x, z, spec.y ?? 0.22, mesh.userData.h, bobY);
+  const opts = { ...base, blink: blink(f, seed), t: f / FPS,
+                 ...(ACTION[spec.pose] || ACTION.santai)(tAct, spec) };
   if (spec.expr) opts.expr = spec.expr;
   mesh.userData.set(opts);
   mesh.userData.faceCam();
@@ -583,9 +642,10 @@ window.renderFrame = (f) => {
     const tt = (t * 0.16 * (0.7 + r2 * 0.7) + r0 * 7) % 1;
     return [(r1 - 0.5) * 11, 0.8 + tt * 7.4, 0.9 + r2 * 0.9];
   });
-  placeChar(galih, GALIH, shot.galih, f, k, 1);
-  placeChar(hendra, HENDRA, shot.hendra, f, k, 3);
-  warga.forEach((w, i) => placeChar(w.mesh, w.base, (shot.warga || [])[i], f, k, 5 + i * 2));
+  placeChar(galih, GALIH, shot.galih, f, k, 1, shot);
+  placeChar(hendra, HENDRA, shot.hendra, f, k, 3, shot);
+  warga.forEach((w, i) => placeChar(w.mesh, w.base, (shot.warga || [])[i], f, k, 5 + i * 2, shot));
+  updateFlyFish(t);
   sky.position.copy(camera.position);
   renderer.render(scene, camera);
   og.drawImage(glCanvas, 0, 0);
