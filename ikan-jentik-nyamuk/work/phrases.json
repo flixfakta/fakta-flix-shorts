@@ -1,0 +1,359 @@
+{
+ "duration": 87.59,
+ "frames30": 2628,
+ "source": "silence-align (cost 8.51)",
+ "segments": [
+  [
+   0.0,
+   2.244333
+  ],
+  [
+   2.554417,
+   2.787292
+  ],
+  [
+   2.95125,
+   4.736333
+  ],
+  [
+   5.319958,
+   6.265875
+  ],
+  [
+   7.225583,
+   12.185667
+  ],
+  [
+   13.129917,
+   13.765042
+  ],
+  [
+   13.886833,
+   15.876333
+  ],
+  [
+   16.234417,
+   17.008917
+  ],
+  [
+   18.131625,
+   18.955375
+  ],
+  [
+   19.446708,
+   23.078458
+  ],
+  [
+   24.191292,
+   25.009958
+  ],
+  [
+   25.496333,
+   26.845292
+  ],
+  [
+   27.640792,
+   27.790875
+  ],
+  [
+   28.197542,
+   28.832
+  ],
+  [
+   30.176125,
+   31.06525
+  ],
+  [
+   31.378875,
+   33.784792
+  ],
+  [
+   34.476292,
+   35.6455
+  ],
+  [
+   36.170083,
+   37.2375
+  ],
+  [
+   38.311667,
+   38.874125
+  ],
+  [
+   39.296542,
+   41.153208
+  ],
+  [
+   42.486958,
+   44.042875
+  ],
+  [
+   44.331125,
+   45.612875
+  ],
+  [
+   46.256125,
+   46.912958
+  ],
+  [
+   47.323208,
+   49.273458
+  ],
+  [
+   50.60175,
+   53.04975
+  ],
+  [
+   53.769583,
+   54.039458
+  ],
+  [
+   54.178875,
+   54.904458
+  ],
+  [
+   55.218125,
+   55.86175
+  ],
+  [
+   55.990375,
+   57.2915
+  ],
+  [
+   58.309125,
+   59.400333
+  ],
+  [
+   59.549417,
+   61.248167
+  ],
+  [
+   62.232458,
+   65.292708
+  ],
+  [
+   65.862708,
+   67.08825
+  ],
+  [
+   67.308708,
+   67.659167
+  ],
+  [
+   67.81775,
+   68.410333
+  ],
+  [
+   68.59425,
+   69.582167
+  ],
+  [
+   70.528042,
+   73.755958
+  ],
+  [
+   74.840708,
+   75.013167
+  ],
+  [
+   75.529833,
+   76.248667
+  ],
+  [
+   76.502583,
+   77.512458
+  ],
+  [
+   78.3285,
+   82.032625
+  ],
+  [
+   82.703542,
+   83.326542
+  ],
+  [
+   83.946375,
+   85.454917
+  ],
+  [
+   85.96175,
+   86.518542
+  ],
+  [
+   86.760333,
+   87.59
+  ]
+ ],
+ "phrases": [
+  {
+   "text": "Ikan sekecil ini kok malah dipelihara di bak air,",
+   "s": 0.0,
+   "e": 4.736
+  },
+  {
+   "text": "Kang? Mau buka warung ikan?",
+   "s": 5.32,
+   "e": 6.266
+  },
+  {
+   "text": "Pak Hendra tertawa sambil menyemprot insektisida ke seluruh halaman rumahnya.",
+   "s": 7.226,
+   "e": 12.186
+  },
+  {
+   "text": "Nyamuk itu harus dibasmi pakai semprotan,",
+   "s": 13.13,
+   "e": 15.876
+  },
+  {
+   "text": "bukan pakai ikan!",
+   "s": 16.234,
+   "e": 17.009
+  },
+  {
+   "text": "Di sebelahnya,",
+   "s": 18.132,
+   "e": 18.955
+  },
+  {
+   "text": "Kang Galih justru memasukkan ikan-ikan kecil ke bak air dan kolam ikannya.",
+   "s": 19.447,
+   "e": 23.078
+  },
+  {
+   "text": "Ditanya warga,",
+   "s": 24.191,
+   "e": 25.01
+  },
+  {
+   "text": "Kang Galih cuma tersenyum santai.",
+   "s": 25.496,
+   "e": 26.845
+  },
+  {
+   "text": "Tunggu seminggu,",
+   "s": 27.641,
+   "e": 28.832
+  },
+  {
+   "text": "Pak. Seminggu berlalu,",
+   "s": 30.176,
+   "e": 31.065
+  },
+  {
+   "text": "nyamuk di rumah Pak Hendra tetap datang tiap sore.",
+   "s": 31.379,
+   "e": 33.785
+  },
+  {
+   "text": "Badannya bentol-bentol,",
+   "s": 34.476,
+   "e": 35.645
+  },
+  {
+   "text": "tidurnya pun tidak nyenyak.",
+   "s": 36.17,
+   "e": 37.237
+  },
+  {
+   "text": "Anehnya,",
+   "s": 38.312,
+   "e": 38.874
+  },
+  {
+   "text": "di rumah Kang Galih tidak ada nyamuk sama sekali.",
+   "s": 39.297,
+   "e": 41.153
+  },
+  {
+   "text": "Pak Hendra mengintip bak air Kang Galih,",
+   "s": 42.487,
+   "e": 44.043
+  },
+  {
+   "text": "dan kaget bukan main.",
+   "s": 44.331,
+   "e": 45.613
+  },
+  {
+   "text": "Ternyata,",
+   "s": 46.256,
+   "e": 46.913
+  },
+  {
+   "text": "ikan-ikan kecil itu sedang berburu jentik nyamuk!",
+   "s": 47.323,
+   "e": 49.273
+  },
+  {
+   "text": "Ikan guppy dan cupang memang pemakan jentik alami.",
+   "s": 50.602,
+   "e": 54.039
+  },
+  {
+   "text": "Satu ikan kecil bisa memakan puluhan jentik dalam sehari.",
+   "s": 54.179,
+   "e": 57.291
+  },
+  {
+   "text": "Jentik yang habis dimakan tidak akan sempat berubah jadi nyamuk dewasa.",
+   "s": 58.309,
+   "e": 61.248
+  },
+  {
+   "text": "Sedangkan semprotan hanya membunuh nyamuk yang sudah terbang.",
+   "s": 62.232,
+   "e": 65.293
+  },
+  {
+   "text": "Jentik di air tetap hidup,",
+   "s": 65.863,
+   "e": 67.088
+  },
+  {
+   "text": "dan besoknya jadi nyamuk baru lagi.",
+   "s": 67.309,
+   "e": 69.582
+  },
+  {
+   "text": "Sorenya, Pak Hendra datang ke rumah Kang Galih membawa toples kosong.",
+   "s": 70.528,
+   "e": 73.756
+  },
+  {
+   "text": "Kang,",
+   "s": 74.841,
+   "e": 75.013
+  },
+  {
+   "text": "minta ikannya dong,",
+   "s": 75.53,
+   "e": 76.249
+  },
+  {
+   "text": "buat di bak air rumah saya.",
+   "s": 76.503,
+   "e": 77.512
+  },
+  {
+   "text": "Kang Galih tertawa ramah sambil memasukkan dua ikan ke toples itu.",
+   "s": 78.329,
+   "e": 82.033
+  },
+  {
+   "text": "Siap, Pak.",
+   "s": 82.704,
+   "e": 83.327
+  },
+  {
+   "text": "Tapi jangan disemprot insektisida lagi ya,",
+   "s": 83.946,
+   "e": 85.455
+  },
+  {
+   "text": "ikannya bisa ikut pingsan.",
+   "s": 85.962,
+   "e": 87.59
+  }
+ ]
+}
