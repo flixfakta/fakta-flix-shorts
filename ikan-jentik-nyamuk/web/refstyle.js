@@ -97,9 +97,25 @@ export function drawRefChar(g, o = {}) {
   const cx = 300, bob = o.bob || 0;
   const hipY = 748 + bob, shY = 552 + bob, headCy = 356 + bob;
   const spread = o.legSpread ?? 46;
-  // kaki stick
-  line(g, [[cx - 28, hipY], [cx - spread, 970]], 17);
-  line(g, [[cx + 28, hipY], [cx + spread, 970]], 17);
+  // kaki stick berlutut: legL/legR = [dx,dy] offset kaki dari posisi dasar
+  // (dy negatif = kaki terangkat saat melangkah; dy dijepit <=2 supaya kaki
+  // tidak pernah tenggelam menembus garis tanah y=970).
+  const leg = (side, v, knee) => {
+    const fx = cx + side * spread + (v ? v[0] : 0);
+    const fy = Math.min(972, 970 + (v ? v[1] : 0));
+    const hx = cx + side * 28;
+    const kx = (hx + fx) / 2 + (knee || 0), ky = (hipY + fy) / 2;
+    line(g, [[hx, hipY], [kx, ky], [fx, fy]], 17);
+    ell(g, fx + side * 6, fy - 2, 17, 8, INK); // sepatu/kaki menapak
+    return { x: fx, y: fy };
+  };
+  const footL = leg(-1, o.legL, o.kneeL), footR = leg(1, o.legR, o.kneeR);
+  // badan atas bisa condong (lean, radian, + = ke kanan) & squash napas,
+  // berputar di pinggul supaya kaki tetap menapak tanah.
+  const lean = o.lean || 0, squash = o.squash || 1;
+  g.save();
+  g.translate(cx, hipY); g.rotate(lean); g.scale(2 - squash > 1.06 ? 1.06 : 2 - squash, squash);
+  g.translate(-cx, -hipY);
   // badan oval (kemeja) + celana
   ell(g, cx, 646 + bob, 140, 134, o.shirt || '#f2c21b', 15);
   g.save(); g.beginPath(); g.ellipse(cx, 646 + bob, 140, 134, 0, 0, Math.PI * 2); g.clip();
@@ -113,14 +129,26 @@ export function drawRefChar(g, o = {}) {
   line(g, [[cx, 532 + bob], [cx, 714 + bob]], 7, 'rgba(0,0,0,.35)');
   for (let i = 0; i < 3; i++) ell(g, cx + 16, 586 + i * 44 + bob, 6, 6, INK);
   // lengan stick + tangan titik
-  const hand = (side, v) => {
+  const hand = (side, v, elbow, fist) => {
     const sx = cx + side * 124, sy = shY + 28;
     const hx = sx + (v ? v[0] : side * 66), hy = sy + (v ? v[1] : 150);
-    line(g, [[sx, sy], [hx, hy]], 17); ell(g, hx, hy, 19, 19, INK);
+    // siku: titik tengah digeser tegak lurus arah lengan (elbow px) supaya
+    // lengan menekuk hidup, bukan tongkat lurus.
+    const mx = (sx + hx) / 2, my = (sy + hy) / 2;
+    const dx = hx - sx, dy = hy - sy, len = Math.hypot(dx, dy) || 1;
+    const ex = mx + (-dy / len) * (elbow || 0), ey = my + (dx / len) * (elbow || 0);
+    line(g, [[sx, sy], [ex, ey], [hx, hy]], 17);
+    ell(g, hx, hy, fist ? 24 : 19, fist ? 24 : 19, INK);
+    if (fist) for (let i = -1; i <= 1; i++) ell(g, hx + i * 13, hy - 14, 8, 8, INK);
     return { x: hx, y: hy };
   };
-  const hL = hand(-1, o.armL), hR = hand(1, o.armR);
-  // kepala putih bulat
+  const hL = hand(-1, o.armL, o.elbowL, o.fistL), hR = hand(1, o.armR, o.elbowR, o.fistR);
+  // kepala putih bulat (headTilt radian, headDX/headDY geser kepala:
+  // miring saat bingung, maju saat mengintip, mendongak saat tertawa)
+  g.save();
+  g.translate(cx + (o.headDX || 0), headCy + 118 + (o.headDY || 0));
+  g.rotate(o.headTilt || 0);
+  g.translate(-cx, -(headCy + 118));
   ell(g, cx, headCy, 160, 150, '#ffffff', 16);
   if (o.helmet) {
     g.beginPath(); g.ellipse(cx, headCy - 36, 164, 118, 0, Math.PI, 0); g.closePath();
@@ -162,6 +190,7 @@ export function drawRefChar(g, o = {}) {
     g.strokeStyle = INK; g.lineWidth = 10; g.stroke();
   }
   if (o.symbol) emotionSymbol(g, o.symbol, cx + (o.symbol === '?!' ? -168 : 0), headCy - 128, 1, o.t || 0);
+  g.restore(); // headTilt
   // properti di tangan kanan
   const p = o.prop;
   if (p === 'hose') {
@@ -227,7 +256,14 @@ export function drawRefChar(g, o = {}) {
     g.fillStyle = '#888'; g.font = '700 17px Arial'; g.fillText('tagihan naik', 59, 136);
     g.restore();
   }
-  return { handL: hL, handR: hR, head: { x: cx, y: headCy } };
+  g.restore(); // lean/squash badan atas
+  const rotHip = (p) => {
+    const dx = p.x - cx, dy = p.y - hipY;
+    return { x: cx + dx * Math.cos(lean) - dy * Math.sin(lean),
+             y: hipY + dx * Math.sin(lean) + dy * Math.cos(lean) };
+  };
+  return { handL: rotHip(hL), handR: rotHip(hR), footL, footR,
+           head: rotHip({ x: cx + (o.headDX || 0), y: headCy + (o.headDY || 0) }) };
 }
 
 /**
@@ -463,3 +499,159 @@ export function endCard(g, W, H, o = {}) {
   }
   g.restore();
 }
+
+// ---------- sistem aksi karakter (2026-12-13, kritik bos: kaku/ditempel) ----------
+// ATURAN UTAMA AKSI-NARASI (prinsip bos): setiap kalimat narasi yang
+// mengandung aksi karakter WAJIB divisualkan karakter melakukan aksi itu
+// tepat saat kalimatnya diucapkan, sinkron timing VO. Tidak ada adegan
+// karakter diam membeku saat narasi menyebut aksi. Checklist per adegan:
+// baca kalimatnya -> tentukan aksinya -> pasang action-nya di shot itu.
+//
+// charAction(action, t, opts) -> fragment opts untuk drawRefChar.
+// t = detik sejak aksi/adegan mulai (frame/30 - detikMulaiAdegan).
+// opts: dir (+1 aksi ke kanan, -1 ke kiri), speed, phase, expr, prop.
+// Semua murni fungsi t: deterministik, seek per frame aman.
+const TAU = Math.PI * 2;
+const osc = (t, hz, ph = 0) => Math.sin(t * hz * TAU + ph);
+const pulse = (t, hz, ph = 0) => Math.abs(Math.sin(t * hz * Math.PI + ph));
+
+export function charAction(action, t = 0, o = {}) {
+  const dir = o.dir ?? 1, sp = o.speed ?? 1, ph = o.phase ?? 0;
+  const T = t * sp + ph;
+  // napas halus selalu ada: tidak ada pose membeku
+  const breath = { bob: osc(T, 0.32) * 5 + 5, squash: 1 + osc(T, 0.32) * 0.008,
+                   headTilt: osc(T, 0.21) * 0.02, legSpread: 52 };
+  switch (action) {
+    case 'walk': { // kaki bergantian melangkah, lengan berlawanan, bob langkah
+      const s = osc(T, 1.55), c = Math.cos(T * 1.55 * TAU);
+      return { ...breath, expr: o.expr || 'smile', lean: dir * 0.055,
+        legL: [s * 74, -Math.max(0, c) * 44], legR: [-s * 74, -Math.max(0, -c) * 44],
+        kneeL: dir * (10 + Math.max(0, c) * 34), kneeR: dir * (10 + Math.max(0, -c) * 34),
+        armL: [-66 + s * 58, 128 - Math.abs(s) * 18], armR: [66 - s * 58, 128 - Math.abs(s) * 18],
+        elbowL: -18, elbowR: 18, bob: pulse(T, 1.55) * -16 + 4,
+        headTilt: osc(T, 1.55) * 0.03, legSpread: 44 };
+    }
+    case 'scatterFish': { // menyendok lalu mengayun menabur; siklus 1,15 dtk
+      const cyc = (T % 1.15) / 1.15;
+      const scoop = cyc < 0.42 ? Math.sin(cyc / 0.42 * Math.PI) : 0;
+      const throwK = cyc >= 0.42 && cyc < 0.72 ? Math.sin((cyc - 0.42) / 0.3 * Math.PI) : 0;
+      const armR = [dir * (46 + scoop * 18 + throwK * 118),
+                    118 - scoop * 26 - throwK * 168];
+      return { ...breath, expr: o.expr || 'happy', lean: dir * (0.05 + throwK * 0.11 - scoop * 0.04),
+        bob: 16 + scoop * 22 - throwK * 10, headTilt: dir * (0.05 + throwK * 0.06),
+        headDX: dir * throwK * 16, armR, elbowR: dir * (26 - throwK * 44),
+        armL: [-dir * 58, 96 + scoop * 30], elbowL: -dir * 30,
+        legL: [-dir * 16, 0], legR: [dir * 30, 0], legSpread: 56,
+        scatterPhase: cyc, release: cyc >= 0.55 && cyc < 0.9 ? (cyc - 0.55) / 0.35 : -1 };
+    }
+    case 'spray': { // lengan memompa maju-mundur mengikuti kabut semprotan
+      const pump = osc(T, 1.7), pump2 = osc(T, 1.7, 0.9);
+      return { ...breath, expr: o.expr || 'smug', prop: 'spray',
+        lean: dir * (0.07 + pump * 0.035), bob: 8 + pulse(T, 1.7) * 12,
+        armR: [dir * (118 + pump * 34), -52 + pump2 * 30], elbowR: dir * (14 + pump * 16),
+        armL: [-dir * (86 + pump2 * 22), 44 + pump * 26], elbowL: -dir * 34,
+        legL: [-dir * 26, 0], legR: [dir * 34, 0], legSpread: 60,
+        headTilt: dir * 0.04 + pump * 0.02 };
+    }
+    case 'drill': { // dua tangan memutar bor tanah, badan ikut berputar kecil
+      const rot = osc(T, 0.85), press = pulse(T, 0.85);
+      return { ...breath, expr: o.expr || 'smile', prop: 'drill',
+        lean: dir * 0.10 + rot * 0.045, bob: 30 + press * 20,
+        armR: [dir * (54 + rot * 44), 58 + Math.cos(T * 0.85 * TAU) * 20], elbowR: dir * 30,
+        armL: [-dir * (54 - rot * 44), 58 - Math.cos(T * 0.85 * TAU) * 20], elbowL: -dir * 30,
+        headTilt: rot * 0.05, headDY: 12 + press * 8, legSpread: 66,
+        legL: [-30, 0], legR: [30, 0] };
+    }
+    case 'peek': { // membungkuk mengintip: kepala maju, tangan di lutut/dahi
+      const sway = osc(T, 0.55);
+      return { ...breath, expr: o.expr || 'panic', symbol: o.symbol ?? 'shock',
+        lean: dir * (0.30 + sway * 0.03), bob: 74 + pulse(T, 0.55) * 10,
+        headDX: dir * 34, headDY: 26, headTilt: dir * 0.16 + sway * 0.04,
+        armR: [dir * 88, 168], elbowR: dir * 22,          // tangan di lutut
+        armL: [-dir * 30, -66 + sway * 8], elbowL: -dir * 58, // tangan menaungi dahi
+        legSpread: 72, legL: [-24, 0], legR: [24, 0] };
+    }
+    case 'scratch': { // garuk-garuk bentol bergantian lengan/badan
+      const fast = osc(T, 4.6), fast2 = osc(T, 4.6, 2.4);
+      const swap = Math.sin(T * 0.9 * TAU) > 0;
+      return { ...breath, expr: o.expr || 'annoyed', bumps: true,
+        lean: osc(T, 0.9) * 0.07, bob: 10 + pulse(T, 2.3) * 12,
+        headTilt: osc(T, 1.8) * 0.09,
+        armR: swap ? [-38 + fast * 30, 66 + fast2 * 22] : [96 + fast * 20, -30 + fast2 * 26],
+        elbowR: swap ? 52 : 30,
+        armL: swap ? [-96 - fast2 * 20, -24 + fast * 26] : [38 - fast * 30, 72 + fast2 * 22],
+        elbowL: swap ? -30 : -52, legSpread: 56,
+        legL: [osc(T, 2.3) * 12, 0], legR: [-osc(T, 2.3) * 12, 0] };
+    }
+    case 'point': {
+      const jab = pulse(T, 1.15);
+      return { ...breath, expr: o.expr || 'smile', lean: dir * (0.06 + jab * 0.04),
+        armR: [dir * (138 + jab * 22), -14 - jab * 10], elbowR: dir * 6,
+        armL: [-dir * 62, 126], elbowL: -dir * 16, headTilt: dir * 0.05, legSpread: 54 };
+    }
+    case 'holdJar': { // dua tangan memegang toples di depan badan
+      const sway = osc(T, 0.8);
+      return { ...breath, expr: o.expr || 'smile', prop: 'jar', jarFish: o.jarFish,
+        lean: dir * 0.03 + sway * 0.015, bob: 12 + pulse(T, 0.8) * 8,
+        armR: [52, 66 + sway * 7], elbowR: 44, armL: [-52, 66 - sway * 7], elbowL: -44,
+        headTilt: sway * 0.035, headDY: 6, legSpread: 52 };
+    }
+    case 'laugh': { // badan berguncang, kepala mendongak, tangan di perut/pinggang
+      const shake = osc(T, 3.4);
+      return { ...breath, expr: 'happy', lean: shake * 0.05 - 0.03,
+        bob: 6 + pulse(T, 3.4) * 20, headTilt: shake * 0.07, headDY: -14 + pulse(T, 3.4) * 10,
+        armR: [104 + shake * 16, 44 + pulse(T, 3.4) * 18], elbowR: 40,
+        armL: [-88 - shake * 16, 88], elbowL: -42, legSpread: 58 };
+    }
+    case 'shout': { // condong ke depan, tangan mengepal, simbol marah
+      const tremble = osc(T, 7.5) * 5, jab = pulse(T, 1.3);
+      return { ...breath, expr: 'shout', symbol: 'anger', fistL: true, fistR: true,
+        lean: dir * (0.16 + jab * 0.06), bob: 18 + jab * 14,
+        headDX: dir * 20, headTilt: dir * 0.06 + tremble * 0.004,
+        armR: [dir * (128 + jab * 30), -62 + tremble], elbowR: dir * 18,
+        armL: [-dir * 104, 38 - tremble], elbowL: -dir * 36, legSpread: 66,
+        legL: [-dir * 20, 0], legR: [dir * 28, 0] };
+    }
+    case 'confused': {
+      return { ...breath, expr: 'confused', symbol: '?!',
+        headTilt: 0.17 + osc(T, 0.7) * 0.05, lean: osc(T, 0.7) * 0.03,
+        armR: [76, -38 + osc(T, 1.4) * 12], elbowR: 62, // garuk kepala
+        armL: [-72, 104], elbowL: -24, legSpread: 52 };
+    }
+    case 'wave': {
+      const w = osc(T, 2.6);
+      return { ...breath, expr: o.expr || 'happy', lean: dir * 0.04,
+        armR: [dir * 122, -132 + w * 30], elbowR: dir * (20 + w * 18),
+        armL: [-dir * 64, 122], elbowL: -dir * 14, headTilt: dir * 0.06, legSpread: 54 };
+    }
+    case 'talk': { // bicara santai: tangan bergerak menjelaskan
+      const g1 = osc(T, 1.25), g2 = osc(T, 1.25, 2.1);
+      return { ...breath, expr: o.expr || 'smile', lean: g1 * 0.025,
+        armR: [88 + g1 * 26, 52 + g2 * 30], elbowR: 34,
+        armL: [-88 - g2 * 26, 62 + g1 * 30], elbowL: -34,
+        headTilt: osc(T, 0.85) * 0.045, legSpread: 52 };
+    }
+    case 'idle':
+    default:
+      return { ...breath, expr: o.expr || 'smile',
+        armR: [66 + osc(T, 0.32) * 7, 132 + osc(T, 0.32, 1.2) * 9], elbowR: 14,
+        armL: [-66 - osc(T, 0.32, 0.6) * 7, 132 + osc(T, 0.32, 1.8) * 9], elbowL: -14 };
+  }
+}
+
+/**
+ * Ikan ditebar: posisi melengkung parabola dari `from` ke `to` ([x,y,z]).
+ * k 0..1 kemajuan terbang; kembalikan {pos, angle, splash} — splash 0..1
+ * sesudah mendarat untuk cipratan. Murni fungsi k (deterministik).
+ */
+export function fishArc(k, from, to, lift = 1.15) {
+  const kk = clamp01(k);
+  const pos = [0, 1, 2].map((i) => from[i] + (to[i] - from[i]) * kk);
+  pos[1] += Math.sin(kk * Math.PI) * lift;
+  const angle = Math.atan2(
+    (to[1] - from[1]) + Math.cos(kk * Math.PI) * Math.PI * lift, to[0] - from[0] || 0.001);
+  return { pos, angle, splash: kk >= 1 ? 1 : 0 };
+}
+
+/** Offset y mesh kartu supaya kaki (y=970 dari 1000) persis menapak tanah. */
+export const charGroundOffset = (h) => -h * 0.03;
