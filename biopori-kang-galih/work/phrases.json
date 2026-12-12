@@ -1,0 +1,322 @@
+{
+ "duration": 65.82,
+ "frames30": 1975,
+ "source": "silence-align (cost 3.56)",
+ "segments": [
+  [
+   0.0,
+   1.285792
+  ],
+  [
+   1.462583,
+   2.477042
+  ],
+  [
+   2.856083,
+   4.212625
+  ],
+  [
+   4.6735,
+   5.521917
+  ],
+  [
+   5.823083,
+   9.642458
+  ],
+  [
+   10.070708,
+   12.526375
+  ],
+  [
+   12.717708,
+   13.775917
+  ],
+  [
+   14.316083,
+   15.052875
+  ],
+  [
+   15.289083,
+   17.271833
+  ],
+  [
+   17.545625,
+   18.865042
+  ],
+  [
+   19.281417,
+   20.238875
+  ],
+  [
+   20.424458,
+   21.711625
+  ],
+  [
+   21.97975,
+   22.061708
+  ],
+  [
+   22.256167,
+   23.254792
+  ],
+  [
+   23.965875,
+   24.641625
+  ],
+  [
+   24.805708,
+   26.235083
+  ],
+  [
+   26.851208,
+   27.406167
+  ],
+  [
+   27.612958,
+   28.687167
+  ],
+  [
+   29.027333,
+   32.113458
+  ],
+  [
+   32.494583,
+   33.358958
+  ],
+  [
+   33.579375,
+   36.386833
+  ],
+  [
+   36.842333,
+   38.914833
+  ],
+  [
+   39.345458,
+   39.7275
+  ],
+  [
+   39.877042,
+   40.084083
+  ],
+  [
+   40.25575,
+   41.746708
+  ],
+  [
+   42.23875,
+   47.071667
+  ],
+  [
+   47.556833,
+   50.428792
+  ],
+  [
+   50.894667,
+   52.826417
+  ],
+  [
+   53.094458,
+   54.969333
+  ],
+  [
+   55.399042,
+   56.258583
+  ],
+  [
+   56.43825,
+   58.43475
+  ],
+  [
+   58.982542,
+   59.152375
+  ],
+  [
+   59.511208,
+   60.732042
+  ],
+  [
+   60.99375,
+   62.632042
+  ],
+  [
+   63.072375,
+   63.479292
+  ],
+  [
+   63.887292,
+   65.206
+  ],
+  [
+   65.493458,
+   65.82
+  ]
+ ],
+ "phrases": [
+  {
+   "text": "Halaman banjir kok malah dibolongi,",
+   "s": 0.0,
+   "e": 2.477
+  },
+  {
+   "text": "terus diisi daun kering, Kang?",
+   "s": 2.856,
+   "e": 4.213
+  },
+  {
+   "text": "Mau ternak cacing?",
+   "s": 4.673,
+   "e": 5.522
+  },
+  {
+   "text": "Pak Hendra tertawa bangga dari atas halaman beton barunya.",
+   "s": 5.823,
+   "e": 9.642
+  },
+  {
+   "text": "Seluruh pekarangannya baru dicor semen tebal,",
+   "s": 10.071,
+   "e": 12.526
+  },
+  {
+   "text": "mulus tanpa celah.",
+   "s": 12.718,
+   "e": 13.776
+  },
+  {
+   "text": "Di sebelahnya,",
+   "s": 14.316,
+   "e": 15.053
+  },
+  {
+   "text": "Kang Galih malah mengebor lubang-lubang kecil di tanah,",
+   "s": 15.289,
+   "e": 17.272
+  },
+  {
+   "text": "lalu mengisinya dengan sampah daun.",
+   "s": 17.546,
+   "e": 18.865
+  },
+  {
+   "text": "Ditanya warga,",
+   "s": 19.281,
+   "e": 20.239
+  },
+  {
+   "text": "Kang Galih cuma tersenyum santai.",
+   "s": 20.424,
+   "e": 22.062
+  },
+  {
+   "text": "Tunggu hujan deras, Pak.",
+   "s": 22.256,
+   "e": 23.255
+  },
+  {
+   "text": "Malamnya,",
+   "s": 23.966,
+   "e": 24.642
+  },
+  {
+   "text": "hujan deras turun tanpa henti.",
+   "s": 24.806,
+   "e": 26.235
+  },
+  {
+   "text": "Paginya,",
+   "s": 26.851,
+   "e": 27.406
+  },
+  {
+   "text": "warga kaget bukan main.",
+   "s": 27.613,
+   "e": 28.687
+  },
+  {
+   "text": "Halaman beton Pak Hendra tergenang banjir coklat sampai meluber ke teras.",
+   "s": 29.027,
+   "e": 32.113
+  },
+  {
+   "text": "Anehnya,",
+   "s": 32.495,
+   "e": 33.359
+  },
+  {
+   "text": "halaman Kang Galih di sebelah justru kering bersih tanpa genangan.",
+   "s": 33.579,
+   "e": 36.387
+  },
+  {
+   "text": "Pak Hendra langsung bingung mengintip lubang pipa itu.",
+   "s": 36.842,
+   "e": 38.915
+  },
+  {
+   "text": "Ternyata,",
+   "s": 39.345,
+   "e": 40.084
+  },
+  {
+   "text": "itu lubang resapan biopori.",
+   "s": 40.256,
+   "e": 41.747
+  },
+  {
+   "text": "Sampah daun di dalamnya mengundang cacing dan mikroba tanah menggali ribuan pori kecil sedalam satu meter.",
+   "s": 42.239,
+   "e": 47.072
+  },
+  {
+   "text": "Saat hujan turun, air langsung tersedot cepat meresap ke dalam bumi.",
+   "s": 47.557,
+   "e": 50.429
+  },
+  {
+   "text": "Sedangkan halaman beton menutup semua pori tanah,",
+   "s": 50.895,
+   "e": 52.826
+  },
+  {
+   "text": "jadi air nggak punya jalan keluar selain menggenang.",
+   "s": 53.094,
+   "e": 54.969
+  },
+  {
+   "text": "Sorenya,",
+   "s": 55.399,
+   "e": 56.259
+  },
+  {
+   "text": "Pak Hendra datang ke rumah Kang Galih membawa bor tanah.",
+   "s": 56.438,
+   "e": 58.435
+  },
+  {
+   "text": "Kang,",
+   "s": 58.983,
+   "e": 59.152
+  },
+  {
+   "text": "ajarin bikin lubang daunnya dong.",
+   "s": 59.511,
+   "e": 60.732
+  },
+  {
+   "text": "Kang Galih tertawa ramah.",
+   "s": 60.994,
+   "e": 62.632
+  },
+  {
+   "text": "Siap.",
+   "s": 63.072,
+   "e": 63.479
+  },
+  {
+   "text": "Tapi daunnya jangan dibakar lagi ya.",
+   "s": 63.887,
+   "e": 65.82
+  }
+ ]
+}
