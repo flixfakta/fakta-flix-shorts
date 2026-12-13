@@ -3,7 +3,8 @@
 // angle bervariasi (wide, top-down bak, low angle, over-shoulder,
 // cutaway bawah air, perbandingan). Semua animasi fungsi frame.
 import * as THREE from './lib/three.module.js';
-import { drawRefChar, charAction, fishArc, cornerLabel, endCard, makePhrases, karaokeTimed, signCanvas } from './refstyle.js';
+import { drawRefChar, charAction, fishArc, cornerLabel, makePhrases, karaokeTimed, signCanvas } from './refstyle.js';
+import { GLTFLoader } from './lib/GLTFLoader.js';
 import { house, palm, leafyTree, banana, bush, mountain, cloudGroup, birds,
          groundSet, dirtRoad, fence, clothesline, powerPole, wire, warung,
          bucket, particles, skyAt, makeSky, mat, contactShadow, placeChar as placeOnGround, avoidObstacles } from './village.js';
@@ -242,47 +243,36 @@ for (let i = 0; i < 7; i++)
 const signHendra = sign(['RUMAH', 'PAK HENDRA'], 2.7, 0.95, { bg: '#24507e' });
 signHendra.position.set(12.9, 1.35, 9.55); signHendra.rotation.y = -0.18; signHendra.scale.setScalar(0.8); world.add(signHendra);
 
-// bak air Kang Galih (besar, terbuka) + kolam ikan
-function bakAir(x, z, w = 4.6, d = 3.2, h = 1.5, wallCol = '#8d9aa5') {
-  const g = new THREE.Group(); g.position.set(x, 0.22, z);
-  box(w, h, 0.28, mat(wallCol), 0, h / 2, -d / 2, g);
-  box(w, h, 0.28, mat(wallCol), 0, h / 2, d / 2, g);
-  box(0.28, h, d, mat(wallCol), -w / 2, h / 2, 0, g);
-  box(0.28, h, d, mat(wallCol), w / 2, h / 2, 0, g);
-  box(w + 0.34, 0.16, 0.42, mat('#6e7d88'), 0, h + 0.04, -d / 2, g);
-  box(w + 0.34, 0.16, 0.42, mat('#6e7d88'), 0, h + 0.04, d / 2, g);
-  box(0.42, 0.16, d + 0.34, mat('#6e7d88'), -w / 2, h + 0.04, 0, g);
-  box(0.42, 0.16, d + 0.34, mat('#6e7d88'), w / 2, h + 0.04, 0, g);
-  const water = new THREE.Mesh(new THREE.BoxGeometry(w - 0.3, 0.1, d - 0.3),
-    new THREE.MeshPhongMaterial({ color: '#3fa7d6', transparent: true, opacity: 0.88,
-      shininess: 190, specular: '#eaf7ff' }));
-  water.position.y = h - 0.12; water.receiveShadow = true; g.add(water);
-  world.add(g);
+// ASET SCULTA v3 (bos 2026-12-13): bak air semen, kolam batu, toples ikan
+// dibuat dengan Sculta 0.4.6 (assets-src/*.sculta, eval <0,3 dtk/aset),
+// dimuat sebagai GLB. Placeholder diisi saat GLB selesai dimuat.
+const SCULTA_SLOTS = [];
+function scultaSlot(file, x, y, z, sx, sy, sz, parent = world) {
+  const g = new THREE.Group(); g.position.set(x, y, z); g.scale.set(sx, sy, sz);
+  parent.add(g); SCULTA_SLOTS.push({ file, g }); return g;
+}
+async function loadSculta() {
+  const loader = new GLTFLoader();
+  const cache = {};
+  for (const slot of SCULTA_SLOTS) {
+    if (!cache[slot.file]) cache[slot.file] = await loader.loadAsync('assets/' + slot.file);
+    const obj = cache[slot.file].scene.clone(true);
+    obj.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+    slot.g.add(obj);
+  }
+}
+// bak air Kang Galih (besar, terbuka) + kolam ikan — model Sculta
+function bakAir(x, z, w = 4.6, d = 3.2, h = 1.5) {
+  const g = scultaSlot('bak-air.glb', x, 0.22, z, w / 5.2, h / 1.6, d / 3.6);
   return { g, waterY: 0.22 + h - 0.07, x, z };
 }
 const bakGalih = bakAir(-8.6, 5.6, 5.2, 3.6, 1.6);
-const bakHendra = bakAir(11.6, 6.4, 3.6, 2.8, 1.45, '#9a8d7a');
-// kolam ikan Kang Galih (lingkaran batu + air)
-{
-  const pond = new THREE.Group(); pond.position.set(-3.4, 0.22, 7.6); world.add(pond);
-  cyl(2.5, 2.7, 0.85, mat('#8a7a63'), 0, 0.42, 0, pond, 22);
-  const pw = new THREE.Mesh(new THREE.CylinderGeometry(2.25, 2.25, 0.1, 22),
-    new THREE.MeshPhongMaterial({ color: '#35a0c8', transparent: true, opacity: 0.9,
-      shininess: 190, specular: '#eaf7ff' }));
-  pw.position.y = 0.82; pond.add(pw);
-  for (let i = 0; i < 9; i++) {
-    const a = i / 9 * Math.PI * 2;
-    const stone = new THREE.Mesh(new THREE.SphereGeometry(0.42, 8, 6), mat('#9a8d7a'));
-    stone.scale.y = 0.62; stone.position.set(Math.cos(a) * 2.55, 0.85, Math.sin(a) * 2.55);
-    stone.castShadow = true; pond.add(stone);
-  }
-  for (const [x, z] of [[-1.2, 0.6], [0.9, -0.8], [0.2, 1.3]]) {
-    const lily = cyl(0.42, 0.42, 0.05, mat('#3e9e4f'), x, 0.9, z, pond, 14);
-    lily.castShadow = false;
-  }
-  const flower = new THREE.Mesh(new THREE.SphereGeometry(0.17, 8, 6), mat('#f28bb4'));
-  flower.position.set(-1.2, 1.02, 0.6); pond.add(flower);
-}
+const bakHendra = bakAir(11.6, 6.4, 3.6, 2.8, 1.45);
+// kolam ikan Kang Galih — model Sculta (batu + air + lily + bunga)
+scultaSlot('kolam-batu.glb', -3.4, 0.22, 7.6, 1, 1, 1);
+// toples kaca berisi air+2 ikan di bangku kayu — model Sculta, muncul adegan 18-20
+const toplesSculta = scultaSlot('toples-ikan.glb', -1.2, 0.22, 9.8, 1.15, 1.15, 1.15);
+toplesSculta.visible = false;
 const signIkan = sign(['IKAN JENTIK', 'guppy + cupang'], 3.6, 1.2, { bg: '#14506e' });
 signIkan.position.set(-13.2, 1.6, 9.2); signIkan.rotation.y = 0.32; signIkan.scale.setScalar(0.85); world.add(signIkan);
 // ember + gayung dekat bak
@@ -432,7 +422,7 @@ const flyFish = [];
 const SCATTER = [
   { t0: 0.5, every: 0.72, n: 8, from: [-5.35, 2.75, 9.3], to: [-3.4, 1.08, 7.6], spread: 1.1 },
   { t0: 18.1, every: 0.66, n: 8, from: [-5.85, 2.75, 9.6], to: [-8.6, 1.82, 5.6], spread: 1.5 },
-  { t0: 78.6, every: 1.15, n: 2, from: [-7.25, 2.7, 8.45], to: [-4.2, 2.35, 9.2], spread: 0.12 },
+  { t0: 78.6, every: 1.15, n: 2, from: [-6.1, 2.75, 9.2], to: [-1.2, 2.62, 9.8], spread: 0.1 },
 ];
 function updateFlyFish(t) {
   flyFish.forEach((fi, i) => {
@@ -470,9 +460,9 @@ function updateFlyFish(t) {
 const SHOTS = [
   { t0: 0, t1: 6.8, zone: 'desa', sky: [0.05, 0.1], angle: 'wide dua halaman',
     label: { text: 'Gang Melati', sub: 'pagi hari', icon: 'pin' },
-    cam: [[-1.4, 6.6, 26.5], [-1.7, 6.3, 24.8]], look: [[-2.3, 2.7, 5.0], [-2.4, 2.7, 5.0]],
-    galih: { p: [-6.3, 9.6], pose: 'release' },
-    hendra: { p: [0.1, 8.8], pose: 'laugh' }, warga: [] },
+    cam: [[-0.6, 7.4, 28.5], [-1.9, 6.1, 23.2]], look: [[-2.0, 2.7, 5.4], [-2.7, 2.6, 5.6]],
+    galih: { p: [-5.2, 10.0], pose: 'release' },
+    hendra: { p: [0.6, 8.8], pose: 'laugh' }, warga: [] },
   { t0: 6.8, t1: 12.7, zone: 'desa', sky: [0.1, 0.16], spray: true, angle: 'wide halaman Hendra',
     label: { text: 'Halaman Pak Hendra', sub: 'disemprot insektisida', icon: 'sun' },
     cam: [[13.8, 6.8, 23.5], [12.9, 6.4, 21.8]], look: [[8.0, 2.6, 4.2], [7.9, 2.6, 4.2]],
@@ -480,7 +470,7 @@ const SHOTS = [
     warga: [{ p: [12.8, 10.6], pose: 'ask' }] },
   { t0: 12.7, t1: 17.6, zone: 'desa', sky: [0.16, 0.22], spray: true, angle: 'low angle',
     label: { text: 'Basmi pakai semprotan!', sub: 'bukan pakai ikan', icon: 'sun' },
-    cam: [[3.2, 2.1, 21.5], [3.9, 2.4, 20.2]], look: [[7.6, 3.6, 5], [7.6, 3.6, 5]],
+    cam: [[2.6, 2.0, 22.5], [4.4, 2.6, 18.6]], look: [[7.6, 3.6, 5], [7.6, 3.6, 5]],
     galih: { p: [-6.1, 7.9], pose: 'santai' },
     hendra: { p: [7.6, 6.4], pose: 'sprayUp' }, warga: [] },
   { t0: 17.6, t1: 23.7, zone: 'desa', sky: [0.22, 0.3], angle: 'top-down bak + kolam',
@@ -490,7 +480,7 @@ const SHOTS = [
     hendra: { p: [6.4, 7.6], pose: 'ask' }, warga: [] },
   { t0: 23.7, t1: 27.2, zone: 'desa', sky: [0.3, 0.4], angle: 'medium-wide warga',
     label: { text: 'Ditanya warga', sub: 'Kang Galih santai', icon: 'clock' },
-    cam: [[-7.8, 5.9, 22.8], [-7.5, 5.7, 21.6]], look: [[-6.4, 2.5, 5.8], [-6.4, 2.5, 5.8]],
+    cam: [[-7.6, 5.7, 21.2], [-7.9, 6.1, 23.6]], look: [[-6.4, 2.5, 5.8], [-6.4, 2.5, 5.8]],
     galih: { p: [-8.8, 8.3], pose: 'santai' }, hendra: null,
     warga: [{ p: [-4.6, 9.6], pose: 'ask' }, { p: [-11.8, 10.2], pose: 'ask' }] },
   { t0: 27.2, t1: 30.9, zone: 'desa', sky: [0.4, 0.55], angle: 'over-shoulder Hendra',
@@ -505,7 +495,7 @@ const SHOTS = [
     hendra: { p: [7.4, 8.6], pose: 'scratch' }, warga: [] },
   { t0: 34.2, t1: 37.8, zone: 'desa', sky: [0.72, 0.8], moz: true, angle: 'medium jauh Hendra',
     label: { text: 'Bentol-bentol', sub: 'tidur tidak nyenyak', icon: 'moon' },
-    cam: [[12.6, 5.8, 22.5], [12.0, 5.6, 21.2]], look: [[8.2, 2.7, 5.4], [8.2, 2.7, 5.4]],
+    cam: [[13.2, 6.2, 24.0], [11.6, 5.4, 19.8]], look: [[8.2, 2.7, 5.4], [8.2, 2.7, 5.4]],
     galih: null, hendra: { p: [8.0, 6.6], pose: 'scratch' }, warga: [] },
   { t0: 37.8, t1: 41.9, zone: 'desa', sky: [0.78, 0.84], angle: 'wide pan halaman Galih',
     label: { text: 'Rumah Kang Galih', sub: 'tidak ada nyamuk!', icon: 'sun' },
@@ -514,8 +504,8 @@ const SHOTS = [
     hendra: { p: [1.8, 8.6], pose: 'ask' },
     warga: [{ p: [-11.6, 10.4], pose: 'ask' }] },
   { t0: 41.9, t1: 46.0, zone: 'desa', sky: [0.3, 0.26], angle: 'over-shoulder intip bak',
-    label: { text: 'Pak Hendra mengintip', sub: 'kaget bukan main', icon: 'pin' },
-    cam: [[-3.2, 7.6, 17.8], [-3.8, 7.1, 16.6]], look: [[-7.6, 1.4, 5.9], [-7.8, 1.4, 5.9]],
+    label: { text: 'Kok bisa?!', sub: 'Pak Hendra mengintip bak', icon: 'pin' },
+    cam: [[-2.6, 8.2, 19.5], [-4.2, 6.8, 15.4]], look: [[-7.6, 1.4, 5.9], [-7.8, 1.4, 5.9]],
     galih: { p: [-11.9, 8.6], pose: 'santai' },
     hendra: { p: [-5.2, 9.2], pose: 'peer' }, warga: [] },
   { t0: 46.0, t1: 50.1, zone: 'desa', sky: [0.24, 0.2], angle: 'top-down permukaan bak',
@@ -536,7 +526,7 @@ const SHOTS = [
     galih: null, hendra: null, warga: [] },
   { t0: 61.9, t1: 65.6, zone: 'desa', sky: [0.55, 0.64], spray: true, moz: true, angle: 'wide semprot lagi',
     label: { text: 'Semprotan', sub: 'hanya nyamuk terbang', icon: 'sun' },
-    cam: [[14.6, 7.4, 24.8], [13.8, 7.0, 23.4]], look: [[8.4, 2.8, 4.6], [8.3, 2.8, 4.6]],
+    cam: [[15.2, 7.8, 26.0], [13.4, 6.8, 21.8]], look: [[8.4, 2.8, 4.6], [8.3, 2.8, 4.6]],
     galih: null, hendra: { p: [7.6, 6.8], pose: 'spray' }, warga: [] },
   { t0: 65.6, t1: 70.1, zone: 'cmp', sky: [0.42, 0.5], angle: 'perbandingan dua bak',
     label: { text: 'Besoknya', sub: 'nyamuk baru lagi', icon: 'clock' },
@@ -544,28 +534,29 @@ const SHOTS = [
     galih: null, hendra: null, warga: [] },
   { t0: 70.1, t1: 74.4, zone: 'desa', sky: [0.7, 0.78], angle: 'wide sore jalan',
     label: { text: 'Sorenya', sub: 'bawa toples kosong', icon: 'clock' },
-    cam: [[-1.5, 7.2, 26.5], [-2.0, 6.9, 25.2]], look: [[-2.2, 2.7, 5.2], [-2.6, 2.7, 5.2]],
+    cam: [[-0.6, 7.2, 26.5], [-1.2, 6.9, 25.2]], look: [[-1.6, 2.7, 5.4], [-2.0, 2.7, 5.4]],
     galih: { p: [-8.2, 8.4], pose: 'santai' },
-    hendra: { p: [3.4, 10.8], p2: [-4.2, 9.4], pose: 'carryJar', bobWalk: true }, warga: [] },
+    hendra: { p: [3.2, 10.8], p2: [-0.1, 9.8], pose: 'carryJar', bobWalk: true }, warga: [] },
   { t0: 74.4, t1: 78.0, zone: 'desa', sky: [0.78, 0.82], angle: 'medium jauh dua tokoh',
     label: { text: 'Minta ikannya dong', sub: 'buat bak air saya', icon: 'clock' },
-    cam: [[-5.8, 6.0, 23.5], [-6.1, 5.8, 22.4]], look: [[-6.2, 2.6, 6.0], [-6.2, 2.6, 6.0]],
-    galih: { p: [-8.4, 8.3], pose: 'santai' },
-    hendra: { p: [-4.0, 9.2], pose: 'plead' }, warga: [] },
+    cam: [[-2.4, 6.2, 25.8], [-2.6, 6.5, 27.8]], look: [[-2.5, 2.6, 6.6], [-2.6, 2.6, 6.6]],
+    galih: { p: [-6.4, 8.6], pose: 'santai' },
+    hendra: { p: [0.9, 9.5], pose: 'plead', noProp: true }, warga: [] },
   { t0: 78.0, t1: 82.5, zone: 'desa', sky: [0.82, 0.86], angle: 'high angle toples',
     label: { text: 'Dua ikan masuk toples', sub: 'Kang Galih tertawa', icon: 'sun' },
-    cam: [[-6.2, 10.5, 20.5], [-6.2, 9.8, 19.6]], look: [[-6.3, 1.9, 7.2], [-6.3, 1.9, 7.2]],
-    galih: { p: [-8.2, 8.6], pose: 'giveFish' },
-    hendra: { p: [-4.2, 9.2], pose: 'holdJarFish' }, warga: [] },
-  { t0: 82.5, t1: 88.2, zone: 'desa', sky: [0.86, 0.92], angle: 'wide sore penutup',
+    cam: [[-2.5, 11.4, 24.2], [-2.5, 10.7, 23.2]], look: [[-2.6, 1.9, 7.8], [-2.6, 1.9, 7.8]],
+    galih: { p: [-5.4, 9.3], pose: 'giveFish' },
+    hendra: { p: [0.9, 9.5], pose: 'holdJarFish', noProp: true }, warga: [] },
+  { t0: 82.5, t1: 91.0, zone: 'desa', sky: [0.82, 0.88], angle: 'wide sore penutup ditahan',
     label: { text: 'Siap, Pak!', sub: 'jangan disemprot lagi ya', icon: 'sun' },
-    cam: [[-4.6, 7.6, 26.8], [-4.9, 7.3, 25.6]], look: [[-5.2, 2.7, 5.6], [-5.3, 2.7, 5.6]],
-    galih: { p: [-8.3, 8.4], pose: 'wave' },
-    hendra: { p: [-3.9, 9.0], pose: 'holdJarFish' },
-    warga: [{ p: [-11.8, 10.6], pose: 'santai' }] },
+    cam: [[-2.3, 7.0, 25.0], [-2.6, 7.8, 29.0]], look: [[-2.5, 2.7, 6.4], [-2.6, 2.8, 6.2]],
+    galih: { p: [-5.9, 9.2], pose: 'wave' },
+    hendra: { p: [0.9, 9.4], pose: 'holdJarFish', noProp: true },
+    warga: [] },
 ];
-const END_CARD = { mode: 'tamat', seconds: 2.5,
-  char: { ...GALIH, expr: 'happy', armR: [128, -118], armL: [-96, 96], legSpread: 56 } };
+// TANPA KARTU TAMAT (aturan bos 2026-12-13): video berakhir di adegan
+// penutup/lelucon yang ditahan ~3,4 dtk setelah VO selesai (total 91,0 dtk).
+const TOTAL_SECONDS = 91.0;
 
 let WORDS = [], PHRASES = [], VO_END = 88.0;
 async function loadWords() {
@@ -574,7 +565,7 @@ async function loadWords() {
   }
   PHRASES = makePhrases(WORDS);
   if (WORDS.length) VO_END = Math.max(...WORDS.map((w) => w.e)) + 0.4;
-  window.TOTAL = Math.ceil((VO_END + END_CARD.seconds) * FPS);
+  window.TOTAL = Math.ceil(TOTAL_SECONDS * FPS);
 }
 function applySky(t) {
   const s = skyAt(t);
@@ -605,16 +596,13 @@ function placeChar(mesh, base, spec, f, k, seed, shot) {
   const opts = { ...base, blink: blink(f, seed), t: f / FPS,
                  ...(ACTION[spec.pose] || ACTION.santai)(tAct, spec) };
   if (spec.expr) opts.expr = spec.expr;
+  if (spec.noProp) opts.prop = null; // properti 3D Sculta menggantikan prop 2D
   mesh.userData.set(opts);
   mesh.userData.faceCam();
 }
 window.renderFrame = (f) => {
   const t = f / FPS;
   og.clearRect(0, 0, W, H);
-  if (t >= VO_END) {
-    endCard(og, W, H, { ...END_CARD, progress: (t - VO_END) * FPS / 24 });
-    return true;
-  }
   const shot = SHOTS.find((s) => t >= s.t0 && t < s.t1) || SHOTS[SHOTS.length - 1];
   const k = ease((t - shot.t0) / Math.max(0.01, shot.t1 - shot.t0));
   world.visible = shot.zone === 'desa';
@@ -645,6 +633,7 @@ window.renderFrame = (f) => {
   placeChar(galih, GALIH, shot.galih, f, k, 1, shot);
   placeChar(hendra, HENDRA, shot.hendra, f, k, 3, shot);
   warga.forEach((w, i) => placeChar(w.mesh, w.base, (shot.warga || [])[i], f, k, 5 + i * 2, shot));
+  toplesSculta.visible = t >= 74.4;
   updateFlyFish(t);
   sky.position.copy(camera.position);
   renderer.render(scene, camera);
@@ -653,4 +642,4 @@ window.renderFrame = (f) => {
   karaokeTimed(og, W, H, WORDS, t, PHRASES);
   return true;
 };
-loadWords().then(() => { window.ready = true; });
+Promise.all([loadWords(), loadSculta()]).then(() => { window.ready = true; }).catch((e) => { window.err = String(e); console.log('ERR load', e); });

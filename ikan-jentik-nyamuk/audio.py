@@ -11,7 +11,7 @@ import wave
 import numpy as np
 
 SR = 48000
-DUR = 90.5            # <-- sesuaikan: durasi VO (detik) + 2.5 kartu akhir
+DUR = 91.0            # v3: VO 87,59 + tahan penutup ~3,4 dtk, TANPA kartu TAMAT (bos 2026-12-13)
 N = int(DUR * SR)
 rng = np.random.default_rng(7)
 music = np.zeros(N, np.float32)
@@ -56,7 +56,7 @@ def gong(f=196.0, dur=2.4):
 BPM = 96; beat = 60 / BPM
 prog = [(57, [57, 60, 64]), (53, [53, 57, 60]), (55, [55, 59, 62]), (52, [52, 56, 59])]  # Am F G E
 bar = 0; tt = 0.0
-while tt < DUR - 2.5:                      # berhenti sebelum kartu akhir
+while tt < DUR - 1.6:                      # musik mengisi tahan penutup
     root, ch = prog[bar % 4]
     place(music, brass([midi(m) for m in ch], beat * 4 * 0.98), tt, 0.10)
     for b in range(4):
@@ -68,7 +68,7 @@ while tt < DUR - 2.5:                      # berhenti sebelum kartu akhir
     bar += 1; tt += beat * 4
 fade = int(1.2 * SR)
 music[-fade:] *= np.linspace(1, 0, fade) ** 2
-place(music, gong(220.0, 2.2), DUR - 2.4, 0.6)   # gong kartu akhir
+place(music, gong(220.0, 2.2), DUR - 2.6, 0.5)   # gong lembut penutup (bukan kartu)
 
 # ---------------- SFX dasar (cue sesuaikan storyboard) ---------------------
 def noise(d):
@@ -176,8 +176,8 @@ place(sfx, plink(1700), 79.6, 0.55); place(sfx, plink(1950), 81.2, 0.55)
 # 20 penutup sore 82.5-88.2
 place(sfx, bird, 83.4, 0.2); place(sfx, bird, 86.2, 0.16)
 place(sfx, ting(), 85.9, 0.35)
-# 21 kartu TAMAT ~88.2
-place(sfx, bell, 88.3, 0.45); place(sfx, ting(), 88.35, 0.5)
+# tahan penutup 87,6-91,0: burung sore + ting lelucon, tanpa bel kartu TAMAT
+place(sfx, bird, 88.6, 0.18); place(sfx, ting(), 88.2, 0.4); place(sfx, plink(1750), 89.4, 0.4)
 
 for name, buf in (("music.wav", music), ("sfx.wav", sfx)):
     peak = float(np.max(np.abs(buf)))
