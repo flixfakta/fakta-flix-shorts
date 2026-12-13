@@ -1,0 +1,282 @@
+{
+ "duration": 64.53,
+ "frames30": 1936,
+ "source": "silence-align (cost 3.41)",
+ "segments": [
+  [
+   0.0,
+   1.400125
+  ],
+  [
+   1.751833,
+   3.569167
+  ],
+  [
+   4.460167,
+   5.099792
+  ],
+  [
+   5.294708,
+   7.92075
+  ],
+  [
+   8.579458,
+   9.682417
+  ],
+  [
+   9.878417,
+   12.05525
+  ],
+  [
+   13.038542,
+   13.760875
+  ],
+  [
+   14.004292,
+   16.278167
+  ],
+  [
+   17.027208,
+   17.91625
+  ],
+  [
+   18.226,
+   19.497542
+  ],
+  [
+   20.341875,
+   21.873292
+  ],
+  [
+   22.828875,
+   23.859458
+  ],
+  [
+   24.209,
+   25.930375
+  ],
+  [
+   26.69025,
+   27.855417
+  ],
+  [
+   28.18925,
+   29.77775
+  ],
+  [
+   30.609875,
+   31.18825
+  ],
+  [
+   31.395083,
+   33.530375
+  ],
+  [
+   34.491875,
+   35.656875
+  ],
+  [
+   36.228458,
+   37.298375
+  ],
+  [
+   38.05225,
+   38.78625
+  ],
+  [
+   39.057833,
+   41.32925
+  ],
+  [
+   41.598667,
+   41.81625
+  ],
+  [
+   42.0995,
+   45.454458
+  ],
+  [
+   46.089167,
+   48.050167
+  ],
+  [
+   48.457625,
+   50.528167
+  ],
+  [
+   51.225708,
+   53.842083
+  ],
+  [
+   54.747417,
+   57.002583
+  ],
+  [
+   57.868542,
+   58.0305
+  ],
+  [
+   58.449208,
+   59.852875
+  ],
+  [
+   60.632375,
+   61.417958
+  ],
+  [
+   61.689083,
+   62.939458
+  ],
+  [
+   63.162083,
+   64.53
+  ]
+ ],
+ "phrases": [
+  {
+   "text": "Atap rumah diganti seng kok malah tidak bisa tidur siang,",
+   "s": 0.0,
+   "e": 3.569
+  },
+  {
+   "text": "Pak?",
+   "s": 4.46,
+   "e": 5.1
+  },
+  {
+   "text": "Pak Hendra baru saja mengganti atap gentengnya dengan seng yang mengkilap.",
+   "s": 5.295,
+   "e": 7.921
+  },
+  {
+   "text": "Seng itu murah,",
+   "s": 8.579,
+   "e": 9.682
+  },
+  {
+   "text": "ringan, dan tidak akan bocor, Kang!",
+   "s": 9.878,
+   "e": 12.055
+  },
+  {
+   "text": "Di sebelahnya,",
+   "s": 13.039,
+   "e": 13.761
+  },
+  {
+   "text": "Kang Galih tetap memakai genteng tanah liat yang sudah tua.",
+   "s": 14.004,
+   "e": 16.278
+  },
+  {
+   "text": "Ditanya warga,",
+   "s": 17.027,
+   "e": 17.916
+  },
+  {
+   "text": "Kang Galih cuma tersenyum santai.",
+   "s": 18.226,
+   "e": 19.498
+  },
+  {
+   "text": "Tunggu musim kemarau, Pak.",
+   "s": 20.342,
+   "e": 21.873
+  },
+  {
+   "text": "Seminggu kemudian,",
+   "s": 22.829,
+   "e": 23.859
+  },
+  {
+   "text": "matahari bersinar terik sejak pagi.",
+   "s": 24.209,
+   "e": 25.93
+  },
+  {
+   "text": "Di dalam rumah Pak Hendra,",
+   "s": 26.69,
+   "e": 27.855
+  },
+  {
+   "text": "udaranya panas seperti oven.",
+   "s": 28.189,
+   "e": 29.778
+  },
+  {
+   "text": "Anehnya,",
+   "s": 30.61,
+   "e": 31.188
+  },
+  {
+   "text": "di rumah Kang Galih tetap adem tanpa kipas angin.",
+   "s": 31.395,
+   "e": 33.53
+  },
+  {
+   "text": "Pak Hendra mengintip ke dalam,",
+   "s": 34.492,
+   "e": 35.657
+  },
+  {
+   "text": "dan kaget bukan main.",
+   "s": 36.228,
+   "e": 37.298
+  },
+  {
+   "text": "Ternyata atap genteng tanah itu lambat menghantar panas!",
+   "s": 38.052,
+   "e": 41.329
+  },
+  {
+   "text": "Seng logam meneruskan panas matahari ke dalam rumah dengan sangat cepat.",
+   "s": 41.599,
+   "e": 45.454
+  },
+  {
+   "text": "Sedangkan genteng tanah liat menahan panas,",
+   "s": 46.089,
+   "e": 48.05
+  },
+  {
+   "text": "dan celah udara di bawahnya ikut menghalangi.",
+   "s": 48.458,
+   "e": 50.528
+  },
+  {
+   "text": "Selisih suhu di dalam rumah bisa mencapai lima derajat.",
+   "s": 51.226,
+   "e": 53.842
+  },
+  {
+   "text": "Sorenya, Pak Hendra datang membawa tangga dan palu.",
+   "s": 54.747,
+   "e": 57.003
+  },
+  {
+   "text": "Kang,",
+   "s": 57.869,
+   "e": 58.031
+  },
+  {
+   "text": "ajari saya pasang genteng lagi dong.",
+   "s": 58.449,
+   "e": 59.853
+  },
+  {
+   "text": "Siap, Pak.",
+   "s": 60.632,
+   "e": 61.418
+  },
+  {
+   "text": "Tapi sengnya jangan dibuang,",
+   "s": 61.689,
+   "e": 62.939
+  },
+  {
+   "text": "buat atap kandang ayam saja.",
+   "s": 63.162,
+   "e": 64.53
+  }
+ ]
+}
