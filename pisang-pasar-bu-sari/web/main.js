@@ -97,6 +97,10 @@ async function loadSculta() {
   for (const slot of SCULTA_SLOTS) {
     if (!cache[slot.file]) cache[slot.file] = await loader.loadAsync('assets/' + slot.file);
     const obj = cache[slot.file].scene.clone(true);
+    // Origin aset pisang Sculta ada ~1,5 satuan di bawah sisirnya (geometri
+    // y +0,95..+2,05); geser ke tengah sisir supaya posisi grup = posisi pisang.
+    // Tanpa ini pisang tampil melayang jauh di atas tangan/meja/karung.
+    if (slot.file.startsWith('pisang-')) obj.position.y = -1.5;
     obj.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
     slot.g.add(obj);
   }
@@ -186,15 +190,15 @@ const signSari = sign(['LAPAK BU SARI', 'pisang • buah segar'], 4.6, 1.25, { b
 signSari.position.set(0, 5.35, -0.35); world.add(signSari);
 // tumpukan pisang hijau di meja (diganti kuning setelah karung dibuka)
 const greenPile = [], yellowPile = [];
-for (const [x, z, ry] of [[-2.6, -0.7, 0.4], [-0.9, -0.55, -0.3], [0.8, -0.75, 0.9], [2.4, -0.6, -0.7], [-1.8, -2.2, 1.2], [1.6, -2.3, 0.2]]) {
-  const b = scultaSlot('pisang-hijau.glb', x, TABLE_Y + 0.15, z, world, 1.3);
-  b.rotation.set(-1.15, ry, 0); greenPile.push(b);
-  const y = scultaSlot('pisang-kuning.glb', x, TABLE_Y + 0.15, z, world, 1.3);
-  y.rotation.set(-1.15, ry, 0); y.visible = false; yellowPile.push(y);
+for (const [x, z, ry] of [[-2.7, -1.15, 0.4], [-0.95, -1.05, -0.3], [0.85, -1.2, 0.9], [2.55, -1.1, -0.7], [-1.85, -2.55, 1.2], [1.55, -2.6, 0.2]]) {
+  const b = scultaSlot('pisang-hijau.glb', x, TABLE_Y + 0.3, z, world, 0.98);
+  b.rotation.set(-1.38, ry, 0); greenPile.push(b);
+  const y = scultaSlot('pisang-kuning.glb', x, TABLE_Y + 0.3, z, world, 0.98);
+  y.rotation.set(-1.38, ry, 0); y.visible = false; yellowPile.push(y);
 }
 const timbangan = scultaSlot('timbangan.glb', 3.1, TABLE_Y, -2.9, world, 0.85);
 timbangan.rotation.y = Math.PI;
-const keranjang1 = scultaSlot('keranjang.glb', -4.6, 0.22, 1.6, world, 1.15);
+const keranjang1 = scultaSlot('keranjang.glb', -2.0, 0.22, 0.95, world, 1.15);
 const keranjang2 = scultaSlot('keranjang.glb', 4.9, 0.22, 0.6, world, 1.0);
 keranjang2.rotation.y = 0.8;
 const bucket1 = bucket('#e53935', 0.5, 0.75); bucket1.position.set(-5.6, 0.22, -0.6); world.add(bucket1);
@@ -225,13 +229,13 @@ let gasParticles;
   rope.rotation.x = Math.PI / 2; rope.position.set(0, 5.5, -1.2); cut.add(rope);
   const patch = box(1.7, 1.5, 0.12, mat('#8fae9c'), 2.6, 2.2, 3.1, cut); patch.rotation.y = 0.5;
   // pisang matang di tengah (sumber etilen), hijau mengelilingi -> berubah kuning
-  const center = scultaSlot('pisang-kuning.glb', 0, 3.4, 1.6, cut, 1.5);
-  center.rotation.set(-0.5, 0.3, 0);
-  for (const [x, y, ry] of [[-3.1, 2.2, 0.7], [3.1, 2.2, -0.7], [-2.6, 4.6, 1.1], [2.6, 4.6, -1.1], [0, 1.1, 0.2]]) {
-    const g = scultaSlot('pisang-hijau.glb', x, y, 1.4, cut, 1.25);
-    g.rotation.set(-0.6, ry, 0); cutGreen.push(g);
-    const yb = scultaSlot('pisang-kuning.glb', x, y, 1.4, cut, 1.25);
-    yb.rotation.set(-0.6, ry, 0); yb.visible = false; cutYellow.push(yb);
+  const center = scultaSlot('pisang-kuning.glb', 0, 2.55, 0.75, cut, 1.45);
+  center.rotation.set(-0.18, 0.3, Math.PI);
+  for (const [x, y, z, ry] of [[-2.45, 1.05, 0.35, 0.7], [2.45, 1.05, 0.35, -0.7], [-1.55, 2.1, -0.55, 1.1], [1.55, 2.1, -0.55, -1.1], [0, 1.0, 1.15, 0.2]]) {
+    const g = scultaSlot('pisang-hijau.glb', x, y, z, cut, 1.25);
+    g.rotation.set(-0.15, ry, Math.PI); cutGreen.push(g);
+    const yb = scultaSlot('pisang-kuning.glb', x, y, z, cut, 1.25);
+    yb.rotation.set(-0.15, ry, Math.PI); yb.visible = false; cutYellow.push(yb);
   }
   gasParticles = particles(520, { color: '#c6e86a', size: 0.17, opacity: 0.85 });
   cut.add(gasParticles);
@@ -245,8 +249,8 @@ const comp = new THREE.Group(); comp.position.set(180, 0, 0); scene.add(comp);
 {
   box(26, 0.3, 14, mat('#a8906a'), 0, -0.15, 1, comp);
   const k1 = scultaSlot('karung.glb', -4.3, 0, 0.5, comp, 1.9);
-  const y1 = scultaSlot('pisang-kuning.glb', -4.3, 3.9, 0.5, comp, 1.3);
-  y1.rotation.set(-0.7, 0.4, 0);
+  const y1 = scultaSlot('pisang-kuning.glb', -4.3, 4.62, 0.5, comp, 1.3);
+  y1.rotation.set(-0.15, 0.4, Math.PI);
   const s1 = sign(['KARUNG TERTUTUP', 'kuning semalaman'], 4.7, 1.4, { bg: '#4a6e14' });
   s1.position.set(-4.3, 8.4, 0.5); comp.add(s1);
   // meja udara terbuka dengan pisang tetap hijau
@@ -254,8 +258,8 @@ const comp = new THREE.Group(); comp.position.set(180, 0, 0); scene.add(comp);
   for (const [dx, dz] of [[-2.9, -1.3], [2.9, -1.3], [-2.9, 1.3], [2.9, 1.3]])
     box(0.22, 2.2, 0.22, mat('#8a5a2e'), 4.3 + dx * 0.85, 1.1, 0.5 + dz, comp);
   for (const [x, ry] of [[2.9, 0.5], [4.3, -0.4], [5.7, 0.9]]) {
-    const g = scultaSlot('pisang-hijau.glb', x, 2.35, 0.5, comp, 1.05);
-    g.rotation.set(-1.15, ry, 0);
+    const g = scultaSlot('pisang-hijau.glb', x, 2.62, 0.5, comp, 1.05);
+    g.rotation.set(-1.38, ry, 0);
   }
   const s2 = sign(['UDARA TERBUKA', 'tetap hijau'], 4.7, 1.4, { bg: '#5a6a72' });
   s2.position.set(4.3, 8.4, 0.5); comp.add(s2);
@@ -305,7 +309,7 @@ const ACTION = {
     const cyc = (t % 1.5) / 1.5, bend = Math.sin(cyc * Math.PI);
     return { ...charAction('idle', t, { expr: 'smile' }), lean: 0.1 + bend * 0.2,
       bob: 18 + bend * 42, headDY: bend * 22,
-      armR: [86, 30 + bend * 95], elbowR: 24, armL: [-86, 30 + bend * 95], elbowL: -24,
+      armR: [148, -6 - bend * 46], elbowR: 18, armL: [64, 16 - bend * 40], elbowL: -30,
       legSpread: 64 };
   },
   tie: (t) => { // mengikat karung: dua tangan memutar tali
@@ -476,34 +480,58 @@ function updateProps(t, shot, k) {
   glowReveal.visible = bunchReveal.visible;
   if (glowReveal.visible) glowReveal.material.opacity = 0.65 + Math.sin(t * 5) * 0.25;
   if (bunchReveal.visible) {
+    // Sisir kuning bertumpu di mulut karung: batang di dalam mulut (y~2,9),
+    // ujung pisang ke atas. Naik sedikit dari dalam karung saat reveal.
     const kk = ease((t - 31.32) / 1.4);
-    bunchReveal.position.set(4.3, lerp(2.2, 3.15, kk), 2.6);
-    bunchReveal.rotation.set(-0.7, 0.4 + Math.sin(t * 2) * 0.05, 0);
+    bunchReveal.position.set(4.3, lerp(3.05, 3.42, kk), 2.6);
+    bunchReveal.rotation.set(-0.12, 0.4 + Math.sin(t * 2) * 0.05, Math.PI);
   }
-  // pisang kuning di tangan Galih adegan 4-5, lalu masuk karung adegan 6
-  bunchYellowHand.visible = (t >= 13.6 && t < 19.95) || (t >= 19.95 && t < 22.6);
-  if (t >= 13.6 && t < 17.07) {
-    const kk = ease((t - 13.6) / 2.6);
-    bunchYellowHand.position.set(lerp(-2.2, -2.45, kk), lerp(TABLE_Y + 0.7, 4.9, kk), lerp(-1.2, 3.6, kk));
-    bunchYellowHand.rotation.set(-0.6, 0.4, 0);
-  } else if (t >= 17.07 && t < 19.95) {
-    bunchYellowHand.position.set(-2.45, 5.15 + Math.sin(t * 5.6) * 0.07, 3.9);
-    bunchYellowHand.rotation.set(-0.5, 0.4, 0);
-  } else if (t >= 19.95 && t < 22.6) {
-    const kk = ease((t - 20.6) / 1.8);
-    bunchYellowHand.position.set(lerp(2.2, 4.3, kk), lerp(4.3, 2.7, kk), lerp(4.2, 2.6, kk));
-    bunchYellowHand.rotation.set(-0.8, 0.5, 0);
+  // Pisang dipegang batangnya: batang di tangan, ujung ke atas (rotasi z = PI),
+  // tengah sisir ~0,55 di atas titik genggam tangan.
+  // Kuning: rebah di keranjang -> diangkat Galih (adegan 4) -> dipegang tinggi
+  // (adegan 5) -> rebah di tepi meja -> diambil Bu Sari -> masuk karung (adegan 6).
+  bunchYellowHand.visible = t < 22.9;
+  if (t < 14.2) { // rebah di keranjang di samping Galih
+    bunchYellowHand.position.set(-2.0, 1.62, 0.95);
+    bunchYellowHand.rotation.set(-1.25, 0.5, 0);
+  } else if (t < 17.07) { // diangkat dari keranjang ke tangan Galih
+    const kk = ease((t - 14.2) / 2.2);
+    bunchYellowHand.position.set(
+      lerp(-2.0, -2.32, kk),
+      lerp(1.62, 2.12, kk) + Math.sin(kk * Math.PI) * 0.3,
+      lerp(0.95, 3.62, kk));
+    bunchYellowHand.rotation.set(lerp(-1.25, -0.15, kk), 0.45, lerp(0, Math.PI, kk));
+  } else if (t < 19.95) { // dipegang tinggi, batang menempel tangan Galih
+    bunchYellowHand.position.set(-2.32, 2.28 + Math.sin(t * 5.6) * 0.06, 3.95);
+    bunchYellowHand.rotation.set(-0.15, 0.45, Math.PI);
+  } else if (t < 20.7) { // rebah di tepi meja dekat karung
+    bunchYellowHand.position.set(2.55, TABLE_Y + 0.55, -1.1);
+    bunchYellowHand.rotation.set(-1.38, -0.7, 0);
+  } else if (t < 21.6) { // diambil Bu Sari dari meja ke tangannya
+    const kk = ease((t - 20.7) / 0.9);
+    bunchYellowHand.position.set(
+      lerp(2.55, 3.35, kk),
+      lerp(TABLE_Y + 0.55, 2.3, kk) + Math.sin(kk * Math.PI) * 0.25,
+      lerp(-1.1, 3.85, kk));
+    bunchYellowHand.rotation.set(lerp(-1.38, -0.2, kk), -0.2, lerp(0, Math.PI, kk));
+  } else if (t < 22.9) { // dimasukkan ke mulut karung lalu tenggelam
+    const kk = ease((t - 21.6) / 1.3);
+    bunchYellowHand.position.set(
+      lerp(3.35, 4.3, kk),
+      lerp(2.3, 2.5, kk) + Math.sin(kk * Math.PI) * 0.2,
+      lerp(3.85, 2.62, kk));
+    bunchYellowHand.rotation.set(lerp(-0.2, -1.5, kk), -0.2, Math.PI);
   }
-  // pisang hijau dimasukkan Bu Sari adegan 1 (hook) & 6
+  // Hijau dimasukkan Bu Sari adegan 1 (hook) & 6: batang selalu di tangannya,
+  // bergerak mengikuti ayunan membungkuk menuju mulut karung dan kembali.
   bunchGreenHand.visible = (t < 4.35) || (t >= 19.95 && t < 24.13);
-  if (t < 4.35) {
-    const cyc = (t % 1.5) / 1.5, bend = Math.sin(cyc * Math.PI);
-    bunchGreenHand.position.set(lerp(2.4, 4.25, bend), lerp(4.2, 2.85, bend), lerp(4.3, 2.65, bend));
-    bunchGreenHand.rotation.set(-0.9, 0.3, 0);
-  } else if (t >= 19.95) {
-    const cyc = ((t - 19.95) % 1.5) / 1.5, bend = Math.sin(cyc * Math.PI);
-    bunchGreenHand.position.set(lerp(2.3, 4.25, bend), lerp(4.2, 2.85, bend), lerp(4.2, 2.65, bend));
-    bunchGreenHand.rotation.set(-0.9, 0.3, 0);
+  if (bunchGreenHand.visible) {
+    const cyc = ((t < 4.35 ? t : t - 19.95) % 1.5) / 1.5, bend = Math.sin(cyc * Math.PI);
+    bunchGreenHand.position.set(
+      lerp(3.3, 4.22, bend),
+      lerp(2.18, 2.48, bend),
+      lerp(3.95, 2.78, bend));
+    bunchGreenHand.rotation.set(lerp(-0.2, -1.35, bend), 0.25, Math.PI);
   }
   // karung: pojok lapak setelah diikat; sisanya di samping lapak
   if (t >= 24.13 && t < 27.23) {
@@ -521,7 +549,7 @@ function updateProps(t, shot, k) {
     gasParticles.userData.update((i, r0, r1, r2) => {
       const tt = (t * 0.16 + r0) % 1, ang = r1 * Math.PI * 2 + tt * 2.4;
       const rad = 0.5 + tt * 3.4;
-      return [Math.cos(ang) * rad, 3.6 + Math.sin(tt * Math.PI) * 2.2 + (r2 - 0.5), 1.6 + Math.sin(ang) * rad * 0.55];
+      return [Math.cos(ang) * rad, 2.7 + Math.sin(tt * Math.PI) * 2.4 + (r2 - 0.5), 0.75 + Math.sin(ang) * rad * 0.55];
     });
   }
 }
