@@ -1,0 +1,5 @@
+badan = revolve([(0.05,0),(0.55,0.02),(0.72,0.3),(0.82,0.7),(0.88,1.0)], segs=22) | mat("anyaman", color=(0.78,0.6,0.35), roughness=0.95)
+bibir = torus(0.88,0.07, at=(0,0,1.0)) | mat("anyaman2", color=(0.62,0.45,0.24), roughness=0.95)
+pita1 = torus(0.8,0.035, at=(0,0,0.62)) | mat("anyaman2", color=(0.62,0.45,0.24), roughness=0.95)
+pita2 = torus(0.68,0.035, at=(0,0,0.3)) | mat("anyaman2", color=(0.62,0.45,0.24), roughness=0.95)
+gagang = arc_tube(center=(0,0,1.0), rx=0.85, rz=0.75, start=0, end=180, r=0.045) | mat("gagang", color=(0.55,0.4,0.2), roughness=0.9)

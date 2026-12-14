@@ -1,0 +1,293 @@
+{
+ "duration": 65.068,
+ "frames30": 1952,
+ "source": "silence-align (cost 3.80)",
+ "segments": [
+  [
+   0.0,
+   1.831521
+  ],
+  [
+   2.103292,
+   3.696896
+  ],
+  [
+   3.997458,
+   4.212333
+  ],
+  [
+   4.346208,
+   5.441083
+  ],
+  [
+   5.67675,
+   6.519042
+  ],
+  [
+   6.652604,
+   8.945229
+  ],
+  [
+   9.245458,
+   10.943188
+  ],
+  [
+   11.242979,
+   12.222167
+  ],
+  [
+   12.342729,
+   12.695458
+  ],
+  [
+   12.995312,
+   16.561625
+  ],
+  [
+   17.074125,
+   17.606979
+  ],
+  [
+   17.906667,
+   19.646792
+  ],
+  [
+   19.946646,
+   23.611604
+  ],
+  [
+   24.129021,
+   25.191083
+  ],
+  [
+   25.490708,
+   26.926854
+  ],
+  [
+   27.226479,
+   28.291062
+  ],
+  [
+   28.590563,
+   30.561229
+  ],
+  [
+   30.860708,
+   31.133458
+  ],
+  [
+   31.321687,
+   34.253
+  ],
+  [
+   34.553021,
+   35.926729
+  ],
+  [
+   36.127187,
+   37.949146
+  ],
+  [
+   38.249396,
+   38.82275
+  ],
+  [
+   39.220167,
+   42.391542
+  ],
+  [
+   42.692167,
+   43.381062
+  ],
+  [
+   43.501083,
+   46.122958
+  ],
+  [
+   46.715125,
+   47.802646
+  ],
+  [
+   48.102688,
+   50.19325
+  ],
+  [
+   50.492875,
+   51.039271
+  ],
+  [
+   51.338667,
+   53.651937
+  ],
+  [
+   53.785896,
+   54.451208
+  ],
+  [
+   55.080917,
+   55.702708
+  ],
+  [
+   55.999521,
+   58.020229
+  ],
+  [
+   58.320396,
+   60.492771
+  ],
+  [
+   60.793,
+   61.552583
+  ],
+  [
+   62.005396,
+   63.643167
+  ],
+  [
+   63.917938,
+   65.068
+  ]
+ ],
+ "phrases": [
+  {
+   "text": "Pisang hijau dimasukkan karung kok besoknya kuning semua,",
+   "s": 0.0,
+   "e": 3.697
+  },
+  {
+   "text": "Kang?",
+   "s": 3.997,
+   "e": 4.212
+  },
+  {
+   "text": "Di pasar pagi itu,",
+   "s": 4.346,
+   "e": 5.441
+  },
+  {
+   "text": "lapak Bu Sari penuh pisang yang masih hijau keras.",
+   "s": 5.677,
+   "e": 8.945
+  },
+  {
+   "text": "Pembeli maunya yang kuning, Kang.",
+   "s": 9.245,
+   "e": 10.943
+  },
+  {
+   "text": "Yang hijau tidak laku!",
+   "s": 11.243,
+   "e": 12.695
+  },
+  {
+   "text": "Kang Galih mengambil satu sisir pisang yang sudah kuning matang.",
+   "s": 12.995,
+   "e": 16.562
+  },
+  {
+   "text": "Tenang, Bu.",
+   "s": 17.074,
+   "e": 17.607
+  },
+  {
+   "text": "Pisang matang ini kuncinya.",
+   "s": 17.907,
+   "e": 19.647
+  },
+  {
+   "text": "Bu Sari memasukkan pisang hijau dan pisang matang ke dalam karung yang sama.",
+   "s": 19.947,
+   "e": 23.612
+  },
+  {
+   "text": "Karungnya diikat rapat,",
+   "s": 24.129,
+   "e": 25.191
+  },
+  {
+   "text": "lalu ditaruh di pojok lapak.",
+   "s": 25.491,
+   "e": 26.927
+  },
+  {
+   "text": "Keesokan paginya,",
+   "s": 27.226,
+   "e": 28.291
+  },
+  {
+   "text": "Bu Sari membuka karung itu pelan-pelan.",
+   "s": 28.591,
+   "e": 31.133
+  },
+  {
+   "text": "Semua pisang hijau berubah kuning keemasan!",
+   "s": 31.322,
+   "e": 34.253
+  },
+  {
+   "text": "Bu Sari kaget bukan main,",
+   "s": 34.553,
+   "e": 35.927
+  },
+  {
+   "text": "lapaknya langsung dikerubungi pembeli.",
+   "s": 36.127,
+   "e": 38.823
+  },
+  {
+   "text": "Ternyata pisang matang mengeluarkan gas alami bernama etilen.",
+   "s": 39.22,
+   "e": 42.392
+  },
+  {
+   "text": "Gas etilen itu sinyal buat pisang lain untuk ikut matang.",
+   "s": 42.692,
+   "e": 46.123
+  },
+  {
+   "text": "Di dalam karung tertutup,",
+   "s": 46.715,
+   "e": 47.803
+  },
+  {
+   "text": "gasnya terkumpul dan bekerja semalaman.",
+   "s": 48.103,
+   "e": 50.193
+  },
+  {
+   "text": "Makanya satu pisang matang bisa mematangkan satu karung penuh.",
+   "s": 50.493,
+   "e": 54.451
+  },
+  {
+   "text": "Siangnya,",
+   "s": 55.081,
+   "e": 55.703
+  },
+  {
+   "text": "pisang Bu Sari habis terjual semua.",
+   "s": 56.0,
+   "e": 58.02
+  },
+  {
+   "text": "Besok bawa pisang matangnya lagi ya, Kang!",
+   "s": 58.32,
+   "e": 60.493
+  },
+  {
+   "text": "Siap, Bu.",
+   "s": 60.793,
+   "e": 61.553
+  },
+  {
+   "text": "Tapi jangan semua pisang dimatangkan,",
+   "s": 62.005,
+   "e": 63.643
+  },
+  {
+   "text": "nanti yang hijau kangen.",
+   "s": 63.918,
+   "e": 65.068
+  }
+ ]
+}

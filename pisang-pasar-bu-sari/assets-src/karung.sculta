@@ -1,0 +1,5 @@
+badan = revolve([(0.02,0),(0.72,0.02),(0.92,0.35),(0.98,0.85),(0.9,1.35),(0.68,1.7),(0.5,1.92),(0.55,2.05)], segs=24) | mat("goni", color=(0.72,0.58,0.38), roughness=0.95)
+bibir = torus(0.53,0.09, at=(0,0,2.05)) | mat("goni2", color=(0.62,0.48,0.3), roughness=0.95)
+tali = torus(0.6,0.045, at=(0,0,1.78)) | mat("tali", color=(0.85,0.25,0.18), roughness=0.8)
+simpul = sphere(0.11, at=(0.6,0,1.78)) | mat("tali", color=(0.85,0.25,0.18), roughness=0.8)
+tambal = box(0.55,0.06,0.5, at=(0.35,-0.88,0.75), rot=(0,0,12)) | mat("tambal", color=(0.55,0.68,0.6), roughness=0.95)
