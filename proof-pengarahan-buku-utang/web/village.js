@@ -533,7 +533,7 @@ export function warung(lines = ['WARUNG KOPI', 'KOPI HITAM • GORENGAN • TEH'
     box(0.13, 0.64, 0.5, mat('#8a5a33'), -2.0 + i * 2.5, 0.32, 2.75, g); }
   cyl(0.035, 0.035, 0.85, mat('#333'), 0, 3.15, 2.0, g, 6);
   sph(0.19, new THREE.MeshBasicMaterial({ color: '#ffe9a8' }), 0, 2.68, 2.0, g, 12).castShadow = false;
-  const b1 = bush(0.6, 31); b1.position.set(-4.3, 0.36, 1.6); g.add(b1);
+  const b1 = bush(0.6, 31); b1.position.set(-5.9, 0.36, 1.6); // digeser kiri: tidak menutup gang/jalur tokoh g.add(b1);
   const b2 = bush(0.52, 37); b2.position.set(4.3, 0.32, 1.4); g.add(b2);
   return g;
 }

@@ -27,3 +27,47 @@ Benda dulu sebelum wajah; wide kosong → tokoh masuk dari kedalaman;
 insert bukti cepat → close-up reaksi ditahan; kamera diam kecuali push-in
 pengakuan/insert; arah pandang dijawab potong; durasi shot tidak seragam;
 frame akhir berima dengan frame pertama untuk loop.
+
+## Revisi skala (15 Des 2026 malam)
+Bos: tokoh sebesar warung + tembus meja. Perbaikan: warung x1.5
+(dinding 4.8, atap 5.55, papan 6.93), rumah x1.3 (pintu 2.8),
+tokoh Galih 2.75 / Sari 2.65, meja top 0.66 setinggi pinggul,
+buku skala 0.62 di meja / 0.5 dipegang. Tokoh di sisi jauh meja
+(occlusion benar), loop Sari di kanan meja memegang buku di depan
+badan. Render lokal selesai lebih dulu; GitHub Actions run
+49592720393 di branch proof-pengarahan-skala (persetujuan bos
+23:38 WIB) sebagai jalur verifikasi berikutnya.
+
+## Revisi opak + subtitle lengkap (15 Des 2026 malam)
+Bos: Kang Galih tembus warung; subtitle 1-3 kata tidak lengkap/aneh,
+jangan kegedean menutupi layar. Penyebab tembus: bank kabut sprite di
+depan tokoh (z -3 vs tokoh -3.55) + gradasi bawah menutupi kaki +
+jalur jalan x=-2.6 di belakang etalase warung (tepi kiri warung x=-3.1)
+dan semak rumah di jalur. Perbaikan: material kartu alphaTest 0.45,
+depthWrite, fog:false, toneMapped:false, renderOrder di atas kabut;
+bank kabut dipindah ke belakang tokoh/latar; gradasi bawah dihapus;
+jalur jalan gang kiri x=-3.6 lalu belok di depan bangku ke meja;
+rumah/semak penghalang digeser. Subtitle kalimat lengkap per shot,
+56px maks 2 baris di bawah, kata kunci kuning, detik terakhir loop
+tanpa subtitle. Render GitHub Actions (persetujuan bos 23:38 WIB).
+
+## Upgrade komposisi + cahaya + grading (16 Des 2026 dini hari)
+Berdasarkan bedah-beda-kualitas-visual.md, tiga prioritas teratas:
+1. Komposisi diketatkan: wide kamera lebih dekat/rendah (papan tidak
+   mendominasi, tanah kosong dipotong), close-up Bu Sari wajah/bahu,
+   two-shot tanah minimal, insert buku memenuhi frame, jalur jalan
+   Galih digeser agar tetap terbaca masuk dari kedalaman.
+2. Cahaya praktis + bayangan: shadow map PCFSoft nyala (render ulang
+   hanya saat caster bergerak), PointLight hangat lampu warung + 2
+   lampu jalan menerangi dinding/tanah/meja, directional biru subuh
+   pembawa bayangan, hemi dingin rendah. Tokoh terintegrasi cahaya:
+   overlay sisi lampu hangat vs sisi biru (source-atop, badan tetap
+   opak), tint subuh, bayangan kontak lebih kuat. Halaman buku
+   MeshLambert menerima cahaya.
+3. Grading/atmosfer: saturasi diturunkan + kontras, split-tone biru
+   subuh vs kuning lampu, vignette halus, grain sangat halus, fog
+   adegan 20-150, kabut berlapis biru di latar saja, papan nama
+   diredupkan, halaman tanah digelapkan.
+Shot list, gaya v3, skala, subtitle lengkap ukuran sedang, audio sama.
+Render lokal 600 frame 6 shard (GitHub masih terhalang persetujuan
+terpisah).
