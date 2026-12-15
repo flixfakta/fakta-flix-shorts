@@ -332,7 +332,7 @@ export function mountain(w = 170, h = 40, color = '#7d9b76') {
     const geo = new THREE.ShapeGeometry(shape);
     // gradasi vertikal via vertex color
     const pos = geo.attributes.position, cols = [];
-    const cTop = new THREE.Color(col).lerp(new THREE.Color('#dcebe0'), 0.12);
+    const cTop = new THREE.Color(col).lerp(new THREE.Color('#a9bcd6'), 0.22);
     const cBot = new THREE.Color(col).multiplyScalar(0.82), tmp = new THREE.Color();
     for (let i = 0; i < pos.count; i++) {
       tmp.copy(cBot).lerp(cTop, Math.max(0, Math.min(1, pos.getY(i) / hh)));
@@ -342,23 +342,23 @@ export function mountain(w = 170, h = 40, color = '#7d9b76') {
     const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, fog: true }));
     m.position.z = z; g.add(m); return m;
   };
-  ridge(w * 1.25, h * 1.05, '#6f947e', -26, 101);   // jauh: pucat berkabut
-  ridge(w, h * 0.86, '#527d5c', -13, 202);
-  ridge(w * 0.8, h * 0.58, '#3f6d45', 0, 303);      // dekat: hijau pekat
+  ridge(w * 1.25, h * 1.05, '#43597a', -26, 101);   // jauh: siluet biru berkabut subuh
+  ridge(w, h * 0.86, '#2f4a5e', -13, 202);
+  ridge(w * 0.8, h * 0.58, '#223e42', 0, 303);      // dekat: gelap atmosferik, bukan hijau terang
   return g;
 }
 
 /** Awan gembul: gumpalan bola pipih putih hangat. Geser via position dari frame. */
 export function cloudGroup(scale = 1, seed = 12) {
   const g = new THREE.Group(), rnd = rng(seed * 59 + 1);
-  const m = new THREE.MeshLambertMaterial({ color: '#ffffff', transparent: true, opacity: 0.94,
-    emissive: '#ffffff', emissiveIntensity: 0.5 });
+  const m = new THREE.MeshLambertMaterial({ color: '#93a9c4', transparent: true, opacity: 0.72,
+    emissive: '#5d7494', emissiveIntensity: 0.35 });
   for (let i = 0; i < 8; i++) {
     const s = sph((1.1 + rnd() * 1.5) * scale, m, (i - 3.5) * 1.35 * scale + (rnd() - .5),
       (rnd() - .5) * 0.7 * scale, (rnd() - .5) * 1.2 * scale, g, 14);
     s.scale.y = 0.55; s.castShadow = s.receiveShadow = false;
   }
-  const shade = sph(2.6 * scale, new THREE.MeshLambertMaterial({ color: '#e3edf6', transparent: true, opacity: 0.55, emissive: '#e3edf6', emissiveIntensity: 0.4 }),
+  const shade = sph(2.6 * scale, new THREE.MeshLambertMaterial({ color: '#7e96b4', transparent: true, opacity: 0.45, emissive: '#4a607e', emissiveIntensity: 0.3 }),
     0, -0.55 * scale, 0, g, 14);
   shade.scale.set(1.7, 0.32, 0.8); shade.castShadow = shade.receiveShadow = false;
   return g;
@@ -507,34 +507,217 @@ export function wire(a, b, sag = 0.9) {
   return new THREE.Mesh(geo, mat('#222222'));
 }
 
-/** Warung kopi padat: badan kayu, etalase kaca isi toples, plang terbaca,
- *  atap seng miring, bangku, gerobak, lampu gantung, tanaman. */
+/** Warung kopi padat: interior berlapis terlihat dari etalase/pintu,
+ *  rak belakang barang beragam, etalase kaca, barang gantung, plang terbaca,
+ *  atap seng miring, bangku, lampu gantung, tanaman. Set andalan kampung
+ *  tetap (prioritas 4 bedah kualitas). Catatan komposisi proof: barang
+ *  TINGGI dihindari di x lokal -2.9..-0.8 agar tidak berdiri tepat di
+ *  belakang kepala tokoh pada close-up/two-shot; di celah itu hanya
+ *  barang rendah (telur, kaleng pendek, bungkus). */
+function labelPlane(text, w, h, bg, fg = '#fff8e8') {
+  const c = document.createElement('canvas'); c.width = 256; c.height = Math.round(256 * h / w);
+  const g = c.getContext('2d');
+  g.fillStyle = bg; g.fillRect(0, 0, c.width, c.height);
+  g.strokeStyle = fg; g.lineWidth = 7; g.strokeRect(9, 9, c.width - 18, c.height - 18);
+  g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.font = `900 ${Math.min(58, c.height * 0.42)}px Arial`;
+  const words = text.split(' ');
+  if (words.length > 1 && c.height > 90) {
+    g.fillText(words[0], c.width / 2, c.height * 0.32);
+    g.font = `900 ${Math.min(46, c.height * 0.34)}px Arial`;
+    g.fillText(words.slice(1).join(' '), c.width / 2, c.height * 0.68);
+  } else g.fillText(text, c.width / 2, c.height / 2);
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h),
+    new THREE.MeshLambertMaterial({ map: new THREE.CanvasTexture(c) }));
+  m.castShadow = false; return m;
+}
+function jar(g, x, y, z, r, h, fill, lid) {
+  cyl(r * 0.92, r, h * 0.82, mat(fill), x, y + h * 0.41, z, g, 12);
+  cyl(r * 1.04, r * 1.04, h * 0.16, mat(lid), x, y + h * 0.9, z, g, 12);
+  const band = cyl(r * 1.01, r * 1.01, h * 0.3, mat('#f4ead2'), x, y + h * 0.42, z, g, 12);
+  band.castShadow = false;
+}
+function can(g, x, y, z, r, h, col, bandCol) {
+  cyl(r, r, h, mat(col), x, y + h / 2, z, g, 11);
+  cyl(r * 1.02, r * 1.02, h * 0.42, mat(bandCol), x, y + h * 0.5, z, g, 11).castShadow = false;
+  cyl(r * 0.96, r * 0.96, 0.025, mat('#c9cdd2'), x, y + h + 0.012, z, g, 11);
+}
+function bottle(g, x, y, z, h, col, capCol) {
+  cyl(0.085, 0.095, h * 0.72, mat(col), x, y + h * 0.36, z, g, 10);
+  cyl(0.035, 0.07, h * 0.22, mat(col), x, y + h * 0.82, z, g, 8);
+  cyl(0.042, 0.042, 0.06, mat(capCol), x, y + h * 0.96, z, g, 8);
+  cyl(0.097, 0.097, h * 0.3, mat('#f4ead2'), x, y + h * 0.36, z, g, 10).castShadow = false;
+}
+function packet(g, x, y, z, w, h, col, lean = 0.1) {
+  const p = box(w, h, 0.07, mat(col), x, y + h / 2, z, g);
+  p.rotation.x = -lean;
+  const stripe = box(w * 0.92, h * 0.3, 0.02, mat('#f8f2df'), x, y + h * 0.58, z + 0.045, g);
+  stripe.rotation.x = -lean; stripe.castShadow = false;
+  return p;
+}
 export function warung(lines = ['WARUNG KOPI', 'KOPI HITAM • GORENGAN • TEH']) {
   const g = new THREE.Group();
-  box(7.6, 3.2, 3.6, texMat(woodTex()), 0, 1.6, -0.7, g);
-  box(7.6, 1.1, 0.95, mat('#6e4525'), 0, 0.85, 1.45, g);                    // meja etalase
-  box(7.15, 0.85, 0.08, mat('#cfeaf5', { transparent: true, opacity: 0.42 }), 0, 1.82, 1.86, g);
-  box(7.3, 0.1, 0.5, mat('#8a5a33'), 0, 2.3, 1.72, g);
-  const jarCols = ['#e8d9a8', '#c98a4b', '#d9e2c9', '#e8b4a0', '#bcd3e8', '#e8d9a8', '#c98a4b'];
-  jarCols.forEach((col, i) => {
-    cyl(0.21, 0.23, 0.55, mat(col), -3 + i, 1.68, 1.62, g, 12);
-    cyl(0.23, 0.23, 0.09, mat('#b23c1e'), -3 + i, 2.0, 1.62, g, 12);
-  });
-  for (let i = 0; i < 4; i++) cyl(0.13, 0.1, 0.34, mat('#3a2a1c'), -2.6 + i * 1.7, 1.55, 1.95, g, 9); // gelas kopi
-  const roof = box(8.6, 0.16, 5.0, mat('#8a4a3a'), 0, 3.7, 0.1, g); roof.rotation.x = 0.13;
-  for (let i = 0; i < 9; i++) box(0.09, 0.05, 5.0, mat('#74402f'), -4 + i, 3.79, 0.1, g).rotation.x = 0.13;
+  const wood = texMat(woodTex());
+  const woodDark = mat('#5d3d22');
+  // ---- cangkang bangunan: dinding belakang/samping, lantai, plafon balok.
+  // Bukan kotak padat: interior benar-benar dalam dan terlihat dari depan.
+  box(7.6, 3.2, 0.22, wood, 0, 1.6, -2.35, g);                    // dinding belakang
+  box(0.22, 3.2, 3.9, wood, -3.7, 1.6, -0.45, g);                 // dinding kiri
+  box(0.22, 3.2, 3.9, wood, 3.7, 1.6, -0.45, g);                  // dinding kanan
+  box(7.6, 0.14, 4.1, mat('#7c5a38'), 0, 0.07, -0.4, g);          // lantai papan
+  box(7.6, 0.72, 0.2, wood, 0, 2.86, 1.5, g);                     // panel atas muka
+  for (const sx of [-3.62, 3.62]) box(0.26, 3.2, 0.26, woodDark, sx, 1.6, 1.5, g); // tiang muka
+  box(7.6, 0.24, 0.3, woodDark, 0, 2.52, 1.5, g);                 // balok lintel
+  for (let i = 0; i < 5; i++) box(0.18, 0.2, 4.0, woodDark, -3 + i * 1.5, 3.18, -0.4, g); // balok plafon
+  // noda gelap bawah dinding belakang (sudut yang tenggelam)
+  const stain = box(7.5, 0.8, 0.04, mat('#4a3018'), 0, 0.45, -2.22, g); stain.castShadow = false;
+
+  // ---- rak belakang 3 tingkat + barang beragam (interior hidup)
+  const shelfZ = -2.05;
+  for (const sy of [1.55, 2.08, 2.6]) {
+    box(6.9, 0.09, 0.52, woodDark, 0, sy, shelfZ, g);
+    for (const sx of [-3.3, 0, 3.3]) box(0.12, 0.5, 0.44, woodDark, sx, sy - 0.28, shelfZ, g);
+  }
+  // tingkat atas: kaleng + botol + bungkus, ukuran/warna tidak seragam
+  can(g, -3.15, 2.65, shelfZ, 0.14, 0.42, '#b23c1e', '#f2c21b');
+  can(g, -2.78, 2.65, shelfZ, 0.11, 0.34, '#2e6da4', '#f4ead2');
+  bottle(g, -2.38, 2.65, shelfZ, 0.52, '#7a4a1e', '#c62828');
+  bottle(g, -2.08, 2.65, shelfZ, 0.44, '#3f6d45', '#f2c21b');
+  packet(g, -1.55, 2.65, shelfZ, 0.42, 0.5, '#8a3324');
+  packet(g, -1.05, 2.65, shelfZ, 0.36, 0.44, '#274a6b');
+  can(g, -0.45, 2.65, shelfZ, 0.13, 0.38, '#d9a441', '#7a2e2e');
+  jar(g, 0.15, 2.65, shelfZ, 0.17, 0.46, '#e8d9a8', '#2e6da4');
+  packet(g, 0.78, 2.65, shelfZ, 0.4, 0.48, '#3f6d45');
+  bottle(g, 1.32, 2.65, shelfZ, 0.5, '#5d3a6b', '#f4ead2');
+  can(g, 1.78, 2.65, shelfZ, 0.12, 0.36, '#c95f2e', '#274a6b');
+  jar(g, 2.35, 2.65, shelfZ, 0.19, 0.5, '#d9b48a', '#b23c1e');
+  packet(g, 3.0, 2.65, shelfZ, 0.44, 0.52, '#a8742c');
+  // tingkat tengah: toples besar di sisi, celah tengah barang lebih rendah
+  jar(g, -3.2, 2.13, shelfZ, 0.24, 0.44, '#e8c9a0', '#8a3324');
+  jar(g, -2.62, 2.13, shelfZ, 0.19, 0.38, '#c9d6b8', '#274a6b');
+  can(g, -2.05, 2.13, shelfZ, 0.12, 0.3, '#7a2e2e', '#f2c21b');
+  packet(g, -1.5, 2.13, shelfZ, 0.34, 0.36, '#b23c1e');
+  can(g, -0.95, 2.13, shelfZ, 0.1, 0.26, '#2e6da4', '#f4ead2');
+  can(g, -0.55, 2.13, shelfZ, 0.1, 0.26, '#d9a441', '#8a3324');
+  packet(g, 0.05, 2.13, shelfZ, 0.36, 0.38, '#6b4a8a');
+  bottle(g, 0.62, 2.13, shelfZ, 0.42, '#8a5a1e', '#c62828');
+  jar(g, 1.25, 2.13, shelfZ, 0.21, 0.42, '#e8d9a8', '#3f6d45');
+  can(g, 1.85, 2.13, shelfZ, 0.13, 0.34, '#274a6b', '#f2c21b');
+  packet(g, 2.45, 2.13, shelfZ, 0.4, 0.42, '#c95f2e');
+  jar(g, 3.15, 2.13, shelfZ, 0.22, 0.44, '#d9c2a8', '#7a2e2e');
+  // tingkat bawah rak: karung kecil, kotak mie, telur, ketel
+  for (let i = 0; i < 3; i++) {
+    const sack = sph(0.34, mat(['#d8c9a3', '#cbb894', '#e2d4b4'][i]), -3.0 + i * 0.72, 1.78, shelfZ, g, 12);
+    sack.scale.set(1, 0.78, 0.8);
+  }
+  const eggTray = box(0.95, 0.09, 0.62, mat('#a98a5f'), -0.55, 1.64, shelfZ, g);
+  for (let i = 0; i < 5; i++) for (let j = 0; j < 3; j++)
+    sph(0.085, mat(i % 2 ? '#e8c39a' : '#f0d8b8'), -0.92 + i * 0.19, 1.74, shelfZ - 0.18 + j * 0.18, g, 9)
+      .scale.y = 1.18;
+  for (let i = 0; i < 4; i++)
+    box(0.52, 0.34, 0.4, mat(['#d8542a', '#f2c21b', '#3a7bd5', '#c62828'][i]),
+      0.55 + (i % 2) * 0.58, 1.77 + Math.floor(i / 2) * 0.36, shelfZ, g).rotation.y = (i % 2 ? -1 : 1) * 0.06;
+  cyl(0.24, 0.3, 0.42, mat('#8b9299'), 2.15, 1.81, shelfZ, g, 14);          // ketel
+  const spout = cyl(0.045, 0.07, 0.4, mat('#8b9299'), 2.48, 1.95, shelfZ, g, 8);
+  spout.rotation.z = -0.8;
+  cyl(0.3, 0.34, 0.5, mat('#6e4525'), 2.95, 1.85, shelfZ, g, 12);           // kendi/gentong kecil
+  // kalender + poster tulisan tangan di dinding belakang kanan
+  const cal = labelPlane('2026', 0.62, 0.8, '#f4ead2', '#8a3324');
+  cal.position.set(3.35, 2.95, -2.2); g.add(cal);
+  const poster = labelPlane('KOPI 5RB', 0.95, 0.55, '#f8f2df', '#274a6b');
+  poster.position.set(-3.25, 2.98, -2.2); poster.rotation.z = -0.03; g.add(poster);
+
+  // ---- etalase depan: meja counter + kaca + isi beragam
+  box(7.6, 1.02, 0.95, wood, 0, 0.72, 1.45, g);                             // badan counter
+  box(7.85, 0.1, 1.18, woodDark, 0, 1.28, 1.48, g);                         // papan atas counter
+  box(7.15, 0.78, 0.05, mat('#cfeaf5', { transparent: true, opacity: 0.26 }), 0, 1.72, 1.9, g)
+    .castShadow = false;                                                    // kaca etalase
+  box(7.3, 0.09, 0.62, woodDark, 0, 2.16, 1.72, g);                         // rak atas etalase
+  for (const sx of [-3.58, 3.58]) box(0.1, 0.86, 0.55, woodDark, sx, 1.72, 1.68, g);
+  // isi etalase di atas counter (y alas 1.33): toples TIDAK identik,
+  // celah x -2.9..-0.8 hanya barang rendah agar tidak di belakang kepala tokoh
+  jar(g, -3.25, 1.33, 1.62, 0.2, 0.62, '#e8d9a8', '#b23c1e');
+  jar(g, -2.78, 1.33, 1.58, 0.16, 0.5, '#d9a06b', '#274a6b');
+  can(g, -2.3, 1.33, 1.66, 0.11, 0.28, '#c62828', '#f4ead2');
+  packet(g, -1.85, 1.33, 1.6, 0.34, 0.34, '#f2c21b');
+  can(g, -1.38, 1.33, 1.68, 0.1, 0.24, '#2e6da4', '#f2c21b');
+  packet(g, -0.95, 1.33, 1.6, 0.32, 0.32, '#3f6d45');
+  jar(g, -0.35, 1.33, 1.62, 0.18, 0.56, '#c9d6b8', '#8a3324');
+  bottle(g, 0.22, 1.33, 1.66, 0.58, '#7a4a1e', '#c62828');
+  jar(g, 0.78, 1.33, 1.6, 0.21, 0.66, '#e8b4a0', '#274a6b');
+  can(g, 1.35, 1.33, 1.68, 0.12, 0.34, '#d9a441', '#7a2e2e');
+  packet(g, 1.85, 1.33, 1.6, 0.38, 0.44, '#8a3324');
+  jar(g, 2.45, 1.33, 1.62, 0.19, 0.58, '#bcd3e8', '#3f6d45');
+  bottle(g, 3.0, 1.33, 1.66, 0.52, '#3f6d45', '#f2c21b');
+  jar(g, 3.42, 1.33, 1.6, 0.16, 0.48, '#e8d9a8', '#c62828');
+  // detail muka counter: label harga + lap gantung + panel vertikal
+  for (const [lx, txt, bg] of [[-2.9, 'BERAS', '#274a6b'], [0.9, 'KOPI', '#8a3324'], [2.9, 'GULA', '#3f6d45']]) {
+    const lab = labelPlane(txt, 0.85, 0.42, bg);
+    lab.position.set(lx, 0.78, 1.94); g.add(lab);
+  }
+  const towel = box(0.5, 0.85, 0.04, mat('#b8c9d6'), -1.7, 0.82, 1.95, g);
+  towel.rotation.z = 0.05;
+  box(0.5, 0.16, 0.045, mat('#c62828'), -1.7, 1.12, 1.96, g).rotation.z = 0.05;
+  for (const px of [-3.7, -1.25, 1.25, 3.7]) box(0.14, 1.05, 0.06, woodDark, px, 0.72, 1.94, g);
+  // gorengan di nampan + gelas kopi di counter kanan, timbangan kecil kiri
+  cyl(0.42, 0.46, 0.07, mat('#9aa1a8'), 2.95, 1.36, 1.98, g, 16);
+  const rndG = rng(123);
+  for (let i = 0; i < 9; i++) {
+    const frit = sph(0.11 + rndG() * 0.05, mat(i % 2 ? '#c98a3b' : '#b5762e'),
+      2.95 + (rndG() - .5) * 0.55, 1.46 + (i > 5 ? 0.12 : 0), 1.98 + (rndG() - .5) * 0.4, g, 9);
+    frit.scale.y = 0.62;
+  }
+  for (const [gx, gz] of [[1.55, 2.0], [1.95, 2.05], [-3.35, 2.0]])
+    cyl(0.09, 0.07, 0.2, mat('#3a2a1c'), gx, 1.43, gz, g, 10);
+  // barang gantung: rentengan sachet kiri-kanan + kerupuk + pisang
+  for (const sx of [-3.35, 3.35]) {
+    cyl(0.02, 0.02, 0.5, mat('#333'), sx, 2.28, 1.78, g, 6);
+    for (let r = 0; r < 4; r++) for (let cIdx = 0; cIdx < 2; cIdx++)
+      packet(g, sx - 0.14 + cIdx * 0.28, 1.62 + r * 0.17, 1.78, 0.24, 0.16,
+        ['#d8542a', '#f2c21b', '#3a7bd5', '#7ac74f'][(r + cIdx) % 4], 0.02);
+  }
+  for (const kx of [-2.75, 2.75]) {
+    cyl(0.015, 0.015, 0.42, mat('#333'), kx, 2.32, 1.82, g, 6);
+    const bag = sph(0.24, mat('#f0e2c4', { transparent: true, opacity: 0.75 }), kx, 1.92, 1.82, g, 12);
+    bag.scale.set(1, 1.25, 0.72); bag.castShadow = false;
+    sph(0.15, mat('#e8d3a0'), kx, 1.88, 1.82, g, 10).scale.set(1, 1.2, 0.7);
+  }
+  { // setandan pisang gantung kanan
+    cyl(0.02, 0.02, 0.4, mat('#333'), 2.15, 2.34, 1.8, g, 6);
+    for (let i = 0; i < 6; i++) {
+      const b = cyl(0.045, 0.06, 0.42, mat(i % 2 ? '#f2c21b' : '#e8b83a'),
+        2.15 + Math.sin(i * 1.05) * 0.17, 1.98, 1.8 + Math.cos(i * 1.05) * 0.1, g, 7);
+      b.rotation.z = Math.sin(i * 1.05) * 0.55; b.rotation.x = Math.cos(i * 1.05) * 0.3;
+    }
+  }
+
+  // ---- atap seng miring + talang + bayangan bawah atap
+  const roof = box(8.6, 0.16, 5.4, mat('#7d4436'), 0, 3.72, 0.05, g); roof.rotation.x = 0.13;
+  for (let i = 0; i < 13; i++) {
+    const rib = box(0.08, 0.06, 5.4, mat(i % 2 ? '#6b382c' : '#8a4f3e'), -4.2 + i * 0.7, 3.8, 0.05, g);
+    rib.rotation.x = 0.13;
+  }
+  const gutter = cyl(0.09, 0.09, 8.4, mat('#5d4a36'), 0, 3.38, 2.62, g, 10);
+  gutter.rotation.z = Math.PI / 2;
+  cyl(0.06, 0.06, 3.3, mat('#5d4a36'), 4.05, 1.68, 2.62, g, 8);             // pipa talang turun
   const sign = new THREE.Mesh(new THREE.PlaneGeometry(7.9, 1.55),
     new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(signCanvas(lines)) }));
   sign.position.set(0, 4.62, 1.32); g.add(sign);
   box(8.1, 1.75, 0.12, mat('#274a30'), 0, 4.62, 1.2, g);
   for (const sx of [-3.4, 3.4]) cyl(0.07, 0.07, 1.1, mat('#5d4a36'), sx, 3.85, 1.2, g, 7);
-  for (let i = 0; i < 3; i++) { box(1.3, 0.12, 0.55, mat('#a9743f'), -2.5 + i * 2.5, 0.64, 2.75, g);
-    box(0.13, 0.64, 0.5, mat('#8a5a33'), -3.0 + i * 2.5, 0.32, 2.75, g);
-    box(0.13, 0.64, 0.5, mat('#8a5a33'), -2.0 + i * 2.5, 0.32, 2.75, g); }
-  cyl(0.035, 0.035, 0.85, mat('#333'), 0, 3.15, 2.0, g, 6);
-  sph(0.19, new THREE.MeshBasicMaterial({ color: '#ffe9a8' }), 0, 2.68, 2.0, g, 12).castShadow = false;
-  const b1 = bush(0.6, 31); b1.position.set(-5.9, 0.36, 1.6); // digeser kiri: tidak menutup gang/jalur tokoh g.add(b1);
-  const b2 = bush(0.52, 37); b2.position.set(4.3, 0.32, 1.4); g.add(b2);
+  // bangku kayu bertekstur, tidak simetris persis
+  for (const [bx, bz, ry] of [[-3.35, 2.95, 0.04], [1.7, 3.05, -0.03], [3.15, 2.9, 0.09]]) { // celah di zona tokoh x -2.9..-0.8
+    const bench = new THREE.Group(); bench.position.set(bx, 0, bz); bench.rotation.y = ry; g.add(bench);
+    box(1.45, 0.11, 0.55, wood, 0, 0.62, 0, bench);
+    box(0.13, 0.62, 0.5, woodDark, -0.58, 0.31, 0, bench);
+    box(0.13, 0.62, 0.5, woodDark, 0.58, 0.31, 0, bench);
+  }
+  // lampu gantung luar + lampu dalam terlihat
+  cyl(0.03, 0.03, 0.8, mat('#333'), 0, 3.2, 2.35, g, 6);
+  sph(0.19, new THREE.MeshBasicMaterial({ color: '#ffe9a8' }), 0, 2.74, 2.35, g, 12).castShadow = false;
+  cyl(0.03, 0.03, 0.55, mat('#333'), 0.6, 3.0, -0.7, g, 6);
+  sph(0.16, new THREE.MeshBasicMaterial({ color: '#ffd98a' }), 0.6, 2.68, -0.7, g, 12).castShadow = false;
+  const b2 = bush(0.52, 37); b2.position.set(4.45, 0.32, 1.9); g.add(b2);
   return g;
 }
 

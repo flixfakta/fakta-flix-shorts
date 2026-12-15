@@ -71,3 +71,19 @@ Berdasarkan bedah-beda-kualitas-visual.md, tiga prioritas teratas:
 Shot list, gaya v3, skala, subtitle lengkap ukuran sedang, audio sama.
 Render lokal 600 frame 6 shard (GitHub masih terhalang persetujuan
 terpisah).
+
+## Set warung/gang hidup + layout sisi jalan (16 Des 2026)
+Prioritas 4 bedah kualitas + koreksi bos "warung jangan di tengah jalan":
+jalan tanah melintas di kiri (pusat x=-3.3), warung berdiri di sisi kanan
+jalan (pusat x=5.2), teras/halaman bertekstur di antara tepi jalan dan
+etalase, rumah tetangga di sisi warung dan seberang jalan (jendela menyala
+sebagian, jemuran, tiang listrik + kabel). Kang Galih menyusuri jalan lalu
+belok masuk halaman menuju meja buku. Interior warung berlapis: rak
+belakang 3 tingkat barang beragam (toples tidak identik, kaleng, botol,
+bungkus kopi/gula, telur, mie instan, ketel, karung kecil), etalase kaca
+isi beragam + gorengan + barang gantung (sachet, kerupuk, pisang), lampu
+dalam, kalender/poster, label harga + lap di muka counter. Teras: karung
+beras/gula, krat botol bertumpuk, timbangan, papan harga, sapu, ember, pot
+tanaman, sepeda, batu pijakan, genangan memantulkan lampu, rumput liar di
+tepi. Gunung/awan siluet biru berkabut. Barang tinggi dihindari di belakang
+kepala tokoh close-up/two-shot. Render GitHub Actions (aturan tetap bos).
