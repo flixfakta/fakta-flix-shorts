@@ -1,0 +1,478 @@
+{
+ "duration": 89.234375,
+ "frames30": 2677,
+ "source": "silence-align (cost 4.17)",
+ "segments": [
+  [
+   0.0,
+   0.541792
+  ],
+  [
+   0.705125,
+   2.673208
+  ],
+  [
+   3.186542,
+   4.236292
+  ],
+  [
+   4.582417,
+   6.231
+  ],
+  [
+   6.410292,
+   6.617542
+  ],
+  [
+   7.113708,
+   9.956917
+  ],
+  [
+   10.473125,
+   11.47175
+  ],
+  [
+   11.732375,
+   12.789333
+  ],
+  [
+   13.298958,
+   14.093125
+  ],
+  [
+   14.608208,
+   16.402125
+  ],
+  [
+   16.908667,
+   17.997542
+  ],
+  [
+   18.37875,
+   19.769917
+  ],
+  [
+   20.284708,
+   23.06375
+  ],
+  [
+   23.554667,
+   25.139292
+  ],
+  [
+   25.591667,
+   26.173292
+  ],
+  [
+   26.401667,
+   26.951625
+  ],
+  [
+   27.4575,
+   28.052292
+  ],
+  [
+   28.557542,
+   30.148875
+  ],
+  [
+   30.654708,
+   31.631292
+  ],
+  [
+   32.148625,
+   33.632542
+  ],
+  [
+   34.151417,
+   36.6875
+  ],
+  [
+   37.206375,
+   39.492667
+  ],
+  [
+   40.006375,
+   40.976125
+  ],
+  [
+   41.175708,
+   42.757667
+  ],
+  [
+   43.16875,
+   44.425042
+  ],
+  [
+   44.940833,
+   45.110917
+  ],
+  [
+   45.258792,
+   46.446958
+  ],
+  [
+   46.957042,
+   49.044833
+  ],
+  [
+   49.560292,
+   50.72225
+  ],
+  [
+   51.168833,
+   51.805167
+  ],
+  [
+   51.961917,
+   52.728917
+  ],
+  [
+   53.235208,
+   54.340042
+  ],
+  [
+   54.828542,
+   55.116833
+  ],
+  [
+   55.279708,
+   55.534083
+  ],
+  [
+   55.660792,
+   56.305917
+  ],
+  [
+   56.818292,
+   57.50075
+  ],
+  [
+   57.893875,
+   59.504458
+  ],
+  [
+   60.018417,
+   60.928875
+  ],
+  [
+   61.338667,
+   63.344625
+  ],
+  [
+   63.860208,
+   65.157625
+  ],
+  [
+   65.527917,
+   66.500833
+  ],
+  [
+   67.017083,
+   68.261375
+  ],
+  [
+   68.471958,
+   70.06075
+  ],
+  [
+   70.566542,
+   71.453125
+  ],
+  [
+   71.920208,
+   73.170875
+  ],
+  [
+   73.68575,
+   73.838542
+  ],
+  [
+   74.186,
+   74.63775
+  ],
+  [
+   75.136875,
+   76.385375
+  ],
+  [
+   76.902167,
+   77.613208
+  ],
+  [
+   78.130292,
+   79.4355
+  ],
+  [
+   79.882583,
+   80.723333
+  ],
+  [
+   81.007792,
+   83.068125
+  ],
+  [
+   83.531083,
+   84.587375
+  ],
+  [
+   84.940708,
+   86.921708
+  ],
+  [
+   87.43925,
+   88.072292
+  ],
+  [
+   88.197333,
+   89.234375
+  ]
+ ],
+ "phrases": [
+  {
+   "text": "Malam itu saya menimbang karung beras Bu Sari sendiri.",
+   "s": 0.0,
+   "e": 2.673
+  },
+  {
+   "text": "Sepuluh kilo pas,",
+   "s": 3.187,
+   "e": 4.236
+  },
+  {
+   "text": "jarumnya tidak bergerak sedikit pun.",
+   "s": 4.582,
+   "e": 6.618
+  },
+  {
+   "text": "Besok siangnya Pak Hendra datang sambil mengangkat karung yang sama.",
+   "s": 7.114,
+   "e": 9.957
+  },
+  {
+   "text": "\"Kurang dua ons, Bu.",
+   "s": 10.473,
+   "e": 11.472
+  },
+  {
+   "text": "Kemarin saya timbang di rumah.\"",
+   "s": 11.732,
+   "e": 12.789
+  },
+  {
+   "text": "Bu Sari cuma bilang,",
+   "s": 13.299,
+   "e": 14.093
+  },
+  {
+   "text": "\"Saya tidak pernah mengurangi timbangan orang.\"",
+   "s": 14.608,
+   "e": 16.402
+  },
+  {
+   "text": "Saya tahu dia tidak bohong,",
+   "s": 16.909,
+   "e": 17.998
+  },
+  {
+   "text": "tapi angkanya juga tidak bohong.",
+   "s": 18.379,
+   "e": 19.77
+  },
+  {
+   "text": "Jadi malamnya saya pinjam timbangan dan anak timbangan standar.",
+   "s": 20.285,
+   "e": 23.064
+  },
+  {
+   "text": "Anak timbangan sepuluh kilo saya taruh,",
+   "s": 23.555,
+   "e": 25.139
+  },
+  {
+   "text": "jarumnya pas di tengah.",
+   "s": 25.592,
+   "e": 26.952
+  },
+  {
+   "text": "Timbangannya sehat.",
+   "s": 27.457,
+   "e": 28.052
+  },
+  {
+   "text": "Dugaan pertama saya langsung gugur.",
+   "s": 28.558,
+   "e": 30.149
+  },
+  {
+   "text": "Lalu saya tanya Pak Hendra,",
+   "s": 30.655,
+   "e": 31.631
+  },
+  {
+   "text": "karungnya disimpan di mana semalaman?",
+   "s": 32.149,
+   "e": 33.633
+  },
+  {
+   "text": "\"Di dapur, dekat kompor, biar tidak lembap,\" katanya.",
+   "s": 34.151,
+   "e": 36.688
+  },
+  {
+   "text": "Saya ambil karung baru dari warung Bu Sari malam itu juga.",
+   "s": 37.206,
+   "e": 39.493
+  },
+  {
+   "text": "Hujan baru berhenti,",
+   "s": 40.006,
+   "e": 40.976
+  },
+  {
+   "text": "udara kampung masih basah dan berat.",
+   "s": 41.176,
+   "e": 42.758
+  },
+  {
+   "text": "Saya timbang di depan mereka berdua:",
+   "s": 43.169,
+   "e": 44.425
+  },
+  {
+   "text": "sepuluh kilo dua ons.",
+   "s": 44.941,
+   "e": 46.447
+  },
+  {
+   "text": "Karung yang sama saya simpan semalam di tempat kering.",
+   "s": 46.957,
+   "e": 49.045
+  },
+  {
+   "text": "Paginya kami timbang lagi,",
+   "s": 49.56,
+   "e": 50.722
+  },
+  {
+   "text": "pelan-pelan,",
+   "s": 51.169,
+   "e": 52.729
+  },
+  {
+   "text": "tidak ada yang bicara.",
+   "s": 53.235,
+   "e": 54.34
+  },
+  {
+   "text": "Jarumnya berhenti di sepuluh kilo pas.",
+   "s": 54.829,
+   "e": 56.306
+  },
+  {
+   "text": "Dua ons hilang,",
+   "s": 56.818,
+   "e": 57.501
+  },
+  {
+   "text": "padahal tidak sebutir beras pun keluar.",
+   "s": 57.894,
+   "e": 59.504
+  },
+  {
+   "text": "Saat udara lembap,",
+   "s": 60.018,
+   "e": 60.929
+  },
+  {
+   "text": "butir beras menyerap uap air dari udara.",
+   "s": 61.339,
+   "e": 63.345
+  },
+  {
+   "text": "Saat udara kering dan hangat,",
+   "s": 63.86,
+   "e": 65.158
+  },
+  {
+   "text": "air itu dilepas lagi.",
+   "s": 65.528,
+   "e": 66.501
+  },
+  {
+   "text": "Yang berubah bukan berasnya,",
+   "s": 67.017,
+   "e": 68.261
+  },
+  {
+   "text": "tapi air yang menumpang di dalamnya.",
+   "s": 68.472,
+   "e": 70.061
+  },
+  {
+   "text": "Pak Hendra diam lama,",
+   "s": 70.567,
+   "e": 71.453
+  },
+  {
+   "text": "lalu mengangkat karungnya sendiri.",
+   "s": 71.92,
+   "e": 73.171
+  },
+  {
+   "text": "\"Bu,",
+   "s": 73.686,
+   "e": 73.839
+  },
+  {
+   "text": "maaf.",
+   "s": 74.186,
+   "e": 74.638
+  },
+  {
+   "text": "Yang kurang bukan timbangan Ibu.\"",
+   "s": 75.137,
+   "e": 76.385
+  },
+  {
+   "text": "\"Yang kurang saya,",
+   "s": 76.902,
+   "e": 77.613
+  },
+  {
+   "text": "kurang sabar menuduh orang.\"",
+   "s": 78.13,
+   "e": 79.436
+  },
+  {
+   "text": "Bu Sari tersenyum,",
+   "s": 79.883,
+   "e": 80.723
+  },
+  {
+   "text": "lalu menimbang ulang karung itu di depan semua orang.",
+   "s": 81.008,
+   "e": 83.068
+  },
+  {
+   "text": "Sepuluh kilo pas,",
+   "s": 83.531,
+   "e": 84.587
+  },
+  {
+   "text": "sama seperti malam pertama saya menimbangnya.",
+   "s": 84.941,
+   "e": 86.922
+  },
+  {
+   "text": "Di rumahmu,",
+   "s": 87.439,
+   "e": 88.072
+  },
+  {
+   "text": "beras disimpan di mana?",
+   "s": 88.197,
+   "e": 89.234
+  }
+ ]
+}
