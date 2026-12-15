@@ -332,19 +332,19 @@ export function mountain(w = 170, h = 40, color = '#7d9b76') {
     const geo = new THREE.ShapeGeometry(shape);
     // gradasi vertikal via vertex color
     const pos = geo.attributes.position, cols = [];
-    const cTop = new THREE.Color(col).lerp(new THREE.Color('#a9bcd6'), 0.22);
+    const cTop = new THREE.Color(col).lerp(new THREE.Color('#7d94b4'), 0.16);
     const cBot = new THREE.Color(col).multiplyScalar(0.82), tmp = new THREE.Color();
     for (let i = 0; i < pos.count; i++) {
       tmp.copy(cBot).lerp(cTop, Math.max(0, Math.min(1, pos.getY(i) / hh)));
       cols.push(tmp.r, tmp.g, tmp.b);
     }
     geo.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3));
-    const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, fog: true }));
+    const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, fog: false })); // warna sudah diredupkan manual: tidak jadi pita pucat oleh fog
     m.position.z = z; g.add(m); return m;
   };
-  ridge(w * 1.25, h * 1.05, '#43597a', -26, 101);   // jauh: siluet biru berkabut subuh
-  ridge(w, h * 0.86, '#2f4a5e', -13, 202);
-  ridge(w * 0.8, h * 0.58, '#223e42', 0, 303);      // dekat: gelap atmosferik, bukan hijau terang
+  ridge(w * 1.25, h * 1.05, '#33465e', -26, 101);   // jauh: siluet biru redup menyatu kabut
+  ridge(w, h * 0.86, '#263d4c', -13, 202);
+  ridge(w * 0.8, h * 0.58, '#1c3038', 0, 303);      // dekat: gelap atmosferik, bukan hijau terang
   return g;
 }
 
@@ -607,7 +607,7 @@ export function warung(lines = ['WARUNG KOPI', 'KOPI HITAM • GORENGAN • TEH'
   jar(g, 3.15, 2.13, shelfZ, 0.22, 0.44, '#d9c2a8', '#7a2e2e');
   // tingkat bawah rak: karung kecil, kotak mie, telur, ketel
   for (let i = 0; i < 3; i++) {
-    const sack = sph(0.34, mat(['#d8c9a3', '#cbb894', '#e2d4b4'][i]), -3.0 + i * 0.72, 1.78, shelfZ, g, 12);
+    const sack = sph(0.25, mat(['#d8c9a3', '#cbb894', '#e2d4b4'][i]), -3.0 + i * 0.62, 1.74, shelfZ, g, 12);
     sack.scale.set(1, 0.78, 0.8);
   }
   const eggTray = box(0.95, 0.09, 0.62, mat('#a98a5f'), -0.55, 1.64, shelfZ, g);
@@ -630,8 +630,20 @@ export function warung(lines = ['WARUNG KOPI', 'KOPI HITAM • GORENGAN • TEH'
   // ---- etalase depan: meja counter + kaca + isi beragam
   box(7.6, 1.02, 0.95, wood, 0, 0.72, 1.45, g);                             // badan counter
   box(7.85, 0.1, 1.18, woodDark, 0, 1.28, 1.48, g);                         // papan atas counter
-  box(7.15, 0.78, 0.05, mat('#cfeaf5', { transparent: true, opacity: 0.26 }), 0, 1.72, 1.9, g)
-    .castShadow = false;                                                    // kaca etalase
+  box(7.15, 0.78, 0.05, mat('#cfeaf5', { transparent: true, opacity: 0.15 }), 0, 1.72, 1.9, g)
+    .castShadow = false;                                                    // kaca etalase jernih, isi terbaca
+  for (const mx of [-2.38, -1.19, 0, 1.19, 2.38])                          // kusen kaca
+    box(0.07, 0.82, 0.07, woodDark, mx, 1.72, 1.92, g).castShadow = false;
+  for (const [gx2, gw] of [[-2.1, 0.55], [0.7, 0.8], [2.6, 0.5]]) {        // pantulan lampu di kaca
+    const streak = new THREE.Mesh(new THREE.PlaneGeometry(gw, 0.72),
+      new THREE.MeshBasicMaterial({ color: '#ffe2a0', transparent: true, opacity: 0.13,
+        blending: THREE.AdditiveBlending, depthWrite: false }));
+    streak.position.set(gx2, 1.74, 1.94); streak.rotation.z = 0.5; g.add(streak);
+  }
+  for (const [tx, txt] of [[-3.25, '5rb'], [-0.35, '3rb'], [0.78, '5rb'], [2.45, '4rb']]) {
+    const tag = labelPlane(txt, 0.3, 0.2, '#f8f2df', '#8a3324');           // label harga di etalase
+    tag.position.set(tx, 1.42, 1.95); tag.rotation.z = -0.06; g.add(tag);
+  }
   box(7.3, 0.09, 0.62, woodDark, 0, 2.16, 1.72, g);                         // rak atas etalase
   for (const sx of [-3.58, 3.58]) box(0.1, 0.86, 0.55, woodDark, sx, 1.72, 1.68, g);
   // isi etalase di atas counter (y alas 1.33): toples TIDAK identik,
@@ -655,9 +667,23 @@ export function warung(lines = ['WARUNG KOPI', 'KOPI HITAM • GORENGAN • TEH'
     const lab = labelPlane(txt, 0.85, 0.42, bg);
     lab.position.set(lx, 0.78, 1.94); g.add(lab);
   }
-  const towel = box(0.5, 0.85, 0.04, mat('#b8c9d6'), -1.7, 0.82, 1.95, g);
-  towel.rotation.z = 0.05;
-  box(0.5, 0.16, 0.045, mat('#c62828'), -1.7, 1.12, 1.96, g).rotation.z = 0.05;
+  { // lap kotak-kotak bergelombang, di sisi kanan counter (bukan bidang kosong tengah insert)
+    const tc = document.createElement('canvas'); tc.width = tc.height = 128;
+    const tg = tc.getContext('2d');
+    tg.fillStyle = '#dfe6ea'; tg.fillRect(0, 0, 128, 128);
+    tg.fillStyle = 'rgba(58,110,160,.55)';
+    for (let i = 0; i < 128; i += 32) { tg.fillRect(i, 0, 13, 128); tg.fillRect(0, i, 128, 13); }
+    tg.fillStyle = 'rgba(198,40,40,.8)'; tg.fillRect(0, 104, 128, 10);
+    const tgeo = new THREE.PlaneGeometry(0.42, 0.72, 8, 6);
+    const tp = tgeo.attributes.position;
+    for (let i = 0; i < tp.count; i++)
+      tp.setZ(i, Math.sin(tp.getX(i) * 22) * 0.028 * (0.5 - tp.getY(i)));
+    tgeo.computeVertexNormals();
+    const towel = new THREE.Mesh(tgeo, new THREE.MeshLambertMaterial({
+      map: new THREE.CanvasTexture(tc), side: THREE.DoubleSide }));
+    towel.position.set(2.1, 0.86, 1.96); towel.rotation.z = 0.04;
+    towel.castShadow = true; g.add(towel);
+  }
   for (const px of [-3.7, -1.25, 1.25, 3.7]) box(0.14, 1.05, 0.06, woodDark, px, 0.72, 1.94, g);
   // gorengan di nampan + gelas kopi di counter kanan, timbangan kecil kiri
   cyl(0.42, 0.46, 0.07, mat('#9aa1a8'), 2.95, 1.36, 1.98, g, 16);
@@ -678,9 +704,9 @@ export function warung(lines = ['WARUNG KOPI', 'KOPI HITAM • GORENGAN • TEH'
   }
   for (const kx of [-2.75, 2.75]) {
     cyl(0.015, 0.015, 0.42, mat('#333'), kx, 2.32, 1.82, g, 6);
-    const bag = sph(0.24, mat('#f0e2c4', { transparent: true, opacity: 0.75 }), kx, 1.92, 1.82, g, 12);
+    const bag = sph(0.18, mat('#f0e2c4', { transparent: true, opacity: 0.75 }), kx, 1.94, 1.82, g, 12);
     bag.scale.set(1, 1.25, 0.72); bag.castShadow = false;
-    sph(0.15, mat('#e8d3a0'), kx, 1.88, 1.82, g, 10).scale.set(1, 1.2, 0.7);
+    sph(0.11, mat('#e8d3a0'), kx, 1.9, 1.82, g, 10).scale.set(1, 1.2, 0.7);
   }
   { // setandan pisang gantung kanan
     cyl(0.02, 0.02, 0.4, mat('#333'), 2.15, 2.34, 1.8, g, 6);

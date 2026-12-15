@@ -15,12 +15,25 @@ const ell = (g, x, y, rx, ry, fill, ow = 0) => {
   if (ow) { g.strokeStyle = INK; g.lineWidth = ow; g.stroke(); }
 };
 
-function face4(g, expr, cx, cy) {
+function face4(g, expr, cx, cy, o = {}) {
   const ex = 78, ey = cy - 4;
+  // arah pandang: headDX dari main (positif = melirik ke kanan tokoh/frame),
+  // gazeY positif = melihat ke bawah (ke buku). Blink 0..1 dari main.
+  const gx = Math.max(-1, Math.min(1, (o.gazeX ?? (o.headDX || 0) / 34))) * 15;
+  const gy = Math.max(-1, Math.min(1, o.gazeY || 0)) * 11;
+  const blink = Math.max(0, Math.min(1, o.blink || 0));
   const dot = (x) => {
-    ell(g, x, ey, 27, 38, '#241a12');
-    ell(g, x - 9, ey - 14, 9, 9, '#ffffff');
-    ell(g, x + 10, ey + 15, 4, 4, 'rgba(255,255,255,.85)');
+    if (blink > 0.55) { // kelopak tertutup: garis lengkung, bukan mata hilang
+      g.beginPath(); g.arc(x, ey - 8, 27, Math.PI * 0.14, Math.PI * 0.86);
+      g.strokeStyle = INK; g.lineWidth = 13; g.lineCap = 'round'; g.stroke();
+      return;
+    }
+    const open = 1 - blink * 0.72;
+    ell(g, x + gx, ey + gy, 27, Math.max(9, 38 * open), '#241a12');
+    if (blink < 0.35) {
+      ell(g, x + gx - 9, ey + gy - 14 * open, 9, 9, '#ffffff');
+      ell(g, x + gx + 10, ey + gy + 15 * open, 4, 4, 'rgba(255,255,255,.85)');
+    }
   };
   const brow = (x, a, dy = 0) =>
     line(g, [[x - 38, ey - 64 + dy + a * 20], [x + 38, ey - 64 + dy - a * 20]], 16);
@@ -33,7 +46,7 @@ function face4(g, expr, cx, cy) {
   };
   const tears = () => {
     for (const sx of [-1, 1]) {
-      line(g, [[cx + sx * ex, ey + 28], [cx + sx * (ex + 6), ey + 96]], 11, '#4aa8dd');
+      line(g, [[cx + sx * ex + gx * 0.5, ey + 30], [cx + sx * (ex + 6), ey + 96]], 11, '#4aa8dd');
       ell(g, cx + sx * (ex + 8), ey + 114, 13, 18, '#79c4ec', 5);
       dot(cx + sx * ex);
     }
@@ -60,7 +73,7 @@ function face4(g, expr, cx, cy) {
     case 'annoyed':
       line(g, [[cx - ex - 25, ey - 5], [cx - ex + 25, ey - 5]], 13);
       line(g, [[cx + ex - 25, ey - 5], [cx + ex + 25, ey - 5]], 13);
-      ell(g, cx - ex, ey + 17, 17, 22, '#241a12'); ell(g, cx + ex, ey + 17, 17, 22, '#241a12');
+      ell(g, cx - ex + gx, ey + 17 + gy, 17, 22 * (1 - blink * 0.6), '#241a12'); ell(g, cx + ex + gx, ey + 17 + gy, 17, 22 * (1 - blink * 0.6), '#241a12');
       brow(cx - ex, -1.1, 10); brow(cx + ex, 1.1, 10); mouthArc(27, -1, 5); break;
     default:
       dot(cx - ex); dot(cx + ex); brow(cx - ex, 0.15); brow(cx + ex, -0.15);
@@ -154,7 +167,24 @@ export function drawChar4(g, o = {}) {
     const ex = mx + (-dy / len) * (elbow || 0), ey = my + (dx / len) * (elbow || 0);
     line(g, [[sx, sy], [ex, ey], [hx, hy]], 60, INK);
     line(g, [[sx, sy], [ex, ey], [hx, hy]], 40, outfit.shirt);
-    ell(g, hx, hy, 28, 28, SKIN, 10);
+    const touching = (side < 0 && o.touchL) || (side > 0 && o.touchR);
+    if (touching) {
+      // telapak rata + jari sederhana menempel permukaan (halaman buku):
+      // jari mengarah mengikuti arah lengan dari siku ke pergelangan.
+      const ang = Math.atan2(hy - ey, hx - ex);
+      const px = hx + Math.cos(ang) * 16, py = hy + Math.sin(ang) * 16;
+      g.save(); g.translate(px, py); g.rotate(ang);
+      g.beginPath(); g.ellipse(0, 0, 38, 27, 0, 0, Math.PI * 2);
+      g.fillStyle = SKIN; g.fill(); g.strokeStyle = INK; g.lineWidth = 10; g.stroke();
+      for (let i = -1; i <= 1; i++) { // tiga jari menekan kertas
+        const fy = i * 17;
+        line(g, [[24, fy], [66 - Math.abs(i) * 9, fy * 1.3]], 17, INK);
+        line(g, [[24, fy], [66 - Math.abs(i) * 9, fy * 1.3]], 11, SKIN);
+      }
+      g.restore();
+    } else {
+      ell(g, hx, hy, 28, 28, SKIN, 10);
+    }
     return { x: hx, y: hy };
   };
   const hL = hand(-1, o.armL, o.elbowL ?? -18);
@@ -184,7 +214,7 @@ export function drawChar4(g, o = {}) {
     g.fillStyle = 'rgba(255,235,200,.20)';
     g.beginPath(); g.ellipse(cx - 122, headCy - 48, 48, 130, 0.15, 0, Math.PI * 2); g.fill();
     g.restore();
-    face4(g, o.expr || 'smile', cx, headCy + 42);
+    face4(g, o.expr || 'smile', cx, headCy + 42, o);
   } else {
     headPath(); g.fillStyle = SKIN; g.fill();
     g.strokeStyle = INK; g.lineWidth = OUT; g.stroke();
@@ -221,7 +251,7 @@ export function drawChar4(g, o = {}) {
       g.quadraticCurveTo(cx, headCy + 140, cx - 54, headCy + 122);
       g.closePath(); g.fillStyle = '#2c2620'; g.fill();
     }
-    face4(g, o.expr || 'smile', cx, headCy + 44);
+    face4(g, o.expr || 'smile', cx, headCy + 44, o);
   }
   g.restore();
   g.restore();

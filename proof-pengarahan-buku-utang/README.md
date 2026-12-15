@@ -87,3 +87,25 @@ beras/gula, krat botol bertumpuk, timbangan, papan harga, sapu, ember, pot
 tanaman, sepeda, batu pijakan, genangan memantulkan lampu, rumput liar di
 tepi. Gunung/awan siluet biru berkabut. Barang tinggi dihindari di belakang
 kepala tokoh close-up/two-shot. Render GitHub Actions (aturan tetap bos).
+
+## Poles kualitas (16 Des 2026 dini hari)
+Bos: poles lagi. Perbaikan kekurangan versi set warung:
+- Wide/loop FOV 55: warung sisi kanan + jalan + rumah/jemuran/jendela
+  menyala seberang kiri satu frame; foreground teras diisi jalur batu
+  pijakan, genangan pantulan lampu, rumput liar, bayangan panjang;
+  prop kanan (krat/pot/sepeda) utuh di frame; Bu Sari loop tidak terpotong.
+- Karung beras bentuk karung sungguhan (lathe gemuk melorot, anyaman,
+  mulut terikat + simpul, label), bukan vas. Lap gantung kotak-kotak
+  bergelombang digeser dari tengah insert buku; latar insert diisi
+  kalender + rentengan sachet.
+- Gunung diredupkan menyatu kabut (fog:false, warna siluet gelap),
+  garis pohon jauh menutup pita horizon pucat; kaca etalase lebih jernih
+  + kusen + pantulan lampu + label harga, isi terbaca di wide.
+- Akting wajah: blink halus dan arah pandang (gazeX/gazeY) digambar di
+  char4; mata melirik buku/Bu Sari sesuai shot. Telapak + jari menempel
+  halaman buku pada two-shot (overlay di atas kertas + pose sentuh kartu).
+- Buku bukti dirawat: sampul bertekstur berlabel, tepi halaman bertumpuk,
+  halaman melengkung bertekstur kertas/noda/ring kopi, tulisan tangan
+  miring bervariasi, stempel LUNAS di ruang kosong bawah daftar (tidak
+  bertabrakan nominal), pensil berpenghapus.
+Render GitHub Actions (aturan tetap bos), 600 frame.
