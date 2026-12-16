@@ -385,4 +385,38 @@ Ganti nama desa (16 Des 2026, keputusan bos): kampung ini namanya
 Desa Kemang (Galih hanya nama karakter, bukan nama desa). Papan
 sekolah jadi SDN DESA KEMANG, judul still wide rumah jadi DESA
 KEMANG; still sekolah-01..04 + sheet-sekolah dan rumah-01 +
-sheet-rumah-kampung dirender ulang lokal, proof MP4 tetap menunggu.
+sheet-rumah-kampung dirender ulang lokal. Proof 20 detik dirender
+GitHub Actions run 49758739204 (commit 160d203, sukses ±5 mnt 20 dtk,
+20,000 dtk 1080x1920 30 fps) setelah bos menyetujui repo disentuh
+lagi; shot list tetap regresi warung.
+
+## Sawah Desa Kemang (16 Des 2026)
+Tahap pendukung berikutnya denah: sawah timur laut seberang sungai,
+perluasan petak awal tahap jembatan tanpa menggeser petak lama, rumah
+Pak Karto, gubuk kecil, jalan setapak, dan kanal selatan. Grid petak
+bertahap ke utara dan timur sampai garis pohon kaki bukit: bibit muda
+di air memantulkan fajar (jalur pantulan oranye), hijau tumbuh, tinggi
+rapat, dan satu petak menguning siap panen di timur dengan
+orang-orangan kedua berbaju merah; pematang grid terbaca, jalur
+pematang selatan/timur/utara petak lama + spur batu dari jalan setapak
+koridor bersih. Saluran irigasi utara dua jalur + talang bambu dari
+sungai; pintu air bambu utama di kanal selatan masuk petak bibit
+tenggara (bilah melintang, gagang angkat, aliran + riak, ikat bibit +
+bakul anyaman di pematang) plus tiga pintu kecil di saluran utara.
+Saung utama Pak Karto di pematang utara petak lama menghadap selatan:
+panggung tiang, dinding anyaman, atap jerami, bangku, tikar, kendi,
+caping tergantung, cangkul bersandar, nampan bibit, rantang, lampu
+hangat praktis, tangga batu, papan SAUNG PAK KARTO. Bebek empat ekor
+di petak bibit tenggara dengan riak air. Garis pohon utara + timur,
+rumpun bambu, kabut latar di atas petak jauh; tenggara danau keramba
+Pak Darma dibiarkan kosong untuk tahap berikutnya. Still 30-33 ->
+stills/sawah-01-wide-sawah.jpg, sawah-02-pematang.jpg,
+sawah-03-pintu-air.jpg, sawah-04-saung.jpg + stills/sheet-sawah.jpg
+(1080x1920): wide jembatan/jalan setapak/rumah Pak Karto foreground
+hamparan petak + saung + garis pohon Kang Galih datang Pak Karto di
+pematang Dimas di spur, medium Pak Karto pegang cangkul menjelaskan di
+pematang Kang Galih mendengarkan orang-orangan + petak menguning latar,
+close-up pintu air bambu tangan Pak Karto di gagang air masuk petak
+bibit bebek foreground, istirahat di saung Bu Painem antar rantang
+Pak Karto + Kang Galih di pematang. Proof 20 detik shot list warung
+sama (regresi); render GitHub Actions.
