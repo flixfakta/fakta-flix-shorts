@@ -226,3 +226,29 @@ stills/sheet-pos-ronda.jpg (1080x1920): wide pos di mulut gang, medium
 Kang Galih + Pak Hendra ronda lampu hangat, close-up kentongan,
 keramaian pagi warung pos di latar. Proof 20 detik shot list sama,
 pos masuk latar wide/jalan/loop; render GitHub Actions.
+
+## Musala + rumah Pak Wiryo (16 Des 2026 pagi)
+Tahap berikutnya denah: musala di gang jembatan sebelum sungai, sisi
+utara gang timur pos ronda (pusat x=10,6, z=-23,6), serambi menghadap
+selatan ke gang, pagar rendah sejajar gang di garis z=-18,55 dengan
+gerbang + jalur batu; gang diperpanjang bersih ke timur sampai
+rumpun bambu arah sungai. Musala: dinding putih-hijau muda lis hijau,
+atap bertingkat dua + kubah kecil hijau + bulan sabit emas, toa kecil
+di tiang sudut depan atap menghadap gang, serambi terbuka 4 tiang,
+pintu/jendela lengkung menyala hangat, papan MUSALA + jadwal salat
+subuh 04.30, lampu gantung serambi + cahaya praktis, rak sandal dua
+tingkat + sandal warga, bedug di ujung serambi, tempat wudu sisi
+timur (bak + tiga kran + bangku + genangan), kamboja kecil sudut
+halaman. Rumah Pak Wiryo kecil di samping timur musala (x=17,6):
+dinding krem-hijau, atap perisai cokelat, teras bangku + peci putih +
+sarung terlipat, kunci musala tergantung samping pintu, jendela
+menyala, jemuran samping, pagar sejajar gang + gerbang + papan
+PAK WIRYO. Rumah generik timur digeser utara z=-34,6 dan pohon
+belakang digeser membuka lahan musala; jalan koridor bersih, rumah
+segaris, warung menghadap jalan, pos ronda tidak berubah.
+Still `HASH='#still' node render.mjs stills/musala-raw3 9-12` ->
+stills/sheet-musala.jpg (1080x1920): wide gang pos ronda ke musala,
+medium musala subuh Pak Wiryo membuka + warga datang, close-up
+serambi/toa/rak sandal, warga berangkat subuh di gang; still 13
+medium rumah Pak Wiryo. Proof 20 detik shot list sama, kubah/toa
+musala masuk latar wide; render GitHub Actions.
