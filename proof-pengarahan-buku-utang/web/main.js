@@ -84,7 +84,7 @@ function makeChar(h = 3.8) {
     new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.45,
       depthWrite: true, fog: false, toneMapped: false, side: THREE.DoubleSide }));
   mesh.renderOrder = 4; // badan opak menulis depth: kabut di belakang tidak menembus
-  mesh.geometry.translate(0, h * (0.5 - CHAR4_CANVAS.padBottom / CHAR4_CANVAS.designHeight), 0);
+  mesh.geometry.translate(0, h * ((CHAR4_CANVAS.height / 2 - CHAR4_CANVAS.padBottom) / CHAR4_CANVAS.designHeight), 0);
   mesh.castShadow = true;
   mesh.customDepthMaterial = new THREE.MeshDepthMaterial({
     depthPacking: THREE.RGBADepthPacking, map: tex, alphaTest: 0.5 });
@@ -789,7 +789,7 @@ const SHOTS = [
   { t0: 10, t1: 14, name: 'closeup-reaksi', push: 0.09,
     cam: [3.45, 2.12, -2.25], look: [3.45, 1.94, -5.5], // wajah/bahu mengisi frame
     sub: [['\u201cBukan tulisan saya,\u201d', '#ffd21f'], ['kata Bu Sari.']] },
-  { t0: 14, t1: 17, name: 'two-shot-master', cam: [2.6, 2.35, 0.55], look: [2.6, 1.58, -5.15],
+  { t0: 14, t1: 17, name: 'two-shot-master', cam: [2.6, 1.78, 1.45], look: [2.6, 1.42, -5.15],
     sub: [['Siapa yang menulisnya?']] },
   { t0: 17, t1: 20, name: 'frame-loop', ...WIDE,
     sub: [['Jumat pagi berikutnya,', '#ffd21f'], ['saya menunggu lagi.']] },

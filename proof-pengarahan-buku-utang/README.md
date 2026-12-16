@@ -147,3 +147,15 @@ kaki menapak bayangan kontak tetap sama. Berlaku juga di
 tes-warga-kampung (12 warga) dan tes-gaya-karakter-baru.
 Uji pose ekstrem 12 warga: margin alpha terkecil 45px (layangan
 Dimas), sanggul Bu Lastri margin atas 106px. Render GitHub Actions.
+
+## Perbaikan kaki hilang (16 Des 2026 pagi)
+Bos: kaki Kang Galih hilang parah setelah perbaikan kotak pembatas.
+Penyebab: rumus kompensasi geometry kartu salah —
+h*(0.5-padBottom/designHeight) menggeser kartu turun 0.15h sehingga
+kaki tenggelam di bawah tanah. Rumus benar
+h*((height/2-padBottom)/designHeight) agar garis tanah desain tetap
+di origin mesh (placeChar menaruh origin 0.03h di bawah tanah,
+sepatu y~970 menapak). Padding kanvas aman tetap (sanggul/tangan/
+layangan tidak terpotong). Kamera two-shot diturunkan
+(cam y 2.35 -> 1.78, mundur z 0.55 -> 1.45) agar kaki kedua tokoh
+terlihat di bawah meja, tidak tertutup daun meja. Render GitHub Actions.

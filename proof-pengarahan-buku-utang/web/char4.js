@@ -12,8 +12,11 @@ const OUT = 24;
 // pernah menyentuh tepi dan terpotong saat animasi. Pemakai WAJIB membuat
 // kanvas CHAR4_CANVAS.width x height dan mengompensasi ukuran kartu:
 // plane lebar = h * width/designHeight, tinggi = h * height/designHeight,
-// geometry digeser y sebesar h*(0.5 - bottom/designHeight) dari pusat
-// agar garis tanah desain (y=1000) tetap di y dunia 0 dan skala tokoh sama.
+// geometry digeser y sebesar h*((height/2 - padBottom)/designHeight)
+// agar garis tanah desain (y=1000) tetap di origin mesh (placeChar
+// menaruh origin 0.03h di bawah tanah, sepatu y~970 menapak) dan
+// skala tokoh sama. Rumus lama h*(0.5-padBottom/designHeight) salah:
+// menggeser kartu turun 0.15h, kaki tenggelam/hilang di bawah tanah.
 export const CHAR4_CANVAS = {
   designWidth: 600, designHeight: 1000,
   padLeft: 200, padRight: 200, padTop: 160, padBottom: 80,
