@@ -4183,7 +4183,7 @@ const EP_STILLS = [
       headTilt: 0.42, lean: 0.1, ...sitPose, armL: [-70, 110], elbowL: -48, armR: [70, 110], elbowR: 48, lightWarm: 0.95 }); },
   },
   { // 5 three-shot master meja warung
-    cam: [-6.4, 3.2, -8.7], look: [1.1, 1.45, -8.7], fov: 56,
+    cam: [-7.0, 3.3, -8.7], look: [1.1, 1.45, -8.7], fov: 56,
     sub: [['"Tujuh malam, Kang.'], ['Lagu yang sama."', '#ffd21f']],
     draw() {
       placeStill(sari, 'sari', 1.15, -8.85, { expr: 'worried', turn: 0.7, gazeX: 0.7, gazeY: 0.2, lightWarm: 0.95,
@@ -4195,7 +4195,7 @@ const EP_STILLS = [
     },
   },
   { // 6 Pak Hendra menyeberang pulang
-    cam: [-6.4, 3.2, -8.7], look: [1.1, 1.45, -8.7], fov: 56,
+    cam: [-7.0, 3.3, -8.7], look: [1.1, 1.45, -8.7], fov: 56,
     sub: [['"Besok radio itu'], ['saya buang,"', '#ffd21f'], ['kata Pak Hendra.']],
     draw() {
       placeStill(EXTRA.hendra, 'hendra', -3.4, -6.9, { expr: 'annoyed', pose: 'walk', gazeX: -0.5, lightWarm: 0.75 });
@@ -4219,7 +4219,7 @@ const EP_STILLS = [
     },
   },
   { // 9 two-shot teras: cabut baterai, tandai kapur
-    cam: [-1.6, 3.7, -7.85], look: [-7.8, 1.35, -7.85], fov: 52,
+    cam: [-1.25, 3.7, -7.85], look: [-7.8, 1.35, -7.85], fov: 52,
     sub: [['Saya cabut baterainya,'], ['lalu saya tandai tombolnya'], ['dengan kapur.', '#ffd21f']],
     draw() {
       placeStill(galih, 'galih', -7.3, -6.7, { expr: 'worried', gazeX: 0.8, gazeY: 0.8, headTilt: 0.1, lean: 0.06,
@@ -4234,7 +4234,7 @@ const EP_STILLS = [
     draw() {},
   },
   { // 11 reaksi: Kang Galih melompat, Pak Hendra diam
-    cam: [-1.6, 3.7, -7.85], look: [-7.8, 1.35, -7.85], fov: 52,
+    cam: [-1.25, 3.7, -7.85], look: [-7.8, 1.35, -7.85], fov: 52,
     sub: [['Saya yang melompat kaget,'], ['Pak Hendra diam saja.']],
     draw() {
       placeStill(galih, 'galih', -7.05, -6.85, { y: 0.38, expr: 'surprised', gazeX: 0.7, gazeY: 0.5,
@@ -4245,7 +4245,7 @@ const EP_STILLS = [
     },
   },
   { // 12 two-shot warung: Bu Sari cerita dua gelas teh
-    cam: [-5.9, 3.1, -8.45], look: [1.2, 1.45, -8.45], fov: 54,
+    cam: [-6.4, 3.2, -8.45], look: [1.2, 1.45, -8.45], fov: 54,
     sub: [['Di depannya selalu ada'], ['dua gelas teh.', '#ffd21f']],
     draw() {
       placeStill(sari, 'sari', 1.9, -9.55, { expr: 'worried', gazeX: -0.5, gazeY: 0.45, headTilt: -0.06,
@@ -4260,7 +4260,7 @@ const EP_STILLS = [
     draw() {},
   },
   { // 14 wide teras: Kang Galih datang, Pak Hendra duduk sendiri
-    cam: [-1.0, 3.7, -9.0], look: [-7.8, 1.35, -9.0], fov: 52,
+    cam: [-0.7, 3.7, -9.0], look: [-7.8, 1.35, -9.0], fov: 52,
     sub: [['Malam itu, saya'], ['berani bertanya.', '#ffd21f']],
     draw() {
       placeStill(EXTRA.hendra, 'hendra', -7.72, -9.7, { expr: 'worried', gazeX: 0.5, gazeY: 0.6,
@@ -4275,7 +4275,7 @@ const EP_STILLS = [
       headTilt: -0.08, ...sitPose, lightWarm: 1.0 }); },
   },
   { // 16 two-shot diam berdua menatap radio
-    cam: [-1.5, 3.7, -9.25], look: [-7.8, 1.35, -9.25], fov: 52,
+    cam: [-0.85, 3.8, -9.25], look: [-7.8, 1.35, -9.25], fov: 52,
     sub: [['"Lagu itu yang selalu'], ['dia nyanyikan."', '#ffd21f']],
     draw() {
       placeStill(EXTRA.hendra, 'hendra', -7.72, -9.7, { expr: 'worried', gazeX: 0.6, gazeY: 0.5,
@@ -4285,7 +4285,7 @@ const EP_STILLS = [
     },
   },
   { // 17 Pak Hendra menuang dua gelas teh, Kang Galih duduk
-    cam: [-1.5, 3.7, -9.25], look: [-7.8, 1.35, -9.25], fov: 52,
+    cam: [-0.85, 3.8, -9.25], look: [-7.8, 1.35, -9.25], fov: 52,
     sub: [['Malam berikutnya, dia'], ['menyeduh dua gelas teh', '#ffd21f'], ['lagi.']],
     draw() {
       placeStill(EXTRA.hendra, 'hendra', -7.9, -8.5, { expr: 'worried', gazeX: 0.6, gazeY: 0.75, lean: 0.07,
@@ -4295,7 +4295,7 @@ const EP_STILLS = [
     },
   },
   { // 18 wide loop = komposisi shot 1, dua orang duduk mendengarkan
-    cam: [-0.5, 3.8, -9.05], look: [-7.85, 1.35, -9.05], fov: 54,
+    cam: [-0.1, 3.8, -9.05], look: [-7.85, 1.35, -9.05], fov: 54,
     sub: [['Itu jam Pak Hendra'], ['ditunggu seseorang.', '#ffd21f']],
     draw() {
       placeStill(EXTRA.hendra, 'hendra', -7.72, -10.35, { expr: 'smile', gazeX: 0.55, gazeY: 0.5,
@@ -4357,7 +4357,7 @@ function renderEpFrame(f) {
   if (idx === 8 && si === 11 && sentK > 0.08) {
     // INSERT AKSI BUKTI sesungguhnya: radio + tangan besar, pagar di belakang kamera
     shot.cam = [-1.9, 3.4, -7.8]; shot.look = [-7.8, 1.3, -7.8]; shot.fov = 50;
-  } else if (idx === 8) { shot.cam = [-1.6, 3.7, -7.85]; shot.look = [-7.8, 1.35, -7.85]; shot.fov = 52; }
+  } else if (idx === 8) { shot.cam = [-1.25, 3.7, -7.85]; shot.look = [-7.8, 1.35, -7.85]; shot.fov = 52; }
   // kamera diam; push-in sangat lambat hanya shot 15 (idx 14) pengakuan
   const push = idx === 14 ? 1 - 0.13 * ease(k) : 1;
   camera.position.set(

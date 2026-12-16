@@ -30,3 +30,8 @@ frame, kedua tokoh utuh skala sama, saling menghadap (turn/gaze).
 QA: frame lokal 3 ronde (18 + 11 + 3 frame) dibaca ukuran penuh/sheet:
 stills/framing-qa1-sheet.jpg, framing-qa2-sheet.jpg, framing-qa3-sheet.jpg.
 Cerita, VO, audio, lip-sync dialog saja, aksi, subtitle, durasi tetap.
+
+QA ronde 4 (20 frame trans/dialog/aksi) menemukan tokoh masih terpotong
+tepi di shot lagu/tiada/menuang + lengan three-shot/dugaan; render yang
+sedang jalan (49872927671) dibatalkan, kamera shot itu ditarik lebih jauh,
+QA ronde 5 (8 frame) bersih, baru render final diulang sekali.
