@@ -159,3 +159,21 @@ sepatu y~970 menapak). Padding kanvas aman tetap (sanggul/tangan/
 layangan tidak terpotong). Kamera two-shot diturunkan
 (cam y 2.35 -> 1.78, mundur z 0.55 -> 1.45) agar kaki kedua tokoh
 terlihat di bawah meja, tidak tertutup daun meja. Render GitHub Actions.
+
+## Rumah kampung tahap 1 (16 Des 2026)
+- Sesuai denah disetujui bos: rumah Kang Galih (timur jalan, selatan warung;
+  dinding krem, genteng merah, bangku + meja buku catatan teras, lampu kuning,
+  pohon mangga, jemuran samping), rumah Pak Hendra (barat seberang warung;
+  dinding biru muda, atap pelana seng bergelombang + bubungan tertutup, radio
+  tua antena di teras, pot berjejer rapi, pagar bambu), Bu Lastri (barat utara
+  Hendra; ungu muda, tas anyaman), Mbak Rani (timur selatan Galih; biru muda,
+  koper besar + kardus teras), Dimas (barat selatan Hendra; kuning, layangan +
+  gelasan + bola), plus 4 rumah generik pengisi kedua sisi jalan.
+- Tiap rumah: halaman + jalur batu + pagar celah gerbang, jemuran samping,
+  pot, lampu teras; sebagian jendela menyala tidak seragam. Skala 1.32-1.44
+  (pintu 2.84-3.10 > tokoh v3), semak aksen kecil, cahaya praktis teras
+  Galih/Hendra ditambah, grading subuh dipertahankan.
+- char4.js disamakan dengan tes-warga-kampung (12 warga, kanvas berpadded).
+- Still: `HASH='#still' node render.mjs stills/rumah-raw 0-3` ->
+  stills/rumah-01..04 + stills/sheet-rumah-kampung.jpg (1080x1920).
+- Proof 20 detik tidak berubah shot list; rumah baru masuk frame wide/jalan/loop.
