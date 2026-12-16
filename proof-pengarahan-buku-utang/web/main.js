@@ -727,11 +727,11 @@ function posRonda() {
 function gangJembatan() {
   // gang tanah timur dari mulut pos menuju jembatan/sungai: bersih,
   // tepi lurus, tidak menutupi jalan utama (mulai di bahu timur jalan)
-  const gang = dirtRoad(17.5, 2.6);
-  gang.position.set(7.9, 0.055, -16.8); scene.add(gang);
+  const gang = dirtRoad(23.5, 2.6);
+  gang.position.set(10.75, 0.055, -16.8); scene.add(gang);
   for (const ez of [-18.12, -15.48])
-    box(15.6, 0.035, 0.1, mat('#cbb590'), 7.4, 0.07, ez, scene).castShadow = false;
-  for (let i = 0; i < 9; i++) // batu pijakan tepi gang, rapi dua sisi
+    box(22.2, 0.035, 0.1, mat('#cbb590'), 10.4, 0.07, ez, scene).castShadow = false;
+  for (let i = 0; i < 13; i++) // batu pijakan tepi gang, rapi dua sisi
     for (const ez of [-18.35, -15.25]) {
       const st = cyl(0.26, 0.32, 0.07, mat(i % 2 ? '#8d8574' : '#7d7462'),
         1.2 + i * 1.75, 0.05, ez, scene, 9);
@@ -748,12 +748,237 @@ function gangJembatan() {
   box(0.07, 0.56, 1.68, mat('#5d4326'), 0.62, 2.25, -15.15, scene);
   // rumpun bambu jauh di ujung gang (arah sungai), latar saja
   for (let i = 0; i < 7; i++) {
-    const bx = 15.2 + (i % 3) * 0.55, bz = -19.6 + Math.floor(i / 3) * 0.8;
+    const bx = 21.6 + (i % 3) * 0.55, bz = -20.4 + Math.floor(i / 3) * 0.8;
     const stalk = cyl(0.06, 0.09, 5.2 + (i % 3), mat('#5d8a4a'), bx, 2.6, bz, scene, 7);
     stalk.rotation.z = (i % 3 - 1) * 0.06;
     const tuft = bush(0.85, 150 + i * 3); tuft.position.set(bx, 4.6 + (i % 3) * 0.5, bz); scene.add(tuft);
   }
-  fogBank('#b7c7de', 4, 9, 2.4, 0.26, 29, 13.5, 1.3, -16.8); // kabut ujung gang arah sungai
+  fogBank('#b7c7de', 4, 9, 2.4, 0.26, 29, 20.5, 1.3, -16.8); // kabut ujung gang arah sungai
+}
+
+
+// ================= MUSALA + RUMAH PAK WIRYO (gang jembatan) =================
+// Musala sisi utara gang, timur pos ronda, sebelum sungai; serambi
+// menghadap selatan ke gang, pagar rendah sejajar gang (garis z=-18,55),
+// gang tetap koridor bersih. Lokal musala: muka +z (selatan).
+function archPanel(w, h, material) {
+  const sh = new THREE.Shape(), r = w / 2;
+  sh.moveTo(-r, 0); sh.lineTo(-r, h - r);
+  sh.absarc(0, h - r, r, Math.PI, 0, true);
+  sh.lineTo(r, 0); sh.closePath();
+  const m = new THREE.Mesh(new THREE.ShapeGeometry(sh, 20), material);
+  m.castShadow = false; m.receiveShadow = true; return m;
+}
+function musala() {
+  // tanah halaman sisi utara gang di bawah musala + rumah Wiryo
+  const strip = new THREE.Mesh(new THREE.BoxGeometry(25, 0.05, 9.4),
+    new THREE.MeshLambertMaterial({ map: yardTex }));
+  strip.position.set(11.5, -0.02, -22.9); strip.receiveShadow = true; scene.add(strip);
+  const g = new THREE.Group(); g.position.set(10.6, 0, -23.6); scene.add(g);
+  const green = mat('#2e7a4a'), greenDark = mat('#1f5a36'), cream = mat('#eef3e4');
+  box(7.7, 0.35, 5.5, mat('#b9a888'), 0, 0.17, 0, g);                 // fondasi
+  box(7.2, 3.3, 5.0, cream, 0, 2.0, 0, g);                            // ruang utama putih-hijau muda
+  box(7.28, 1.05, 5.08, green, 0, 0.87, 0, g);                        // lis bawah hijau
+  box(7.28, 0.22, 5.08, green, 0, 3.52, 0, g);                        // lis atas hijau
+  for (const px of [-3.55, 3.55]) for (const pz of [-2.45, 2.45])
+    box(0.3, 3.3, 0.3, greenDark, px, 2.0, pz, g);                    // pilaster sudut
+  // serambi terbuka: platform ubin, tiang, atap miring menaungi
+  box(7.2, 0.22, 1.75, mat('#7d9b8e'), 0, 0.11, 3.35, g);
+  box(1.9, 0.12, 0.5, mat('#6b8a7d'), 0, 0.06, 4.42, g);              // anak tangga serambi
+  for (const px of [-3.3, -1.1, 1.1, 3.3]) {
+    cyl(0.11, 0.13, 2.85, greenDark, px, 1.64, 4.02, g, 10);
+    box(0.34, 0.16, 0.34, green, px, 3.12, 4.02, g);
+    box(0.34, 0.2, 0.34, green, px, 0.3, 4.02, g);
+  }
+  const porchRoof = box(8.0, 0.14, 2.45, greenDark, 0, 3.38, 3.3, g);
+  porchRoof.rotation.x = 0.17;
+  box(8.0, 0.2, 0.1, green, 0, 3.16, 4.48, g);                        // lisplang serambi
+  // atap bertingkat kecil + kubah hijau + bulan sabit emas
+  box(8.35, 0.18, 6.15, greenDark, 0, 3.72, 0, g);                    // eaves tingkat bawah
+  const roof1 = new THREE.Mesh(new THREE.ConeGeometry(1, 1.55, 4, 1),
+    mat('#2e7a4a', { flatShading: true }));
+  roof1.rotation.y = Math.PI / 4; roof1.scale.set(6.2, 1, 4.65);
+  roof1.position.y = 4.58; roof1.castShadow = roof1.receiveShadow = true; g.add(roof1);
+  box(3.5, 0.6, 2.7, cream, 0, 5.28, 0, g);                           // drum tingkat atas
+  box(3.7, 0.16, 2.9, green, 0, 5.62, 0, g);
+  const roof2 = new THREE.Mesh(new THREE.ConeGeometry(1, 1.05, 4, 1),
+    mat('#35915a', { flatShading: true }));
+  roof2.rotation.y = Math.PI / 4; roof2.scale.set(3.25, 1, 2.6);
+  roof2.position.y = 6.2; roof2.castShadow = true; g.add(roof2);
+  const dome = sph(0.82, mat('#1f8a5a', { flatShading: true }), 0, 6.78, 0, g, 18);
+  dome.scale.y = 1.18;
+  cyl(0.05, 0.07, 0.55, mat('#d9a441'), 0, 7.85, 0, g, 8);
+  const crescent = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.05, 8, 22, 4.1),
+    new THREE.MeshBasicMaterial({ color: '#ffd94d' }));
+  crescent.position.set(0, 8.28, 0); crescent.rotation.z = 2.25; g.add(crescent);
+  // toa kecil di tiang sudut depan atap, corong menghadap gang (selatan)
+  cyl(0.045, 0.045, 1.7, mat('#37474f'), -3.05, 4.55, 2.25, g, 7);
+  const horn = new THREE.Mesh(new THREE.ConeGeometry(0.44, 0.9, 18, 1, true),
+    new THREE.MeshLambertMaterial({ color: '#cfd6da', side: THREE.DoubleSide }));
+  horn.position.set(-3.05, 5.42, 2.62); horn.rotation.x = -1.32;
+  horn.castShadow = true; g.add(horn);
+  const mouth = new THREE.Mesh(new THREE.CircleGeometry(0.4, 18), mat('#26303a'));
+  mouth.position.set(-3.05, 5.32, 3.03); mouth.rotation.x = -0.25; g.add(mouth);
+  box(0.3, 0.34, 0.42, mat('#8b9299'), -3.05, 5.5, 2.08, g);          // driver toa
+  // pintu lengkung tengah + jendela lengkung menyala hangat
+  const doorFrame = archPanel(1.78, 2.78, cream); doorFrame.position.set(0, 0.22, 2.52); g.add(doorFrame);
+  const door = archPanel(1.52, 2.56, mat('#0e4238')); door.position.set(0, 0.22, 2.55); g.add(door);
+  box(0.05, 2.2, 0.03, mat('#0d3a34'), 0, 1.32, 2.58, g).castShadow = false;
+  for (const kx of [-0.16, 0.16]) sph(0.06, mat('#d9a441'), kx, 1.35, 2.6, g, 9);
+  for (const wx of [-2.4, 2.4]) {
+    const wf = archPanel(1.3, 1.95, green); wf.position.set(wx, 1.05, 2.52); g.add(wf);
+    const wg = archPanel(1.08, 1.76, new THREE.MeshBasicMaterial({ color: '#ffd9a0' }));
+    wg.position.set(wx, 1.12, 2.55); g.add(wg);
+    box(0.06, 1.6, 0.03, greenDark, wx, 1.85, 2.58, g).castShadow = false;
+    box(1.0, 0.06, 0.03, greenDark, wx, 1.95, 2.58, g).castShadow = false;
+  }
+  // papan nama MUSALA di lisplang serambi + jadwal salat di dinding
+  const nama = signBoard(['MUSALA'], 2.3, 0.58, '#1f5a36', '#fff6dc');
+  nama.position.set(0, 3.18, 4.56);
+  nama.material = new THREE.MeshBasicMaterial({ map: nama.material.map }); g.add(nama);
+  const jadwal = signBoard(['JADWAL SALAT', 'SUBUH 04.30'], 1.25, 0.85, '#eef3e4', '#1f5a36');
+  jadwal.position.set(-3.05, 1.95, 2.56);
+  jadwal.material = new THREE.MeshBasicMaterial({ map: jadwal.material.map }); g.add(jadwal);
+  // lampu gantung serambi hangat + cahaya praktis
+  cyl(0.025, 0.025, 0.4, mat('#2e3a42'), 0, 3.05, 3.55, g, 6);
+  const shade = new THREE.Mesh(new THREE.ConeGeometry(0.4, 0.32, 14), greenDark);
+  shade.position.set(0, 2.82, 3.55); shade.castShadow = true; g.add(shade);
+  sph(0.15, new THREE.MeshBasicMaterial({ color: '#ffe2a0' }), 0, 2.68, 3.55, g, 12).castShadow = false;
+  const glow = fogPuff('#ffb45e', 3.4, 3.4, 0.5); glow.position.set(0, 2.68, 3.65); g.add(glow);
+  const pl = new THREE.PointLight('#ffb45e', 32, 17, 1.9);
+  pl.position.set(0, 2.65, 3.7); g.add(pl);
+  // rak sandal dua tingkat di ujung barat serambi + sandal warga berjejer
+  const rack = new THREE.Group(); rack.position.set(-2.6, 0.22, 3.8); g.add(rack);
+  for (const [lx, lz] of [[-0.85, -0.2], [0.85, -0.2], [-0.85, 0.2], [0.85, 0.2]])
+    box(0.08, 0.95, 0.08, mat('#5d4326'), lx, 0.47, lz, rack);
+  for (const sy of [0.18, 0.62]) box(1.85, 0.07, 0.52, mat('#7c5a38'), 0, sy, 0, rack);
+  const sandalCols = ['#2e5aa8', '#c62828', '#3f6d45', '#8a5a33', '#5d3a6b', '#37474f'];
+  for (let i = 0; i < 6; i++) {
+    const sx = -0.72 + (i % 3) * 0.62, sy = i < 3 ? 0.25 : 0.69;
+    for (const off of [-0.11, 0.11]) {
+      const sd = box(0.17, 0.05, 0.44, mat(sandalCols[i]), sx + off, sy, 0.02, rack);
+      sd.rotation.y = (i % 2 ? 0.08 : -0.06);
+      box(0.05, 0.07, 0.2, mat(sandalCols[i]), sx + off, sy + 0.05, -0.05, rack);
+    }
+  }
+  for (let i = 0; i < 3; i++) // sandal di lantai serambi dekat tangga
+    for (const off of [-0.11, 0.11])
+      box(0.17, 0.05, 0.44, mat(sandalCols[i + 2]), -1.35 + i * 0.55 + off, 0.25, 4.05, g);
+  // bedug di ujung timur serambi: badan kayu, kulit krem, dudukan
+  const bedug = new THREE.Group(); bedug.position.set(2.65, 0.22, 3.55); g.add(bedug);
+  for (const lx of [-0.45, 0.45]) box(0.12, 0.62, 0.7, mat('#5d4326'), lx, 0.31, 0, bedug);
+  const drum = cyl(0.44, 0.44, 1.15, mat('#8a5a33'), 0, 0.95, 0, bedug, 18);
+  drum.rotation.z = Math.PI / 2;
+  for (const ex of [-0.59, 0.59]) {
+    const skin = cyl(0.4, 0.4, 0.05, mat('#e8dcc0'), ex, 0.95, 0, bedug, 18);
+    skin.rotation.z = Math.PI / 2;
+  }
+  const stick = cyl(0.035, 0.045, 0.62, mat('#a98a5f'), 0.75, 0.75, 0.32, bedug, 8);
+  stick.rotation.z = 0.7;
+  // tempat wudu sisi timur: bangku ubin, bak, tiga kran, bangku kecil
+  const wudu = new THREE.Group(); wudu.position.set(4.05, 0, 0.7); g.add(wudu);
+  box(0.75, 0.55, 3.3, mat('#5d8a9b'), 0, 0.28, 0, wudu);
+  box(0.85, 0.1, 3.4, mat('#7db3c4'), 0, 0.6, 0, wudu);
+  box(0.55, 0.28, 3.0, mat('#3d6b7d'), 0, 0.72, 0, wudu);             // bak air
+  for (const tz of [-1.05, 0, 1.05]) {
+    cyl(0.04, 0.04, 0.75, mat('#8b9299'), -0.42, 0.95, tz, wudu, 8);  // pipa naik dari dinding
+    const spout = cyl(0.035, 0.035, 0.42, mat('#aab3ba'), -0.22, 1.3, tz, wudu, 8);
+    spout.rotation.z = Math.PI / 2;
+    cyl(0.03, 0.03, 0.16, mat('#aab3ba'), -0.02, 1.22, tz, wudu, 8);  // mulut kran
+    sph(0.07, mat('#c62828'), -0.42, 1.38, tz, wudu, 9);              // keran putar
+    box(0.42, 0.3, 0.42, mat('#7c5a38'), 0.72, 0.15, tz, wudu);      // bangku wudu
+  }
+  puddle(15.35, -21.6, 0.55, 1.15);                                   // genangan bawah kran
+  // halaman kecil + pagar rendah sejajar gang, gerbang + jalur batu lurus
+  const yardM = new THREE.Mesh(new THREE.BoxGeometry(7.9, 0.06, 1.2),
+    new THREE.MeshLambertMaterial({ map: yardTex }));
+  yardM.position.set(0, 0.02, 4.72); yardM.receiveShadow = true; g.add(yardM);
+  for (const [fx, len] of [[-2.35, 3.0], [2.35, 3.0]]) {
+    const f = fence(len, 161 + fx * 10);
+    f.position.set(fx, 0, 5.05); f.scale.set(1, 0.6, 1); g.add(f);
+  }
+  for (const gx of [-0.88, 0.88]) box(0.15, 1.1, 0.15, greenDark, gx, 0.55, 5.05, g);
+  for (let i = 0; i < 3; i++) {
+    const st = cyl(0.34, 0.4, 0.07, mat(i % 2 ? '#8d8574' : '#7d7462'), 0, 0.06, 4.62 + i * 0.24, g, 9);
+    st.scale.z = 0.72;
+  }
+  localPot(g, -3.55, 4.65, 0.9, 171); localPot(g, 3.55, 4.65, 0.9, 177);
+  // kamboja kecil sudut barat halaman, aksen saja tidak menutupi fasad
+  const kam = new THREE.Group(); kam.position.set(-3.45, 0, 4.35); g.add(kam);
+  cyl(0.09, 0.14, 1.15, mat('#8a7a68'), 0, 0.57, 0, kam, 8);
+  for (let i = 0; i < 4; i++) {
+    const br = cyl(0.04, 0.06, 0.75, mat('#8a7a68'), Math.cos(i * 1.7) * 0.28, 1.35, Math.sin(i * 1.7) * 0.28, kam, 7);
+    br.rotation.set(Math.sin(i * 1.7) * 0.65, 0, Math.cos(i * 1.7) * 0.65);
+    sph(0.17, mat('#4a7a3a', { flatShading: true }), Math.cos(i * 1.7) * 0.52, 1.68, Math.sin(i * 1.7) * 0.52, kam, 8);
+    sph(0.07, mat('#fff2f6'), Math.cos(i * 1.7) * 0.6, 1.8, Math.sin(i * 1.7) * 0.6, kam, 7).castShadow = false;
+  }
+  return g;
+}
+function rumahWiryo() {
+  // rumah kecil marbot di samping timur musala, muka selatan ke gang,
+  // pagar sejajar garis musala z=-18,55, gang tetap bersih.
+  const g = new THREE.Group(); g.position.set(17.6, 0, -23.0); scene.add(g);
+  box(4.55, 0.32, 3.95, mat('#b9a888'), 0, 0.16, 0, g);
+  box(4.2, 2.6, 3.6, mat('#e6ecd8'), 0, 1.62, 0, g);
+  box(4.26, 0.7, 3.66, mat('#3f7a52'), 0, 0.67, 0, g);
+  box(4.95, 0.15, 4.35, mat('#5d4326'), 0, 2.98, 0, g);              // eaves
+  const roof = new THREE.Mesh(new THREE.ConeGeometry(1, 1.45, 4, 1),
+    mat('#8a5a34', { flatShading: true }));
+  roof.rotation.y = Math.PI / 4; roof.scale.set(4.05, 1, 3.6);
+  roof.position.y = 3.78; roof.castShadow = roof.receiveShadow = true; g.add(roof);
+  // teras kecil: platform, tiang, atap miring, bangku + peci + sarung
+  box(4.2, 0.18, 1.15, mat('#9a8a72'), 0, 0.09, 2.35, g);
+  for (const px of [-1.95, 1.95]) cyl(0.09, 0.11, 2.35, mat('#5d4326'), px, 1.35, 2.82, g, 9);
+  const porchRoof = box(4.7, 0.12, 1.65, mat('#6e4a2a'), 0, 2.62, 2.35, g);
+  porchRoof.rotation.x = 0.16;
+  benchProp(g, 1.05, 2.45, 0, '#6e5636');
+  const peci = sph(0.21, mat('#ffffff'), 0.72, 0.62, 2.45, g, 12);    // peci putih di bangku
+  peci.scale.set(1, 0.62, 1);
+  cyl(0.215, 0.215, 0.09, mat('#e8e2d4'), 0.72, 0.56, 2.45, g, 14);
+  box(0.85, 0.07, 0.5, mat('#3f6b4f'), 1.45, 0.58, 2.45, g);         // sarung kotak terlipat
+  box(0.85, 0.34, 0.06, mat('#33573f'), 1.45, 0.38, 2.68, g);
+  // pintu + jendela menyala + kunci musala tergantung di samping pintu
+  box(0.98, 2.14, 0.1, mat('#5d4326'), -0.95, 1.32, 1.82, g);
+  box(0.84, 2.0, 0.08, mat('#14524a'), -0.95, 1.3, 1.86, g);
+  sph(0.055, mat('#d9a441'), -0.62, 1.3, 1.93, g, 9);
+  box(1.06, 1.16, 0.09, mat('#5d4326'), 1.05, 1.85, 1.82, g);
+  const wg = new THREE.Mesh(new THREE.PlaneGeometry(0.92, 1.02),
+    new THREE.MeshBasicMaterial({ color: '#ffca7a' }));
+  wg.position.set(1.05, 1.85, 1.88); g.add(wg);
+  box(0.06, 1.02, 0.03, mat('#5d4326'), 1.05, 1.85, 1.9, g).castShadow = false;
+  box(0.92, 0.06, 0.03, mat('#5d4326'), 1.05, 1.85, 1.9, g).castShadow = false;
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.022, 7, 18), mat('#c9cdd2'));
+  ring.position.set(-0.22, 1.78, 1.9); ring.castShadow = true; g.add(ring);
+  for (const [kx, kl] of [[-0.3, 0.3], [-0.16, 0.24]]) {
+    box(0.07, kl, 0.03, mat('#d9a441'), kx, 1.52, 1.9, g);
+    box(0.1, 0.07, 0.03, mat('#d9a441'), kx + 0.05, 1.42, 1.9, g);
+  }
+  porchLampProp(g, -0.1, 2.35, 2.95);
+  const pl = new THREE.PointLight('#ffb45e', 16, 12, 1.9);
+  pl.position.set(0, 2.3, 3.1); g.add(pl);
+  // jemuran samping timur: koko + sarung marbot
+  const cl = clothesline(2.7);
+  cl.position.set(3.15, 0, 0.4); cl.rotation.y = Math.PI / 2; cl.scale.setScalar(0.6);
+  g.add(cl); CLOTHESLINES.push(cl);
+  const bk = bucket('#37474f', 0.3, 0.46); bk.position.set(-1.85, 0, 3.15); g.add(bk);
+  localPot(g, 1.95, 3.35, 0.85, 181); localPot(g, -2.25, 3.5, 0.75, 187);
+  // halaman + pagar sejajar gang + gerbang + jalur batu ke teras
+  const yardM = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.06, 1.7),
+    new THREE.MeshLambertMaterial({ map: yardTex }));
+  yardM.position.set(0, 0.02, 3.72); yardM.receiveShadow = true; g.add(yardM);
+  for (const [fx, len] of [[-1.72, 2.35], [1.72, 2.35]]) {
+    const f = fence(len, 191 + fx * 10);
+    f.position.set(fx, 0, 4.45); f.scale.set(1, 0.6, 1); g.add(f);
+  }
+  for (const gx of [-0.58, 0.58]) box(0.14, 1.05, 0.14, mat('#5d4326'), gx, 0.52, 4.45, g);
+  for (let i = 0; i < 4; i++) {
+    const st = cyl(0.32, 0.38, 0.07, mat(i % 2 ? '#8d8574' : '#7d7462'), 0, 0.06, 3.15 + i * 0.42, g, 9);
+    st.scale.z = 0.72;
+  }
+  const nama = signBoard(['PAK WIRYO'], 1.2, 0.4, '#3f6b4f', '#fff6dc');
+  nama.position.set(0.95, 1.28, 4.52);
+  nama.material = new THREE.MeshBasicMaterial({ map: nama.material.map }); g.add(nama);
+  return g;
 }
 
 // ================= SET: GANG + WARUNG BU SARI (satu lokasi tetap) =================
@@ -822,18 +1047,18 @@ function gangJembatan() {
     { kind: 'dimas',   x: -13.15, z: 5.8,   ry:  Math.PI / 2, wall: '#f6e3a1', roof: '#d8542a', seed: 3,  scale: 1.36, lit: false },
     { kind: 'generic', x: -13.15, z: -26.0, ry:  Math.PI / 2, wall: '#f6e3bc', roof: '#8a5a34', seed: 31, scale: 1.36, lit: false },
     { kind: 'generic', x: -13.15, z: 16.5,  ry:  Math.PI / 2, wall: '#f2cfd4', roof: '#b23c1e', seed: 37, scale: 1.36, lit: true },
-    { kind: 'generic', x: 7.15,  z: -26.4, ry: -Math.PI / 2, wall: '#dfe8d2', roof: '#4a7a52', seed: 27, scale: 1.36, lit: true },
+    { kind: 'generic', x: 7.15,  z: -34.6, ry: -Math.PI / 2, wall: '#dfe8d2', roof: '#4a7a52', seed: 27, scale: 1.36, lit: true },
     { kind: 'galih',   x: 7.15,  z: 4.8,   ry: -Math.PI / 2, wall: '#f6e3bc', roof: '#c4502e', seed: 43, scale: 1.36, lit: true },
     { kind: 'rani',    x: 7.15,  z: 14.8,  ry: -Math.PI / 2, wall: '#dfe9f2', roof: '#5d7a94', seed: 47, scale: 1.36, lit: false },
     { kind: 'generic', x: 7.15,  z: 24.8,  ry: -Math.PI / 2, wall: '#e4d8f2', roof: '#5e4a8a', seed: 53, scale: 1.36, lit: false },
   ];
   for (const cfg of KAMPUNG) kampungHouse(cfg);
-  posRonda(); gangJembatan(); // pos ronda mulut gang jembatan, utara warung
+  posRonda(); gangJembatan(); musala(); rumahWiryo(); // pos ronda -> musala + rumah Pak Wiryo di gang jembatan
   practicalLight(1.7, 3.6, 4.0, 13, 11);   // lampu teras rumah Kang Galih
   practicalLight(-7.6, 3.6, -6.2, 13, 11); // lampu teras rumah Pak Hendra
   // Pohon di belakang rumah / sudut halaman saja: tajuk tidak menjorok
   // menutupi koridor jalan, papan warung, atau muka rumah.
-  for (const [x, z, h, seed] of [[-16.5, -12.0, 5.4, 5], [12.8, -21.2, 5.6, 25],
+  for (const [x, z, h, seed] of [[-16.5, -12.0, 5.4, 5], [20.9, -27.6, 5.6, 25],
                                  [-16.5, -21.5, 5.2, 13], [11.0, 9.8, 5.2, 17]]) {
     const t = leafyTree(h, seed); t.position.set(x, 0, z); scene.add(t);
   }
@@ -1105,7 +1330,7 @@ function place(mesh, base, spec, tAct, seed = 1) {
 
 // ================= STILL RUMAH KAMPUNG TAHAP 1 (#still, bukan shot proof) =================
 const EXTRA = {};
-for (const [who, h] of [['hendra', 2.8], ['lastri', 2.52], ['rani', 2.7], ['dimas', 1.86]]) {
+for (const [who, h] of [['hendra', 2.8], ['lastri', 2.52], ['rani', 2.7], ['dimas', 1.86], ['wiryo', 2.62], ['painem', 2.6]]) {
   EXTRA[who] = makeChar(h); scene.add(EXTRA[who]); scene.add(EXTRA[who].userData.shadow);
 }
 function placeStill(mesh, who, x, z, extra = {}, tAct = 1.2) {
@@ -1199,6 +1424,49 @@ const STILLS = [
       placeStill(EXTRA.hendra, 'hendra', -7.55, -4.75, { expr: 'neutral', gazeX: 0.7, lightWarm: 0.7 });
       placeStill(EXTRA.rani, 'rani', 1.6, 12.5, { expr: 'surprised', gazeX: -0.6, lightWarm: 0.65 });
       placeStill(EXTRA.dimas, 'dimas', -3.2, 8.7, { expr: 'laugh', pose: 'walk', lightWarm: 0.65 });
+    },
+  },
+
+  { // 9 wide gang jembatan: pos ronda foreground, musala + rumah Wiryo di gang
+    cam: [-6.8, 6.2, -9.5], look: [7.0, 2.0, -20.5], fov: 56, title: 'GANG JEMBATAN',
+    draw() {
+      placeStill(EXTRA.hendra, 'hendra', 1.55, -19.15, { y: 0.28, expr: 'neutral', gazeX: 0.6, lightWarm: 0.95 });
+      placeStill(galih, 'galih', 3.7, -16.8, { expr: 'happy', pose: 'walk', gazeX: 0.6, lightWarm: 0.65 });
+      placeStill(EXTRA.painem, 'painem', 7.5, -16.6, { expr: 'smile', pose: 'walk', gazeX: 0.5, lightWarm: 0.7 });
+      placeStill(EXTRA.wiryo, 'wiryo', 9.9, -18.95, { expr: 'smile', armR: [88, -70], elbowR: 30, lightWarm: 0.95 });
+    },
+  },
+  { // 10 medium musala subuh: Pak Wiryo membuka musala, warga datang di gang
+    cam: [18.6, 4.8, -9.8], look: [10.0, 2.8, -22.8], fov: 54, title: 'MUSALA SUBUH',
+    draw() {
+      placeStill(EXTRA.wiryo, 'wiryo', 10.6, -19.8, { y: 0.22, expr: 'smile', gazeY: 0.3,
+        armR: [92, -96], elbowR: 24, lightWarm: 1.0 });
+      placeStill(galih, 'galih', 8.8, -16.9, { expr: 'smile', pose: 'walk', gazeX: 0.6, lightWarm: 0.7 });
+      placeStill(EXTRA.painem, 'painem', 15.3, -16.8, { expr: 'smile', pose: 'walk', gazeX: -0.5, lightWarm: 0.7 });
+    },
+  },
+  { // 11 close-up serambi: rak sandal, bedug, papan MUSALA, toa di atap
+    cam: [15.4, 2.5, -14.4], look: [9.7, 2.7, -20.8], fov: 48, title: 'SERAMBI MUSALA',
+    draw() {
+      placeStill(EXTRA.wiryo, 'wiryo', 10.55, -19.85, { y: 0.22, expr: 'happy', gazeX: -0.4, lightWarm: 1.0 });
+    },
+  },
+  { // 12 warga berangkat subuh menyusuri gang menuju musala
+    cam: [22.6, 5.6, -10.2], look: [8.0, 1.6, -19.2], fov: 55, title: 'BERANGKAT SUBUH',
+    draw() {
+      placeStill(EXTRA.wiryo, 'wiryo', 10.6, -18.85, { expr: 'happy', armR: [96, 40], elbowR: 30, lightWarm: 0.95 });
+      placeStill(galih, 'galih', 8.0, -16.7, { expr: 'happy', pose: 'walk', gazeX: 0.6, lightWarm: 0.7 });
+      placeStill(EXTRA.hendra, 'hendra', 6.1, -17.4, { expr: 'neutral', pose: 'walk', lightWarm: 0.7 });
+      placeStill(EXTRA.painem, 'painem', 12.7, -16.6, { expr: 'smile', pose: 'walk', gazeX: -0.5, lightWarm: 0.75 });
+      placeStill(EXTRA.lastri, 'lastri', 15.9, -16.85, { expr: 'smile', pose: 'walk', lean: 0.06, gazeX: -0.6, lightWarm: 0.7 });
+    },
+  },
+
+  { // 13 medium rumah Pak Wiryo di samping timur musala (cek set)
+    cam: [11.6, 4.0, -11.6], look: [17.6, 1.8, -22.8], fov: 52, title: 'RUMAH PAK WIRYO',
+    draw() {
+      placeStill(EXTRA.wiryo, 'wiryo', 17.6, -18.75, { expr: 'happy', armR: [96, 40], elbowR: 30, lightWarm: 0.95 });
+      placeStill(EXTRA.painem, 'painem', 14.0, -16.8, { expr: 'smile', pose: 'walk', gazeX: 0.6, lightWarm: 0.75 });
     },
   },
 ];
