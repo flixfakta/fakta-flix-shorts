@@ -42,14 +42,15 @@ Object.assign(sun.shadow.camera, { left: -20, right: 20, top: 20, bottom: -20, n
 sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03; sun.shadow.radius = 4;
 sun.position.set(-26, 30, -18); scene.add(sun); scene.add(sun.target);
 sun.target.position.set(2, 0, -5);
-// lampu praktis hangat: warung di SISI jalan (pusat 5.2,0,-9.6 skala 1.5),
-// lampu gantung luar lokal (0,2.74,2.35), lampu dalam lokal (0.6,2.68,-0.7).
+// lampu praktis hangat: warung sisi timur menghadap barat seperti rumah
+// timur (pusat 6.55,0,-8.8, ry=-PI/2, skala 1.5); lampu luar lokal
+// (0,2.74,2.35) -> dunia (3.03,4.11,-8.8), lampu dalam -> (7.6,4.02,-7.9).
 function practicalLight(x, y, z, intensity, dist) {
   const p = new THREE.PointLight('#ffb45e', intensity, dist, 1.9);
   p.position.set(x, y, z); scene.add(p); return p;
 }
-practicalLight(5.2, 4.1, -6.0, 42, 20);   // lampu gantung warung -> etalase, teras, tokoh
-practicalLight(5.2, 4.0, -10.6, 30, 13);  // lampu dalam -> rak interior terlihat hidup
+practicalLight(3.03, 4.11, -8.8, 42, 20); // lampu gantung warung -> etalase, teras, tokoh
+practicalLight(7.6, 4.02, -7.9, 30, 13);  // lampu dalam -> rak interior terlihat hidup
 
 // overlay grading pra-render: vignette + split-tone biru subuh/kuning lampu
 const GRADE = (() => {
@@ -571,7 +572,12 @@ function kampungHouse(cfg) {
   // rumah x1.3 -> pintu 2.8. Tokoh 2.65-2.75, di bawah pintu & atap.
   const wr = warung(['WARUNG BU SARI', 'BERAS • KOPI • GORENGAN']);
   wr.scale.setScalar(1.5);
-  wr.position.set(5.2, 0, -9.6); scene.add(wr);
+  // Arah hadap mengikuti rumah sisi timur: fasad/etalase/papan sejajar
+  // garis jalan, menghadap barat ke jalan (ry=-PI/2, sama rumah timur).
+  // Lokal +z (muka warung) -> dunia -x; lebar warung membujur utara-selatan
+  // z -15,25..-2,35, etalase x=3,63, bangku teras x=2,13, pagar x=0,15.
+  wr.rotation.y = -Math.PI / 2;
+  wr.position.set(6.55, 0, -8.8); scene.add(wr);
   wr.traverse((o) => {
     if (o.isMesh && o.material && o.material.map && o.geometry.type === 'PlaneGeometry'
         && o.geometry.parameters.width > 7) {
@@ -616,17 +622,17 @@ function kampungHouse(cfg) {
   const bananaTree = banana(4.6, 8); bananaTree.position.set(11.2, 0, -3.4); scene.add(bananaTree);
   const palmTree = palm(8.2, 0.14, 6); palmTree.position.set(-16.2, 0, -22); scene.add(palmTree);
   // semak aksen kecil di dalam halaman, jauh dari garis pagar/jalan
-  for (const [x, z, r, seed] of [[-6.7, -12.0, 0.3, 43], [9.8, -5.6, 0.36, 47], [0.75, -12.6, 0.28, 53]]) {
+  for (const [x, z, r, seed] of [[-6.7, -12.0, 0.3, 43], [11.0, -5.6, 0.36, 47], [0.65, -14.6, 0.28, 53]]) {
     const b = bush(r, seed); b.position.set(x, r * 0.55, z); scene.add(b);
   }
   // Pagar halaman warung sejajar garis timur x=0,15, celah gerbang lebar
-  // di z -6..-2 (jalur masuk tokoh ke meja); tidak ada pagar tambahan
-  // yang melintang/menjorok ke jalan.
-  {
-    const f = fence(9, 8); f.position.set(0.15, 0, -10.5);
+  // di z -9,5..-6,5 sejajar fasad; jalur batu lurus barat-timur z=-6,7
+  // dari jalan lewat gerbang ke teras/meja. Koridor jalan tetap bersih.
+  for (const [flen, fz] of [[6, -12.5], [8, -2.5]]) {
+    const f = fence(flen, 8 + fz); f.position.set(0.15, 0, fz);
     f.rotation.y = Math.PI / 2; f.scale.set(1, 0.68, 1); scene.add(f);
-    for (const gz of [-6.0, -2.0]) box(0.15, 1.15, 0.15, mat('#6e4f30'), 0.15, 0.57, gz, scene);
   }
+  for (const gz of [-9.5, -6.5]) box(0.15, 1.15, 0.15, mat('#6e4f30'), 0.15, 0.57, gz, scene);
   // lampu jalan di bahu jalan, lengan mengarah ke koridor
   streetLamp(-6.35, 4.5, 1); streetLamp(0.35, -0.5, -1); streetLamp(-6.35, -12.5, 1, false);
   // tiang listrik di bahu barat, kabel sejajar jalan (tidak melintang rendah)
@@ -634,32 +640,32 @@ function kampungHouse(cfg) {
   const poleB = powerPole(8.6); poleB.position.set(-6.45, 0, -15); scene.add(poleB);
   scene.add(wire(new THREE.Vector3(-6.45, 8.15, 1.5), new THREE.Vector3(-6.45, 8.15, -15), 1.1));
   scene.add(wire(new THREE.Vector3(-6.45, 7.35, 1.5), new THREE.Vector3(-6.45, 7.35, -15), 1.3));
-  // ---- set dressing teras warung: semua di dalam halaman timur (x > 0,4) ----
-  riceSack(6.15, -4.65, -0.25); riceSack(6.95, -4.45, 0.3, 'GULA');
-  const sackTop = riceSack(6.55, -4.55, 0.1); sackTop.position.y = 0.84; sackTop.scale.setScalar(0.88);
-  bottleCrate(0.85, -6.45, 0.18); bottleCrate(0.92, -6.4, -0.12).position.y = 0.86;
-  scaleProp(5.15, -5.95, -0.22);                       // timbangan di meja kecil
-  const priceBack = box(1.15, 1.42, 0.07, mat('#6e4a2a'), 0.62, 0.72, -3.04, scene);
-  priceBack.rotation.set(-0.16, 0.42, 0);
+  // ---- set dressing teras warung: semua di teras/halaman depan fasad
+  // barat (x 0,4..3,4), di ujung utara/selatan agar jalur gerbang bersih ----
+  riceSack(2.45, -13.7, -0.25); riceSack(3.05, -12.95, 0.3, 'GULA');
+  const sackTop = riceSack(2.72, -13.35, 0.1); sackTop.position.y = 0.84; sackTop.scale.setScalar(0.88);
+  bottleCrate(0.95, -3.55, 0.18); bottleCrate(1.02, -3.5, -0.12).position.y = 0.86;
+  scaleProp(2.75, -5.15, -0.22);                       // timbangan di meja kecil teras selatan
+  const priceBack = box(1.15, 1.42, 0.07, mat('#6e4a2a'), 0.68, 0.72, -10.15, scene);
+  priceBack.rotation.set(-0.16, -Math.PI / 2 + 0.25, 0);
   const price = signBoard(['KOPI 5rb', 'TEH 4rb', 'GORENGAN 2rb'], 1.05, 1.3);
-  price.position.set(0.65, 0.78, -2.95); price.rotation.set(-0.16, 0.42, 0); scene.add(price);
-  // sapu bersandar di tiang warung + ember, di dalam teras
-  const broom = new THREE.Group(); broom.position.set(0.55, 0, -6.55); broom.rotation.z = 0.34; scene.add(broom);
+  price.position.set(0.62, 0.78, -10.15); price.rotation.set(-0.16, -Math.PI / 2 + 0.25, 0); scene.add(price);
+  // sapu bersandar di tiang fasad utara + ember, di dalam teras
+  const broom = new THREE.Group(); broom.position.set(3.25, 0, -12.85); broom.rotation.z = 0.34; scene.add(broom);
   cyl(0.035, 0.035, 1.7, mat('#a98a5f'), 0, 0.95, 0, broom, 7);
   const brush = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.55, 10), mat('#c9a84c'));
   brush.position.y = 0.24; brush.rotation.x = Math.PI; brush.castShadow = true; broom.add(brush);
-  const bk = bucket('#37474f', 0.34, 0.52); bk.position.set(7.25, 0, -4.35); scene.add(bk);
-  const bk2 = bucket('#8a3324', 0.27, 0.42); bk2.position.set(0.65, 0, -2.45); scene.add(bk2);
-  plantPot(0.65, -3.65, 0.9, 61); plantPot(8.15, -3.6, 1.25, 67); plantPot(8.8, -5.1, 0.85, 71);
-  bicycle(7.7, -2.3, -0.35); // sepeda di sisi teras warung, bukan di jalan
-  // jalur batu lurus dari gerbang warung ke meja (sejajar, tidak diagonal)
+  const bk = bucket('#37474f', 0.34, 0.52); bk.position.set(3.05, 0, -4.15); scene.add(bk);
+  const bk2 = bucket('#8a3324', 0.27, 0.42); bk2.position.set(0.65, 0, -5.75); scene.add(bk2);
+  plantPot(0.65, -11.15, 0.9, 61); plantPot(3.05, -11.6, 1.25, 67); plantPot(3.1, -4.85, 0.85, 71);
+  bicycle(2.55, -3.05, -0.35); // sepeda di ujung selatan teras, bukan di jalan
+  // jalur batu lurus dari gerbang (x=0,15) ke meja teras, sejajar fasad
   for (let i = 0; i < 4; i++) {
     const stone = cyl(0.4 - i * 0.03, 0.46 - i * 0.03, 0.09, mat('#8d8574'),
-      0.55 + i * 0.55, 0.05, -3.55, scene, 9);
+      0.55 + i * 0.55, 0.05, -6.7, scene, 9);
     stone.scale.z = 0.78;
   }
-  // genangan kecil: dua di jalan (wajar), satu di halaman warung
-  puddle(4.9, -2.55, 0.9, 0.5); // genangan hanya di halaman warung, koridor jalan bersih
+  puddle(1.0, -10.9, 0.9, 0.5); // genangan hanya di halaman warung, koridor jalan bersih
   // rumput tepi pagar saja, baris rapi di dalam halaman timur/barat;
   // koridor jalan dan bahu jalan bersih total.
   const rndTuft = seeded(2026);
@@ -672,16 +678,16 @@ function kampungHouse(cfg) {
     tuft.position.set(x, 0.07, z); tuft.scale.z = 0.65; tuft.castShadow = true; scene.add(tuft);
   }
   // kabut berlapis biru subuh, latar saja (di belakang tokoh)
-  fogBank('#a9bcd6', 5, 15, 2.6, 0.18, 3, 5.0, 1.1, -6.9);   // depan etalase, belakang tokoh
+  fogBank('#a9bcd6', 5, 15, 2.6, 0.18, 3, 2.7, 1.1, -8.8);   // depan etalase, belakang tokoh
   fogBank('#b7c7de', 6, 20, 3.6, 0.3, 7, -3.0, 1.6, -21);    // ujung jalan jauh
   fogBank('#c3d2e6', 5, 34, 5.0, 0.34, 17, 0, 2.4, -36);     // lapisan gunung/rumah jauh
-  fogBank('#e8c9a0', 4, 11, 2.0, 0.13, 23, 5.2, 1.5, -7.4);  // halo hangat lampu warung
+  fogBank('#e8c9a0', 4, 11, 2.0, 0.13, 23, 3.0, 1.5, -8.8);  // halo hangat lampu warung
 }
 
 // ================= MEJA + BUKU UTANG (benda bukti) =================
-const TABLE = { x: 2.6, z: -4.55, topY: 0.66 }; // meja di teras warung; topY = pinggul tokoh v3
+const TABLE = { x: 1.25, z: -8.0, topY: 0.66 }; // meja teras depan fasad barat; sumbu panjang sejajar fasad (utara-selatan)
 {
-  const g = new THREE.Group(); g.position.set(TABLE.x, 0, TABLE.z); scene.add(g);
+  const g = new THREE.Group(); g.position.set(TABLE.x, 0, TABLE.z); g.rotation.y = Math.PI / 2; scene.add(g);
   box(2.0, 0.1, 1.05, new THREE.MeshLambertMaterial({ map: tableTex }), 0, TABLE.topY - 0.05, 0, g);
   for (const [lx, lz] of [[-0.88, -0.42], [0.88, -0.42], [-0.88, 0.42], [0.88, 0.42]])
     box(0.14, TABLE.topY - 0.12, 0.14, mat('#6e4525'), lx, (TABLE.topY - 0.12) / 2, lz, g);
@@ -803,18 +809,20 @@ function makeBook() {
   return g; // origin = alas sampul
 }
 const book = makeBook(); scene.add(book);
-const BOOK_ON_TABLE = { x: TABLE.x + 0.05, y: TABLE.topY, z: TABLE.z + 0.05, ry: -0.14 };
+const BOOK_ON_TABLE = { x: TABLE.x, y: TABLE.topY, z: TABLE.z, ry: -Math.PI / 2 - 0.1 }; // teks terbaca dari kamera barat/jalan
 {
   const cal = signBoard(['JUMAT', '16 DES'], 0.62, 0.78, '#f4ead2', '#8a3324');
-  cal.position.set(1.88, 1.52, -6.62); cal.rotation.z = -0.03; scene.add(cal);
-  for (let r = 0; r < 4; r++) for (let ci = 0; ci < 2; ci++)
-    box(0.24, 0.17, 0.04, mat(['#d8542a', '#f2c21b', '#3a7bd5', '#7ac74f'][(r + ci) % 4]),
-        3.3 + ci * 0.27, 1.42 + r * 0.19, -6.6, scene).castShadow = false;
+  cal.position.set(3.48, 1.52, -10.85); cal.rotation.y = -Math.PI / 2; scene.add(cal);
+  for (let r = 0; r < 4; r++) for (let ci = 0; ci < 2; ci++) {
+    const sach = box(0.24, 0.17, 0.04, mat(['#d8542a', '#f2c21b', '#3a7bd5', '#7ac74f'][(r + ci) % 4]),
+        3.48, 1.42 + r * 0.19, -11.65 + ci * 0.27, scene);
+    sach.rotation.y = Math.PI / 2; sach.castShadow = false;
+  }
 }
 // benda kecil di meja buku: gelas kopi + kaleng, konteks insert
-cyl(0.09, 0.07, 0.2, mat('#3a2a1c'), TABLE.x - 0.82, TABLE.topY + 0.1, TABLE.z - 0.32, scene, 10);
-cyl(0.11, 0.11, 0.26, mat('#c62828'), TABLE.x + 0.84, TABLE.topY + 0.13, TABLE.z - 0.3, scene, 11);
-cyl(0.112, 0.112, 0.1, mat('#f4ead2'), TABLE.x + 0.84, TABLE.topY + 0.13, TABLE.z - 0.3, scene, 11).castShadow = false;
+cyl(0.09, 0.07, 0.2, mat('#3a2a1c'), TABLE.x - 0.3, TABLE.topY + 0.1, TABLE.z + 0.82, scene, 10);
+cyl(0.11, 0.11, 0.26, mat('#c62828'), TABLE.x - 0.28, TABLE.topY + 0.13, TABLE.z - 0.84, scene, 11);
+cyl(0.112, 0.112, 0.1, mat('#f4ead2'), TABLE.x - 0.28, TABLE.topY + 0.13, TABLE.z - 0.84, scene, 11).castShadow = false;
 const pencil = new THREE.Group();
 {
   const body = cyl(0.035, 0.035, 0.78, mat('#f2c21b'), 0, 0, 0, pencil, 8);
@@ -828,8 +836,8 @@ const pencil = new THREE.Group();
   const eraser = cyl(0.034, 0.034, 0.07, mat('#e8a0b4'), -0.485, 0, 0, pencil, 10);
   eraser.rotation.z = Math.PI / 2;
   pencil.scale.setScalar(0.7);
-  pencil.position.set(TABLE.x + 0.1, TABLE.topY + 0.03, TABLE.z + 0.42);
-  pencil.rotation.y = 0.5; scene.add(pencil);
+  pencil.position.set(TABLE.x - 0.38, TABLE.topY + 0.03, TABLE.z + 0.1);
+  pencil.rotation.y = 1.15; scene.add(pencil);
 }
 
 // ================= KARAKTER =================
@@ -892,10 +900,10 @@ function stillTitle(text) {
 }
 const STILLS = [
   { // 0 wide jalan kampung: warung + Galih + Hendra seberang + warga
-    cam: [-3.6, 7.4, 37], look: [-0.6, 2.0, -7], fov: 52, title: 'KAMPUNG KANG GALIH',
+    cam: [-7.2, 7.0, 34], look: [0.2, 2.0, -7], fov: 52, title: 'KAMPUNG KANG GALIH',
     draw() {
       placeStill(galih, 'galih', -3.0, 4.6, { expr: 'happy', pose: 'walk', gazeX: 0.5, lightWarm: 0.6 });
-      placeStill(sari, 'sari', 4.4, -3.4, { expr: 'happy', lightWarm: 0.9 });
+      placeStill(sari, 'sari', 2.35, -7.1, { expr: 'happy', lightWarm: 0.9 });
       placeStill(EXTRA.hendra, 'hendra', -7.55, -4.75, { expr: 'annoyed', armL: [-58, 150], elbowL: -62, armR: [58, 150], elbowR: 62, lightWarm: 0.7 });
       placeStill(EXTRA.lastri, 'lastri', -3.1, -10.5, { expr: 'smile', pose: 'walk', lean: 0.06, lightWarm: 0.6 });
       placeStill(EXTRA.rani, 'rani', 1.6, 12.5, { expr: 'surprised', gazeX: -0.5, lightWarm: 0.6 });
@@ -919,14 +927,22 @@ const STILLS = [
     },
   },
   { // 3 keramaian jalan depan warung: warga di depan rumah masing-masing
-    cam: [-3.6, 6.0, 29], look: [-0.6, 2.0, -5], fov: 53, title: 'PAGI DI KAMPUNG',
+    cam: [-7.0, 5.8, 26], look: [0.4, 2.0, -5.5], fov: 53, title: 'PAGI DI KAMPUNG',
     draw() {
-      placeStill(sari, 'sari', 4.3, -3.2, { expr: 'happy', armR: [96, 60], elbowR: 30, lightWarm: 0.95 });
+      placeStill(sari, 'sari', 2.35, -7.1, { expr: 'happy', armR: [96, 60], elbowR: 30, lightWarm: 0.95 });
       placeStill(EXTRA.lastri, 'lastri', -3.1, -6.4, { expr: 'smile', pose: 'walk', lean: 0.06, gazeX: 0.6, lightWarm: 0.65 });
       placeStill(galih, 'galih', 1.2, 1.8, { expr: 'happy', armR: [86, -118], elbowR: 26, gazeX: -0.5, lightWarm: 0.7 });
       placeStill(EXTRA.hendra, 'hendra', -7.55, -4.75, { expr: 'neutral', gazeX: 0.7, lightWarm: 0.7 });
       placeStill(EXTRA.rani, 'rani', 1.6, 12.5, { expr: 'surprised', gazeX: -0.6, lightWarm: 0.65 });
       placeStill(EXTRA.dimas, 'dimas', -3.2, 8.7, { expr: 'laugh', pose: 'walk', lightWarm: 0.65 });
+    },
+  },
+  { // 4 medium warung sejajar rumah: fasad/etalase/papan menghadap barat
+    cam: [-5.4, 4.3, 3.2], look: [2.6, 2.0, -8.8], fov: 52, title: 'WARUNG BU SARI',
+    draw() {
+      placeStill(sari, 'sari', 2.5, -10.45, { expr: 'happy', armR: [96, 60], elbowR: 30, lightWarm: 0.95 });
+      placeStill(galih, 'galih', 0.95, -5.35, { expr: 'happy', pose: 'walk', gazeX: 0.6, lightWarm: 0.75 });
+      placeStill(EXTRA.lastri, 'lastri', -3.1, -10.6, { expr: 'smile', pose: 'walk', lean: 0.06, gazeX: 0.6, lightWarm: 0.65 });
     },
   },
 ];
@@ -994,23 +1010,23 @@ function subtitle(segments) {
 // ================= 7 SHOT (20 detik, durasi tidak seragam) =================
 // Komposisi diketatkan (prioritas 1 bedah kualitas): kamera lebih dekat dan
 // rendah, tanah kosong dipotong, close-up benar-benar wajah/bahu.
-const WIDE = { cam: [-3.4, 6.2, 20.5], look: [-0.5, 2.4, -6], fov: 55 }; // koridor jalan bersih tengah-kiri memanjang, warung kanan, rumah segaris kedua sisi
+const WIDE = { cam: [-6.8, 5.8, 17.5], look: [0.7, 2.35, -7], fov: 55 }; // koridor jalan bersih tengah-kiri memanjang, warung kanan, rumah segaris kedua sisi
 const SHOTS = [
   { t0: 0, t1: 3, name: 'wide-kosong', ...WIDE,
     sub: [['Jumat pagi,', '#ffd21f'], ['warung Bu Sari baru buka.']] },
   { t0: 3, t1: 5, name: 'insert-buku', push: 0.10,
-    cam: [TABLE.x + 0.05, 1.88, TABLE.z + 2.55], look: [BOOK_ON_TABLE.x, TABLE.topY + 0.34, BOOK_ON_TABLE.z - 0.35],
+    cam: [TABLE.x - 2.55, 1.88, TABLE.z + 0.35], look: [BOOK_ON_TABLE.x + 0.3, TABLE.topY + 0.34, BOOK_ON_TABLE.z],
     sub: [['Di meja ada'], ['buku utang.', '#ffd21f']] },
   { t0: 5, t1: 8, name: 'masuk-dari-kedalaman', ...WIDE,
     sub: [['Saya datang seperti biasa.']] },
   { t0: 8, t1: 10, name: 'insert-bukti',
-    cam: [BOOK_ON_TABLE.x + 0.4, 1.75, BOOK_ON_TABLE.z + 1.7],
-    look: [BOOK_ON_TABLE.x + 0.35, TABLE.topY + 0.2, BOOK_ON_TABLE.z],
+    cam: [BOOK_ON_TABLE.x - 2.25, 1.82, BOOK_ON_TABLE.z + 0.45],
+    look: [BOOK_ON_TABLE.x + 0.15, TABLE.topY + 0.2, BOOK_ON_TABLE.z - 0.35],
     sub: [['Satu nama sudah tercoret'], ['lunas.', '#ffd21f']] },
   { t0: 10, t1: 14, name: 'closeup-reaksi', push: 0.09,
-    cam: [3.45, 2.12, -2.25], look: [3.45, 1.94, -5.5], // wajah/bahu mengisi frame
+    cam: [-0.75, 2.12, -8.85], look: [2.15, 1.94, -8.85], // wajah/bahu mengisi frame, fasad warung di belakang
     sub: [['\u201cBukan tulisan saya,\u201d', '#ffd21f'], ['kata Bu Sari.']] },
-  { t0: 14, t1: 17, name: 'two-shot-master', cam: [2.6, 1.78, 1.45], look: [2.6, 1.42, -5.15],
+  { t0: 14, t1: 17, name: 'two-shot-master', cam: [-4.65, 1.82, -8.0], look: [2.05, 1.42, -8.0],
     sub: [['Siapa yang menulisnya?']] },
   { t0: 17, t1: 20, name: 'frame-loop', ...WIDE,
     sub: [['Jumat pagi berikutnya,', '#ffd21f'], ['saya menunggu lagi.']] },
@@ -1041,9 +1057,9 @@ window.renderFrame = (f) => {
   // buku: di meja, kecuali shot loop dipegang Bu Sari di pintu warung
   let galihSpec = null, sariSpec = null;
   if (idx === 6) {
-    book.position.set(5.05, 0.92, -4.32);
+    book.position.set(1.22, 0.92, -8.8);
     book.scale.setScalar(0.5);
-    book.rotation.set(1.05, 0.08, 0);   // tegak di depan dada, halaman menghadap kamera
+    book.rotation.set(1.05, -0.35, 0);  // tegak di depan dada, halaman menghadap jalan/kamera
     pencil.visible = false;
   } else {
     book.position.set(BOOK_ON_TABLE.x, BOOK_ON_TABLE.y, BOOK_ON_TABLE.z);
@@ -1054,10 +1070,11 @@ window.renderFrame = (f) => {
 
   if (idx === 2) {
     // Kang Galih menyusuri tengah jalan bersih (x=-3,0) dari kedalaman,
-    // lalu belok kanan lewat gerbang warung (x=0,15, z~-3,5) ke meja buku.
-    const d = ease(clamp01(lt / 2.45)) * 12.3;
-    const x = d < 9.6 ? -3.0 : -3.0 + (d - 9.6) * (4.15 / 2.7);
-    const z = d < 9.6 ? -13.0 + d : -3.4 + (d - 9.6) * (-0.6 / 2.7);
+    // lalu belok kanan lewat gerbang warung (x=0,15, z=-6,7) menyusuri
+    // jalur batu lurus ke teras, berhenti di sisi selatan meja buku.
+    const d = ease(clamp01(lt / 2.45)) * 13.4;
+    const x = d < 7.8 ? -3.0 : -3.0 + Math.min(5.15, d - 7.8);
+    const z = d < 7.8 ? -14.5 + d : -6.7 - Math.max(0, d - 12.95);
     const walking = lt < 2.45;
     const turn = ease((lt - 2.45) / 0.45);
     galihSpec = { p: [x, z], pose: walking ? 'walk' : 'idle',
@@ -1066,26 +1083,26 @@ window.renderFrame = (f) => {
                               armR: [42 + turn * 92, 205 - turn * 138], elbowR: 18 - turn * 10 } };
   } else if (idx === 4) {
     // close-up Bu Sari ditahan: diam, napas + blink halus, mata berkaca (sad)
-    sariSpec = { p: [3.45, -5.5], pose: 'idle', opts: { expr: 'sad' }, // sisi jauh meja
+    sariSpec = { p: [2.15, -8.85], pose: 'idle', opts: { expr: 'sad' }, // sisi jauh meja, fasad warung di belakang
       extra: { lightSide: 1, lightWarm: 1.0, gazeX: -0.2, gazeY: 0.6, headTilt: 0.05 + Math.sin(lt * 0.7) * 0.012 } };
   } else if (idx === 5) {
     // two-shot master: Bu Sari menyentuh halaman, Kang Galih menoleh buku -> Bu Sari
     const touch = ease((lt - 0.5) / 1.0);
     const gaze = ease((lt - 1.5) / 0.7);
     // keduanya di sisi jauh meja: meja mengoklusi kaki, tangan mencapai halaman
-    galihSpec = { p: [1.75, -5.5], pose: 'idle', opts: { expr: 'confused' },
+    galihSpec = { p: [2.15, -7.15], pose: 'idle', opts: { expr: 'confused' },
       extra: { lightSide: 1, lightWarm: 0.85, headDX: 30 - gaze * 8,
                gazeX: 0.85 - gaze * 0.3, gazeY: 0.85 - gaze * 0.75, // buku -> Bu Sari
                headTilt: 0.1 - gaze * 0.04, lean: 0.05,
                armR: [108, 148], elbowR: 10 } }; // tangan bulat utuh di atas tepi meja/halaman kiri, tidak terpotong meja
-    sariSpec = { p: [3.45, -5.5], pose: 'idle', opts: { expr: 'sad' },
+    sariSpec = { p: [2.15, -8.85], pose: 'idle', opts: { expr: 'sad' },
       extra: { lightSide: 1, lightWarm: 0.95, headTilt: -0.06,
                gazeX: -0.7, gazeY: 0.85, // mata ke halaman yang disentuh
                armL: [-42 - touch * 66, 205 - touch * 57], elbowL: -18 - touch * 8,
                lean: -touch * 0.045 } }; // tangan bulat utuh di atas tepi meja/halaman kanan, tidak terpotong meja
   } else if (idx === 6) {
     // Bu Sari kecil di pintu warung memegang buku, diam
-    sariSpec = { p: [5.05, -4.7], pose: 'idle', opts: { expr: 'sad' },
+    sariSpec = { p: [1.65, -8.8], pose: 'idle', opts: { expr: 'sad' },
       extra: { lightSide: -1, lightWarm: 0.7, gazeX: -0.3, gazeY: 0.35, armL: [-45, 82], elbowL: -42, armR: [45, 82], elbowR: 42 } };
   }
   place(galih, GALIH, galihSpec, lt, 1);

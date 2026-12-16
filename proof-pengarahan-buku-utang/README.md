@@ -192,3 +192,14 @@ dihapus dari koridor. Warung tetap sisi timur tengah kampung, pagar
 halaman sejajar garis timur dengan gerbang z -6..-2; Kang Galih jalan
 di tengah jalan lalu belok lewat gerbang ke meja. Posisi denah tidak
 berpindah. Still stills/sheet-kampung-rapi.jpg, render GitHub Actions.
+
+## Arah hadap warung sejajar rumah (16 Des 2026 pagi)
+Bos: kampung mulai rapi, posisi menghadap warung mengikuti rumah saja.
+Warung diputar ry=-PI/2 sama rumah sisi timur: fasad, etalase, dan papan
+sejajar garis jalan menghadap barat ke jalan, lebar membujur utara-selatan
+(z -15,25..-2,35), etalase x=3,63, bangku teras x=2,13, pagar x=0,15,
+gerbang z -9,5..-6,5, jalur batu lurus barat-timur z=-6,7 ke meja teras
+(x=1,25,z=-8, sumbu panjang sejajar fasad). Prop teras ditata ulang di
+ujung utara/selatan fasad, kamera wide/insert/close-up/two-shot/loop
+disesuaikan dari sisi jalan barat, Kang Galih masuk lewat gerbang.
+Jalan koridor bersih dan rumah segaris dipertahankan. Render GitHub Actions.
