@@ -1020,8 +1020,8 @@ const SHOTS = [
   { t0: 5, t1: 8, name: 'masuk-dari-kedalaman', ...WIDE,
     sub: [['Saya datang seperti biasa.']] },
   { t0: 8, t1: 10, name: 'insert-bukti',
-    cam: [BOOK_ON_TABLE.x - 2.25, 1.82, BOOK_ON_TABLE.z + 0.45],
-    look: [BOOK_ON_TABLE.x + 0.15, TABLE.topY + 0.2, BOOK_ON_TABLE.z - 0.35],
+    cam: [BOOK_ON_TABLE.x - 2.7, 1.86, BOOK_ON_TABLE.z + 0.2],
+    look: [BOOK_ON_TABLE.x + 0.15, TABLE.topY + 0.2, BOOK_ON_TABLE.z + 0.15],
     sub: [['Satu nama sudah tercoret'], ['lunas.', '#ffd21f']] },
   { t0: 10, t1: 14, name: 'closeup-reaksi', push: 0.09,
     cam: [-0.75, 2.12, -8.85], look: [2.15, 1.94, -8.85], // wajah/bahu mengisi frame, fasad warung di belakang
