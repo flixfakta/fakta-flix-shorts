@@ -73,41 +73,68 @@ function face4(g, expr, cx, cy, o = {}) {
   switch (expr) {
     case 'smile':
       dot(cx - ex); dot(cx + ex); brow(cx - ex, 0.25, -7); brow(cx + ex, -0.25, -7);
-      mouthArc(34); break;
+      break;
     case 'happy':
       for (const sx of [-1, 1]) {
         g.beginPath(); g.arc(cx + sx * ex, ey + 13, 28, Math.PI * 1.12, Math.PI * 1.88);
         g.strokeStyle = INK; g.lineWidth = 15; g.lineCap = 'round'; g.stroke();
       }
       brow(cx - ex, 0.3, -10); brow(cx + ex, -0.3, -10);
-      ell(g, cx, my + 5, 25, 18, '#7a1f1f', 9); ell(g, cx, my + 14, 14, 7, '#e26a6a'); break;
+      break;
     case 'sad':
-      tears(); brow(cx - ex, 1, 5); brow(cx + ex, -1, 5); mouthArc(29, -1, 7); break;
+      tears(); brow(cx - ex, 1, 5); brow(cx + ex, -1, 5); break;
     case 'worried':
       dot(cx - ex); dot(cx + ex); brow(cx - ex, 0.95); brow(cx + ex, -0.95);
-      line(g, [[cx - 25, my + 8], [cx + 25, my + 8]], 12); break;
+      break;
     case 'surprised':
       dot(cx - ex); dot(cx + ex); brow(cx - ex, 0.35, -22); brow(cx + ex, -0.35, -22);
-      ell(g, cx, my + 8, 18, 24, '#7a1f1f', 9); break;
+      break;
     case 'annoyed':
       line(g, [[cx - ex - 25, ey - 5], [cx - ex + 25, ey - 5]], 13);
       line(g, [[cx + ex - 25, ey - 5], [cx + ex + 25, ey - 5]], 13);
       ell(g, cx - ex + gx, ey + 17 + gy, 17, 22 * (1 - blink * 0.6), '#241a12');
       ell(g, cx + ex + gx, ey + 17 + gy, 17, 22 * (1 - blink * 0.6), '#241a12');
-      brow(cx - ex, -1.1, 10); brow(cx + ex, 1.1, 10); mouthArc(27, -1, 5); break;
+      brow(cx - ex, -1.1, 10); brow(cx + ex, 1.1, 10); break;
     case 'laugh':
       for (const sx of [-1, 1]) {
         g.beginPath(); g.arc(cx + sx * ex, ey + 16, 30, Math.PI * 1.1, Math.PI * 1.9);
         g.strokeStyle = INK; g.lineWidth = 15; g.lineCap = 'round'; g.stroke();
       }
       brow(cx - ex, 0.35, -12); brow(cx + ex, -0.35, -12);
-      ell(g, cx, my + 10, 36, 26, '#7a1f1f', 9);
-      ell(g, cx, my + 24, 20, 10, '#e26a6a');
-      rrect(g, cx - 30, my - 12, 60, 16, 6, '#ffffff'); break;
+      break;
     default:
       dot(cx - ex); dot(cx + ex); brow(cx - ex, 0.15); brow(cx + ex, -0.15);
-      line(g, [[cx - 24, my], [cx + 24, my]], 12);
   }
+  // Mulut: bila o.mouth diberikan (0..1), mulut dikendalikan lip-sync dialog
+  // saja — 0 = tertutup rapat (narasi / tokoh lain bicara), >0 membuka oval
+  // mengikuti vokal o.mouthShape ('a' lebar-terbuka, 'o'/'u' bulat kecil,
+  // 'i'/'e' lebar pipih). Tanpa o.mouth, mulut ekspresi lama (still/proof).
+  const mdy = o.mouthDy || 0;
+  if (o.mouth !== undefined && o.mouth !== null) {
+    const open = Math.max(0, Math.min(1, o.mouth));
+    if (open < 0.14) { // tertutup: garis/arc kecil sesuai ekspresi
+      if (expr === 'smile' || expr === 'happy' || expr === 'laugh') mouthArc(30, 1, mdy);
+      else if (expr === 'sad' || expr === 'annoyed') mouthArc(26, -1, 6 + mdy);
+      else line(g, [[cx - 24, my + 4 + mdy], [cx + 24, my + 4 + mdy]], 12);
+    } else {
+      const shape = o.mouthShape || 'a';
+      const rx = shape === 'o' ? 20 : shape === 'u' ? 18 : shape === 'i' ? 37 : shape === 'e' ? 33 : 30;
+      const ry = (shape === 'i' || shape === 'e' ? 6 + open * 12 : 8 + open * 25);
+      ell(g, cx, my + 8 + mdy, rx, ry, '#7a1f1f', 9);
+      if (open > 0.55 && shape !== 'i' && shape !== 'e')
+        ell(g, cx, my + 8 + mdy + ry * 0.45, rx * 0.55, ry * 0.34, '#e26a6a');
+    }
+  } else if (expr === 'smile') mouthArc(34);
+  else if (expr === 'happy') { ell(g, cx, my + 5, 25, 18, '#7a1f1f', 9); ell(g, cx, my + 14, 14, 7, '#e26a6a'); }
+  else if (expr === 'sad') mouthArc(29, -1, 7);
+  else if (expr === 'worried') line(g, [[cx - 25, my + 8], [cx + 25, my + 8]], 12);
+  else if (expr === 'surprised') ell(g, cx, my + 8, 18, 24, '#7a1f1f', 9);
+  else if (expr === 'annoyed') mouthArc(27, -1, 5);
+  else if (expr === 'laugh') {
+    ell(g, cx, my + 10, 36, 26, '#7a1f1f', 9);
+    ell(g, cx, my + 24, 20, 10, '#e26a6a');
+    rrect(g, cx - 30, my - 12, 60, 16, 6, '#ffffff');
+  } else line(g, [[cx - 24, my], [cx + 24, my]], 12);
   ell(g, cx - 128, cy + 64, 30, 17, 'rgba(232,110,95,.55)');
   ell(g, cx + 128, cy + 64, 30, 17, 'rgba(232,110,95,.55)');
 }
@@ -422,7 +449,7 @@ export function drawChar4(g, o = {}) {
     g.fillStyle = 'rgba(255,235,200,.20)';
     g.beginPath(); g.ellipse(cx - 122, headCy - 48, 48, 130, 0.15, 0, Math.PI * 2); g.fill();
     g.restore();
-    face4(g, o.expr || 'smile', cx, headCy + 42, o);
+    face4(g, o.expr || 'smile', cx, headCy + 42, { ...o, mouthDy: outfit.moustache ? 16 : 0 });
   } else {
     headPath(); g.fillStyle = SKIN; g.fill();
     g.strokeStyle = INK; g.lineWidth = OUT; g.stroke();
@@ -533,7 +560,7 @@ export function drawChar4(g, o = {}) {
       g.quadraticCurveTo(cx, headCy + 168, cx - 62, headCy + 138);
       g.closePath(); g.fillStyle = outfit.beard; g.fill();
     }
-    face4(g, o.expr || 'smile', cx, headCy + 44, o);
+    face4(g, o.expr || 'smile', cx, headCy + 44, { ...o, mouthDy: outfit.moustache ? 16 : 0 });
     if (who === 'lastri') {
       line(g, [[cx - 118, headCy + 96], [cx - 92, headCy + 122]], 8, 'rgba(120,70,40,.55)');
       line(g, [[cx + 118, headCy + 96], [cx + 92, headCy + 122]], 8, 'rgba(120,70,40,.55)');

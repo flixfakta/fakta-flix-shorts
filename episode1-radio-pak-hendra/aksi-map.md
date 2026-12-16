@@ -41,3 +41,28 @@ itu disengaja).
 
 VO, audio real mix −12 dB, subtitle, 18 shot, gaya v3, durasi 94,06 dtk
 tidak berubah. Render final GitHub Actions.
+
+## Lip-sync dialog saja (koreksi bos 16 Des malam)
+
+Koreksi bos: "Lipsync pas dialognya mana? Bedakan ya dialog dan narasi,
+lipsync nya pas dialog aja dan karakter yang lipsync harus tepat."
+
+Aturan: mulut hanya bergerak saat tokoh itu mengucapkan dialognya sendiri.
+Saat narasi Kang Galih (voice-over), semua mulut diam tertutup, termasuk
+Kang Galih sendiri; tokoh lain yang tidak bicara juga tertutup. Bukaan
+mulut mengikuti envelope amplitudo VO asli per frame (menutup di jeda
+antar kata), bentuk mulut mengikuti vokal suku kata (a lebar-terbuka,
+o/u bulat kecil, i/e lebar pipih). Rentang dialog = segmen bicara asli
+di VO, bukan rentang subtitle: "kata Pak Hendra" sesudah kutipan adalah
+narasi, mulut Pak Hendra diam di bagian itu.
+
+| Dialog | Tokoh lip-sync | Rentang bicara asli (detik video) |
+|---|---|---|
+| "Tujuh malam, Kang." | Bu Sari | 16,79–17,70 |
+| "Lagu yang sama." | Bu Sari | 18,00–18,75 |
+| "Besok radio itu saya buang" | Pak Hendra | 19,42–19,85 + 20,25–21,00 |
+| "Dulu, jam 21.17, istri saya menelepon dari perantauan." | Pak Hendra | 60,07–60,55 + 61,05–62,80 + 63,15–64,90 |
+| "Lagu itu yang selalu dia nyanyikan." | Pak Hendra | 65,59–66,95 |
+
+Di luar rentang itu semua mulut tertutup (garis/arc kecil sesuai ekspresi).
+VO, audio −12 dB, subtitle, aksi besar, 18 shot, durasi 94,06 dtk tetap.
