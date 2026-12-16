@@ -177,3 +177,18 @@ terlihat di bawah meja, tidak tertutup daun meja. Render GitHub Actions.
 - Still: `HASH='#still' node render.mjs stills/rumah-raw 0-3` ->
   stills/rumah-01..04 + stills/sheet-rumah-kampung.jpg (1080x1920).
 - Proof 20 detik tidak berubah shot list; rumah baru masuk frame wide/jalan/loop.
+
+## Tata ulang kampung rapi (16 Des 2026 pagi)
+Bos: kampung berantakan, jalan ketutup pagar; pikirkan kampung beneran,
+rumah rapi tanpa mengorbankan jalan. Perbaikan: jalan koridor bersih
+lebar 5,2 (x -5,6..-0,4) ujung ke ujung dengan bahu + garis tepi lurus;
+garis pagar sejajar timur x=0,15 / barat x=-6,15; semua rumah skala
+seragam 1,36 setback sama dari garis pagar (pusat timur 7,15, barat
+-13,15), halaman depan kecil selebar plot, pagar rendah + gerbang +
+jalur batu lurus; jemuran dipindah belakang rumah, pohon di belakang
+rumah, prop khas di teras/halaman masing-masing; pagar tambahan tepi
+jalan, jemuran melintang, batu diagonal foreground, krat/pot foreground
+dihapus dari koridor. Warung tetap sisi timur tengah kampung, pagar
+halaman sejajar garis timur dengan gerbang z -6..-2; Kang Galih jalan
+di tengah jalan lalu belok lewat gerbang ke meja. Posisi denah tidak
+berpindah. Still stills/sheet-kampung-rapi.jpg, render GitHub Actions.

@@ -448,9 +448,9 @@ export function fence(len = 10, seed = 15) {
   for (let i = 0; i <= n; i++)
     box(0.13, 1.25 + rnd() * 0.16, 0.13, mat('#8a6a44'), -len / 2 + i * len / n, 0.62, 0, g);
   for (const y of [0.42, 0.95]) box(len, 0.1, 0.07, mat('#a07a4e'), 0, y, 0.05, g);
-  for (let i = 0; i < Math.round(len / 2.4); i++) {
-    const b = bush(0.25 + rnd() * 0.1, seed + i * 4);
-    b.position.set(-len / 2 + 1 + i * 2.4 + rnd(), 0.17, 0.46); g.add(b);
+  for (let i = 0; i < Math.round(len / 3.4); i++) { // semak pagar kecil, aksen saja
+    const b = bush(0.15 + rnd() * 0.06, seed + i * 4);
+    b.position.set(-len / 2 + 1.2 + i * 3.4 + rnd() * 0.5, 0.11, 0.3); g.add(b);
   }
   return g;
 }

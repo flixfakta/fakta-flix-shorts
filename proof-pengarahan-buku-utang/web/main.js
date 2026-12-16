@@ -235,7 +235,7 @@ const tableTex = localTex(512, 256, (g) => {
   g.strokeStyle = 'rgba(52,32,14,.5)'; g.lineWidth = 5;
   g.beginPath(); g.arc(408, 62, 30, 0, 7); g.stroke();       // ring gelas kopi
   g.beginPath(); g.arc(96, 196, 24, 0, 7); g.stroke();
-  for (let i = 0; i < 26; i++) { g.strokeStyle = 'rgba(230,205,170,.28)'; g.lineWidth = 1.6;
+  for (let i = 0; i < 14; i++) { g.strokeStyle = 'rgba(230,205,170,.28)'; g.lineWidth = 1.6;
     const x = rnd() * 512, y = rnd() * 256;
     g.beginPath(); g.moveTo(x, y); g.lineTo(x + 14 + rnd() * 42, y + rnd() * 6 - 3); g.stroke(); }
 });
@@ -447,24 +447,28 @@ function kampungHouse(cfg) {
   g.add(base);
   if (kind === 'hendra') sengRoof(g, 6.4, 5.2, 3.5, wall);
   // halaman depan bertekstur + jalur batu dari gerbang ke pintu
-  const yardM = new THREE.Mesh(new THREE.BoxGeometry(7.8, 0.07, 2.6),
+  // Halaman depan kecil dan rapi: lebar persis plot rumah (tidak melebar ke
+  // plot tetangga), pagar rendah di garis yang sama untuk semua rumah.
+  const yardM = new THREE.Mesh(new THREE.BoxGeometry(6.7, 0.07, 1.25),
     new THREE.MeshLambertMaterial({ map: yardTex }));
-  yardM.position.set(0, 0.015, 5.35); yardM.receiveShadow = true; g.add(yardM);
-  for (let i = 0; i < 4; i++) {
-    const st = cyl(0.34, 0.4, 0.07, mat(i % 2 ? '#8d8574' : '#7d7462'),
-      -1.66 + Math.sin(i * 1.7 + seed) * 0.14, 0.06, 4.55 + i * 0.52, g, 9);
-    st.scale.z = 0.76;
+  yardM.position.set(0, 0.015, 4.62); yardM.receiveShadow = true; g.add(yardM);
+  for (let i = 0; i < 4; i++) { // jalur batu lurus gerbang -> teras/pintu
+    const st = cyl(0.32, 0.38, 0.07, mat(i % 2 ? '#8d8574' : '#7d7462'),
+      -1.66, 0.06, 4.38 + i * 0.21, g, 9);
+    st.scale.z = 0.72;
   }
-  // pagar depan dua segmen, celah gerbang di jalur pintu (x=-1.66)
-  for (const [fx, len] of [[-3.05, 1.9], [1.15, 5.3]]) {
+  // pagar rendah dua segmen sejajar garis jalan, celah gerbang di jalur pintu
+  for (const [fx, len] of [[-2.83, 0.94], [1.17, 4.26]]) {
     const f = fence(len, seed + fx * 10);
-    f.position.set(fx, 0, 6.35); f.scale.setScalar(0.82); g.add(f);
+    f.position.set(fx, 0, 5.15); f.scale.set(1, 0.68, 1); g.add(f);
   }
-  // jemuran samping rumah (tidak menutupi muka/pintu/jendela)
-  const cl = clothesline(4.4);
-  cl.position.set(4.35, 0, 0.4); cl.rotation.y = Math.PI / 2; cl.scale.setScalar(0.78);
+  for (const gx of [-2.36, -0.96]) // tiang gerbang
+    box(0.14, 1.12, 0.14, mat('#6e4f30'), gx, 0.56, 5.15, g);
+  // jemuran di belakang rumah, tidak di halaman depan / tepi jalan
+  const cl = clothesline(3.4);
+  cl.position.set(2.15, 0, -3.55); cl.scale.setScalar(0.68);
   g.add(cl); CLOTHESLINES.push(cl);
-  localPot(g, -2.95, 4.55, 1.0, seed + 2); localPot(g, 2.85, 4.5, 1.15, seed + 6);
+  localPot(g, -2.95, 4.5, 0.9, seed + 2); localPot(g, 2.85, 4.45, 1.0, seed + 6);
   porchLampProp(g, -0.55, 2.62, 4.05);
   if (lit) { // jendela muka menyala sebagian, tidak seragam
     const glow = new THREE.Mesh(new THREE.PlaneGeometry(0.92, 1.02),
@@ -482,7 +486,7 @@ function kampungHouse(cfg) {
     const nb = box(0.52, 0.05, 0.38, mat('#f4ead2'), 0.1, 0.69, 3.78, g); // buku hitungan
     nb.rotation.y = 0.25;
     box(0.54, 0.02, 0.4, mat('#2e5aa8'), 0.1, 0.665, 3.78, g).rotation.y = 0.25;
-    const mango = leafyTree(4.3, 31); mango.position.set(-4.55, 0, 0.9); g.add(mango);
+    const mango = leafyTree(4.3, 31); mango.position.set(-2.75, 0, -3.7); g.add(mango); // sudut belakang, tidak menutupi jalan/papan
   } else if (kind === 'hendra') {
     benchProp(g, 1.5, 3.8, 0, '#6e5636');
     // radio tua di meja kecil teras: badan kayu, speaker, dial, antena miring
@@ -494,13 +498,13 @@ function kampungHouse(cfg) {
     for (const kx of [0.48, 0.64]) cyl(0.045, 0.045, 0.05, mat('#d9a441'), kx, 0.74, 4.05, g, 10).rotation.x = Math.PI / 2;
     const ant = cyl(0.016, 0.016, 1.25, mat('#c9cdd2'), 0.78, 1.55, 3.8, g, 6);
     ant.rotation.z = -0.55;
-    for (let i = 0; i < 4; i++) localPot(g, -2.55 + i * 0.66, 5.85, 0.62, 80 + i * 3); // pot berjejer rapi
+    for (let i = 0; i < 4; i++) localPot(g, -2.4 + i * 0.6, 4.78, 0.58, 80 + i * 3); // pot berjejer rapi di dalam pagar
   } else if (kind === 'lastri') {
     benchProp(g, 1.3, 3.8, 0, '#7a4a5e');
     const basket = cyl(0.34, 0.26, 0.42, mat('#b98d4f'), -0.5, 0.21, 4.15, g, 12); // tas belanja anyaman
     const handle = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.03, 7, 18, Math.PI), mat('#8a6a3b'));
     handle.position.set(-0.5, 0.44, 4.15); handle.castShadow = true; g.add(handle);
-    for (let i = 0; i < 5; i++) localPot(g, 2.2 + (i % 3) * 0.62, 5.3 + Math.floor(i / 3) * 0.62, 0.9, 91 + i * 4);
+    for (let i = 0; i < 5; i++) localPot(g, 2.15 + (i % 3) * 0.55, 4.5 + Math.floor(i / 3) * 0.42, 0.8, 91 + i * 4);
   } else if (kind === 'rani') {
     // koper besar perantau masih di teras + kardus
     const suit = box(0.72, 1.0, 0.3, mat('#7a3b4f'), 0.55, 0.52, 3.95, g);
@@ -511,15 +515,15 @@ function kampungHouse(cfg) {
     benchProp(g, -2.6, 3.85, 0.15);
   } else if (kind === 'dimas') {
     // layangan kuning tersandar pagar + gelasan, bola di halaman
-    const kite = new THREE.Group(); kite.position.set(2.35, 0.85, 6.05); kite.rotation.set(-0.28, 0.3, 0.5); g.add(kite);
+    const kite = new THREE.Group(); kite.position.set(2.35, 0.8, 4.92); kite.rotation.set(-0.28, 0.3, 0.5); g.add(kite);
     const diamond = new THREE.Mesh(new THREE.CircleGeometry(0.52, 4),
       new THREE.MeshLambertMaterial({ color: '#f2c21b', side: THREE.DoubleSide }));
     diamond.scale.y = 1.35; diamond.castShadow = true; kite.add(diamond);
     box(0.045, 1.32, 0.03, mat('#8a6a3b'), 0, 0, 0.02, kite);
     box(0.96, 0.045, 0.03, mat('#8a6a3b'), 0, 0.08, 0.02, kite);
-    cyl(0.16, 0.16, 0.24, mat('#b98d4f'), 1.75, 0.13, 5.75, g, 12).rotation.z = Math.PI / 2;
-    sph(0.3, mat('#e8e2d4'), -2.7, 0.3, 5.35, g, 14);
-    sph(0.3, mat('#2e2a26'), -2.62, 0.42, 5.55, g, 8).scale.set(0.55, 0.55, 0.55);
+    cyl(0.16, 0.16, 0.24, mat('#b98d4f'), 1.75, 0.13, 4.78, g, 12).rotation.z = Math.PI / 2;
+    sph(0.3, mat('#e8e2d4'), -2.7, 0.3, 4.68, g, 14);
+    sph(0.3, mat('#2e2a26'), -2.62, 0.42, 4.82, g, 8).scale.set(0.55, 0.55, 0.55);
   } else {
     benchProp(g, 1.35, 3.8, (seed % 5 - 2) * 0.06);
     if (seed % 2) { const bk3 = bucket('#37474f', 0.3, 0.46); bk3.position.set(-0.6, 0, 4.3); g.add(bk3); }
@@ -531,27 +535,33 @@ function kampungHouse(cfg) {
 }
 
 // ================= SET: GANG + WARUNG BU SARI (satu lokasi tetap) =================
-// Layout sisi jalan (koreksi bos: warung jangan di tengah jalan):
-// jalan tanah melintas di kiri (pusat x=-3.3, lebar 4.4 -> tepi -5.5..-1.1),
-// warung berdiri di SISI kanan jalan (pusat x=5.2, badan x -0.5..10.9),
-// teras/halaman di antara tepi jalan dan etalase, rumah tetangga di sisi
-// jalan yang sama (kanan, di luar warung) dan seberangnya (kiri).
-// Kang Galih menyusuri jalan lalu belok masuk halaman warung.
+// Kampung rapi (koreksi bos: jalan jangan ketutup pagar):
+// JALAN adalah koridor bersih lebar 5,2 (x -5,6..-0,4, pusat -3,0) dari
+// ujung ke ujung — tidak ada pagar/pot/jemuran/pohon/prop di dalamnya.
+// Bahu jalan sempit lurus di kedua tepi, lalu garis pagar sejajar:
+// timur x=0,15, barat x=-6,15. Semua rumah setback seragam dari garis itu,
+// halaman kecil di dalam pagar, prop di teras/halaman masing-masing.
+// Warung tetap sisi timur tengah kampung, halamannya tidak memakan jalan.
 {
   scene.add(groundSet());
-  const road = dirtRoad(95, 4.4);
-  road.rotation.z = Math.PI / 2; road.position.set(-3.3, 0.05, -13); scene.add(road);
-  // teras/halaman warung bertekstur, di antara jalan dan etalase
-  const yard = new THREE.Mesh(new THREE.BoxGeometry(13.5, 0.09, 26),
+  const road = dirtRoad(110, 5.2);
+  road.rotation.z = Math.PI / 2; road.position.set(-3.0, 0.05, -8); scene.add(road);
+  // bahu jalan + garis tepi lurus terbaca sepanjang koridor
+  for (const sx of [-5.82, -0.18]) {
+    const sh = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.07, 95),
+      new THREE.MeshLambertMaterial({ map: yardTex }));
+    sh.position.set(sx, 0.0, -8); sh.receiveShadow = true; scene.add(sh);
+  }
+  for (const ex of [-5.6, -0.4])
+    box(0.1, 0.035, 95, mat('#cbb590'), ex, 0.065, -8, scene).castShadow = false;
+  // halaman timur (warung + rumah timur): mulai di garis pagar x=0,15
+  const yard = new THREE.Mesh(new THREE.BoxGeometry(11.9, 0.09, 62),
     new THREE.MeshLambertMaterial({ map: yardTex }));
-  yard.position.set(5.6, -0.01, -1); yard.receiveShadow = true; scene.add(yard);
-  // bahu jalan kiri (rumput/tanah) agar rumah seberang tidak menempel aspal tanah
-  const southYard = new THREE.Mesh(new THREE.BoxGeometry(24, 0.06, 30),
+  yard.position.set(6.1, -0.01, -2); yard.receiveShadow = true; scene.add(yard);
+  // halaman barat (rumah seberang): berakhir di garis pagar x=-6,15
+  const westYard = new THREE.Mesh(new THREE.BoxGeometry(10.5, 0.08, 62),
     new THREE.MeshLambertMaterial({ map: yardTex }));
-  southYard.position.set(2.5, -0.03, 18); southYard.receiveShadow = true; scene.add(southYard);
-  const shoulder = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.07, 46),
-    new THREE.MeshLambertMaterial({ map: yardTex }));
-  shoulder.position.set(-7.0, -0.02, -8); shoulder.receiveShadow = true; scene.add(shoulder);
+  westYard.position.set(-11.4, -0.015, -2); westYard.receiveShadow = true; scene.add(westYard);
   const mtn = mountain(260, 30, '#2c4453'); mtn.position.set(-6, 0, -98); scene.add(mtn);
   const sd = sunDisc(4); sd.position.set(16, 10.5, -104); scene.add(sd);
   for (const [x, y, z, s, seed] of [[-30, 32, -100, 1.4, 4], [28, 38, -110, 1.7, 9]]) {
@@ -577,114 +587,94 @@ function kampungHouse(cfg) {
   // warung agak selatan, Dimas selatan Hendra, generik pengisi utara/selatan.
   // Timur jalan (menghadap barat, ry=-PI/2): generik utara, Galih selatan
   // warung sisi sama, Rani selatan Galih, generik ujung selatan.
+  // Semua rumah skala seragam 1,36; pusat dihitung dari garis pagar:
+  // timur x = 0,15 + 5,15*1,36 = 7,15; barat x = -6,15 - 5,15*1,36 = -13,15.
   const KAMPUNG = [
-    { kind: 'lastri',  x: -10.4, z: -16.5, ry:  Math.PI / 2, wall: '#e9d8e8', roof: '#7a4a3a', seed: 19, scale: 1.38, lit: true },
-    { kind: 'hendra',  x: -10.2, z: -7.0,  ry:  Math.PI / 2, wall: '#bcd6e8', roof: '#8d979e', seed: 11, scale: 1.44, lit: true },
-    { kind: 'dimas',   x: -10.4, z: 5.8,   ry:  Math.PI / 2, wall: '#f6e3a1', roof: '#d8542a', seed: 3,  scale: 1.36, lit: false },
-    { kind: 'generic', x: -10.8, z: -26.0, ry:  Math.PI / 2, wall: '#f6e3bc', roof: '#8a5a34', seed: 31, scale: 1.32, lit: false },
-    { kind: 'generic', x: -10.6, z: 16.5,  ry:  Math.PI / 2, wall: '#f2cfd4', roof: '#b23c1e', seed: 37, scale: 1.34, lit: true },
-    { kind: 'generic', x: 13.8,  z: -20.0, ry: -Math.PI / 2, wall: '#dfe8d2', roof: '#4a7a52', seed: 27, scale: 1.34, lit: true },
-    { kind: 'galih',   x: 13.4,  z: 4.8,   ry: -Math.PI / 2, wall: '#f6e3bc', roof: '#c4502e', seed: 43, scale: 1.44, lit: true },
-    { kind: 'rani',    x: 13.6,  z: 14.8,  ry: -Math.PI / 2, wall: '#dfe9f2', roof: '#5d7a94', seed: 47, scale: 1.38, lit: false },
-    { kind: 'generic', x: 13.8,  z: 24.5,  ry: -Math.PI / 2, wall: '#e4d8f2', roof: '#5e4a8a', seed: 53, scale: 1.32, lit: false },
+    { kind: 'lastri',  x: -13.15, z: -16.5, ry:  Math.PI / 2, wall: '#e9d8e8', roof: '#7a4a3a', seed: 19, scale: 1.36, lit: true },
+    { kind: 'hendra',  x: -13.15, z: -7.0,  ry:  Math.PI / 2, wall: '#bcd6e8', roof: '#8d979e', seed: 11, scale: 1.36, lit: true },
+    { kind: 'dimas',   x: -13.15, z: 5.8,   ry:  Math.PI / 2, wall: '#f6e3a1', roof: '#d8542a', seed: 3,  scale: 1.36, lit: false },
+    { kind: 'generic', x: -13.15, z: -26.0, ry:  Math.PI / 2, wall: '#f6e3bc', roof: '#8a5a34', seed: 31, scale: 1.36, lit: false },
+    { kind: 'generic', x: -13.15, z: 16.5,  ry:  Math.PI / 2, wall: '#f2cfd4', roof: '#b23c1e', seed: 37, scale: 1.36, lit: true },
+    { kind: 'generic', x: 7.15,  z: -20.0, ry: -Math.PI / 2, wall: '#dfe8d2', roof: '#4a7a52', seed: 27, scale: 1.36, lit: true },
+    { kind: 'galih',   x: 7.15,  z: 4.8,   ry: -Math.PI / 2, wall: '#f6e3bc', roof: '#c4502e', seed: 43, scale: 1.36, lit: true },
+    { kind: 'rani',    x: 7.15,  z: 14.8,  ry: -Math.PI / 2, wall: '#dfe9f2', roof: '#5d7a94', seed: 47, scale: 1.36, lit: false },
+    { kind: 'generic', x: 7.15,  z: 24.8,  ry: -Math.PI / 2, wall: '#e4d8f2', roof: '#5e4a8a', seed: 53, scale: 1.36, lit: false },
   ];
   for (const cfg of KAMPUNG) kampungHouse(cfg);
-  practicalLight(6.6, 3.6, 3.4, 13, 11);   // lampu teras rumah Kang Galih
-  practicalLight(-5.6, 3.6, -6.2, 13, 11); // lampu teras rumah Pak Hendra
-  // pohon/semak tidak identik di kedua sisi jalan
-  for (const [x, z, h, seed] of [[-8.3, -12.5, 5.4, 5], [11.4, -8.5, 5.6, 25],
-                                 [-8.6, -20.5, 5.2, 13], [11.0, -18.5, 5.4, 17]]) {
+  practicalLight(1.7, 3.6, 4.0, 13, 11);   // lampu teras rumah Kang Galih
+  practicalLight(-7.6, 3.6, -6.2, 13, 11); // lampu teras rumah Pak Hendra
+  // Pohon di belakang rumah / sudut halaman saja: tajuk tidak menjorok
+  // menutupi koridor jalan, papan warung, atau muka rumah.
+  for (const [x, z, h, seed] of [[-16.5, -12.0, 5.4, 5], [11.5, -15.5, 5.6, 25],
+                                 [-16.5, -21.5, 5.2, 13], [11.0, 9.8, 5.2, 17]]) {
     const t = leafyTree(h, seed); t.position.set(x, 0, z); scene.add(t);
   }
   for (let i = 0; i < 9; i++) { // garis pohon jauh menutup pita horizon pucat
     const dt = leafyTree(7.5 + (i % 3), 90 + i * 7);
-    dt.position.set(-24 + i * 4.6, 0, -34 - (i % 2) * 5); scene.add(dt);
+    dt.position.set(-24 + i * 4.6, 0, -36 - (i % 2) * 5); scene.add(dt);
   }
-  const bananaTree = banana(4.6, 8); bananaTree.position.set(11.4, 0, -3.4); scene.add(bananaTree);
-  const palmTree = palm(8.2, 0.14, 6); palmTree.position.set(-8.6, 0, -21); scene.add(palmTree);
-  for (const [x, z, r, seed] of [[-6.55, -14, 0.34, 43],
-                                 [10.1, -5.6, 0.40, 47], [0.1, -7.3, 0.32, 53]]) {
+  const bananaTree = banana(4.6, 8); bananaTree.position.set(11.2, 0, -3.4); scene.add(bananaTree);
+  const palmTree = palm(8.2, 0.14, 6); palmTree.position.set(-16.2, 0, -22); scene.add(palmTree);
+  // semak aksen kecil di dalam halaman, jauh dari garis pagar/jalan
+  for (const [x, z, r, seed] of [[-6.7, -12.0, 0.3, 43], [9.8, -5.6, 0.36, 47], [0.75, -12.6, 0.28, 53]]) {
     const b = bush(r, seed); b.position.set(x, r * 0.55, z); scene.add(b);
   }
-  // pagar tepi jalan; celah masuk halaman warung di z -9..0 sisi kanan
-  for (const [x, z, len, seed] of [[-5.95, -4, 15, 4], [-5.95, -19, 13, 12],
-                                   [-0.85, -14.5, 10, 8]]) {
-    const f = fence(len, seed); f.position.set(x, 0, z); f.rotation.y = Math.PI / 2; scene.add(f);
+  // Pagar halaman warung sejajar garis timur x=0,15, celah gerbang lebar
+  // di z -6..-2 (jalur masuk tokoh ke meja); tidak ada pagar tambahan
+  // yang melintang/menjorok ke jalan.
+  {
+    const f = fence(9, 8); f.position.set(0.15, 0, -10.5);
+    f.rotation.y = Math.PI / 2; f.scale.set(1, 0.68, 1); scene.add(f);
+    for (const gz of [-6.0, -2.0]) box(0.15, 1.15, 0.15, mat('#6e4f30'), 0.15, 0.57, gz, scene);
   }
-  streetLamp(-5.7, 4.5, 1); streetLamp(-0.9, -0.5, -1); streetLamp(-5.7, -12.5, 1, false);
-  // tiang listrik + kabel melintasi gang
-  const poleA = powerPole(8.6); poleA.position.set(-6.9, 0, 1.5); scene.add(poleA);
-  const poleB = powerPole(8.6); poleB.position.set(-6.9, 0, -15); scene.add(poleB);
-  scene.add(wire(new THREE.Vector3(-6.9, 8.15, 1.5), new THREE.Vector3(-6.9, 8.15, -15), 1.1));
-  scene.add(wire(new THREE.Vector3(-6.9, 7.35, 1.5), new THREE.Vector3(-6.9, 7.35, -15), 1.3));
-  scene.add(wire(new THREE.Vector3(-6.9, 8.15, -6), new THREE.Vector3(8.6, 6.4, -10.5), 1.0));
-  // jemuran di halaman rumah seberang
-  const clothes = clothesline(6.2);
-  clothes.position.set(-6.2, 0, -12.8); clothes.rotation.y = Math.PI / 2 - 0.55; clothes.scale.setScalar(0.82); scene.add(clothes);
-  CLOTHESLINES.push(clothes);
-  // ---- set dressing teras warung (skala benar, menempel permukaan) ----
+  // lampu jalan di bahu jalan, lengan mengarah ke koridor
+  streetLamp(-6.35, 4.5, 1); streetLamp(0.35, -0.5, -1); streetLamp(-6.35, -12.5, 1, false);
+  // tiang listrik di bahu barat, kabel sejajar jalan (tidak melintang rendah)
+  const poleA = powerPole(8.6); poleA.position.set(-6.45, 0, 1.5); scene.add(poleA);
+  const poleB = powerPole(8.6); poleB.position.set(-6.45, 0, -15); scene.add(poleB);
+  scene.add(wire(new THREE.Vector3(-6.45, 8.15, 1.5), new THREE.Vector3(-6.45, 8.15, -15), 1.1));
+  scene.add(wire(new THREE.Vector3(-6.45, 7.35, 1.5), new THREE.Vector3(-6.45, 7.35, -15), 1.3));
+  // ---- set dressing teras warung: semua di dalam halaman timur (x > 0,4) ----
   riceSack(6.15, -4.65, -0.25); riceSack(6.95, -4.45, 0.3, 'GULA');
   const sackTop = riceSack(6.55, -4.55, 0.1); sackTop.position.y = 0.84; sackTop.scale.setScalar(0.88);
-  bottleCrate(0.35, -6.45, 0.18); bottleCrate(0.42, -6.4, -0.12).position.y = 0.86;
+  bottleCrate(0.85, -6.45, 0.18); bottleCrate(0.92, -6.4, -0.12).position.y = 0.86;
   scaleProp(5.15, -5.95, -0.22);                       // timbangan di meja kecil
-  const priceBack = box(1.15, 1.42, 0.07, mat('#6e4a2a'), -0.18, 0.72, -3.04, scene);
+  const priceBack = box(1.15, 1.42, 0.07, mat('#6e4a2a'), 0.62, 0.72, -3.04, scene);
   priceBack.rotation.set(-0.16, 0.42, 0);
   const price = signBoard(['KOPI 5rb', 'TEH 4rb', 'GORENGAN 2rb'], 1.05, 1.3);
-  price.position.set(-0.15, 0.78, -2.95); price.rotation.set(-0.16, 0.42, 0); scene.add(price);
-  // sapu bersandar di tiang warung + ember
-  const broom = new THREE.Group(); broom.position.set(-0.15, 0, -6.55); broom.rotation.z = 0.34; scene.add(broom);
+  price.position.set(0.65, 0.78, -2.95); price.rotation.set(-0.16, 0.42, 0); scene.add(price);
+  // sapu bersandar di tiang warung + ember, di dalam teras
+  const broom = new THREE.Group(); broom.position.set(0.55, 0, -6.55); broom.rotation.z = 0.34; scene.add(broom);
   cyl(0.035, 0.035, 1.7, mat('#a98a5f'), 0, 0.95, 0, broom, 7);
   const brush = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.55, 10), mat('#c9a84c'));
   brush.position.y = 0.24; brush.rotation.x = Math.PI; brush.castShadow = true; broom.add(brush);
   const bk = bucket('#37474f', 0.34, 0.52); bk.position.set(7.25, 0, -4.35); scene.add(bk);
-  const bk2 = bucket('#8a3324', 0.27, 0.42); bk2.position.set(-0.55, 0, -2.5); scene.add(bk2);
-  plantPot(-0.35, -3.1, 1.0, 61); plantPot(8.15, -3.6, 1.25, 67); plantPot(8.8, -5.1, 0.85, 71);
-  bicycle(6.55, -0.9, -0.62);
-  // batu pijakan dari jalan masuk halaman + genangan memantulkan lampu
+  const bk2 = bucket('#8a3324', 0.27, 0.42); bk2.position.set(0.65, 0, -2.45); scene.add(bk2);
+  plantPot(0.65, -3.65, 0.9, 61); plantPot(8.15, -3.6, 1.25, 67); plantPot(8.8, -5.1, 0.85, 71);
+  bicycle(7.7, -2.3, -0.35); // sepeda di sisi teras warung, bukan di jalan
+  // jalur batu lurus dari gerbang warung ke meja (sejajar, tidak diagonal)
   for (let i = 0; i < 4; i++) {
-    const stone = cyl(0.42 - i * 0.03, 0.48 - i * 0.03, 0.09, mat('#8d8574'),
-      -0.55 + i * 0.62, 0.05, -3.35 + Math.sin(i * 1.4) * 0.22, scene, 9);
+    const stone = cyl(0.4 - i * 0.03, 0.46 - i * 0.03, 0.09, mat('#8d8574'),
+      0.55 + i * 0.55, 0.05, -3.55, scene, 9);
     stone.scale.z = 0.78;
   }
-  puddle(-2.9, 5.8, 1.15, 0.62); puddle(4.9, -2.55, 0.95, 0.55); puddle(-3.9, -6.8, 0.8, 0.46);
-  puddle(3.9, 1.9, 1.25, 0.66); puddle(1.6, 4.6, 1.45, 0.72); puddle(-3.6, 0.8, 0.95, 0.55);
-  // foreground wide tidak kosong: batu pijakan dari jalan ke teras membelah
-  // separuh bawah frame, rumput liar di tepinya, bayangan panjang pagar/lampu
-  for (let i = 0; i < 6; i++) {
-    const st = cyl(0.38 - i * 0.025, 0.44 - i * 0.025, 0.07, mat(i % 2 ? '#7d7462' : '#6e6455'),
-      -0.9 + i * 0.58, 0.05, 5.6 - i * 1.35, scene, 9);
-    st.scale.z = 0.76; st.rotation.y = i * 0.7;
-  }
-  const rndFg = seeded(31337);
-  for (let i = 0; i < 42; i++) {
-    const x = -1.6 + rndFg() * 10.5, z = 0.4 + rndFg() * 7.5;
-    if (Math.abs(x - (-0.9 + (5.6 - z) * 0.43)) < 0.75) continue; // jalur batu bersih
-    const tuft = new THREE.Mesh(new THREE.ConeGeometry(0.13 + rndFg() * 0.12, 0.16 + rndFg() * 0.14, 7),
-      mat(['#3d6b34', '#4a7a3a', '#35602e'][i % 3], { flatShading: true }));
-    tuft.position.set(x, 0.08, z); tuft.scale.z = 0.65; tuft.castShadow = true; scene.add(tuft);
-  }
-  for (const [sx, sz, len, ang] of [[-4.6, 2.2, 6.5, 0.5], [2.2, 3.4, 5.2, 0.42], [6.8, 0.6, 4.4, 0.55]]) {
-    const sh = new THREE.Mesh(new THREE.PlaneGeometry(0.55, len),
-      new THREE.MeshBasicMaterial({ color: '#10182a', transparent: true, opacity: 0.3, depthWrite: false }));
-    sh.rotation.x = -Math.PI / 2; sh.rotation.z = ang;
-    sh.position.set(sx, 0.06, sz); sh.renderOrder = 1; scene.add(sh);
-  }
-  bottleCrate(5.95, 1.15, -0.35); plantPot(5.05, 0.75, 1.3, 73); // framing foreground kanan, utuh di frame
-  // rumput liar + batu tersebar di tepi teras/bahu (tidak di jalur jalan/tokoh)
+  // genangan kecil: dua di jalan (wajar), satu di halaman warung
+  puddle(-3.8, 5.8, 1.0, 0.55); puddle(4.9, -2.55, 0.9, 0.5); puddle(-2.3, -6.8, 0.75, 0.42);
+  // rumput tepi pagar saja, baris rapi di dalam halaman timur/barat;
+  // koridor jalan dan bahu jalan bersih total.
   const rndTuft = seeded(2026);
-  for (let i = 0; i < 30; i++) {
-    const side = rndTuft();
-    const x = side < 0.62 ? 0.2 + rndTuft() * 9.6 : -6.9 + rndTuft() * 1.1;
-    const z = -7.5 + rndTuft() * 13;
-    if (x > -0.5 && x < 7.4 && z > -7.6 && z < 2.5) continue; // teras tengah bersih, tuft hanya tepi
-    const tuft = new THREE.Mesh(new THREE.ConeGeometry(0.24 + rndTuft() * 0.16, 0.2 + rndTuft() * 0.14, 7),
+  for (let i = 0; i < 26; i++) {
+    const east = i % 2 === 0;
+    const x = east ? 0.5 + rndTuft() * 0.35 : -6.85 + rndTuft() * 0.35;
+    const z = -15 + rndTuft() * 27;
+    const tuft = new THREE.Mesh(new THREE.ConeGeometry(0.16 + rndTuft() * 0.1, 0.15 + rndTuft() * 0.1, 7),
       mat(['#3d6b34', '#4a7a3a', '#35602e'][i % 3], { flatShading: true }));
-    tuft.position.set(x, 0.1, z); tuft.scale.z = 0.65; tuft.castShadow = true; scene.add(tuft);
+    tuft.position.set(x, 0.07, z); tuft.scale.z = 0.65; tuft.castShadow = true; scene.add(tuft);
   }
   // kabut berlapis biru subuh, latar saja (di belakang tokoh)
   fogBank('#a9bcd6', 5, 15, 2.6, 0.18, 3, 5.0, 1.1, -6.9);   // depan etalase, belakang tokoh
-  fogBank('#b7c7de', 6, 20, 3.6, 0.3, 7, -3.2, 1.6, -19);    // gang jauh
-  fogBank('#c3d2e6', 5, 34, 5.0, 0.34, 17, 0, 2.4, -34);     // lapisan gunung/rumah jauh
+  fogBank('#b7c7de', 6, 20, 3.6, 0.3, 7, -3.0, 1.6, -21);    // ujung jalan jauh
+  fogBank('#c3d2e6', 5, 34, 5.0, 0.34, 17, 0, 2.4, -36);     // lapisan gunung/rumah jauh
   fogBank('#e8c9a0', 4, 11, 2.0, 0.13, 23, 5.2, 1.5, -7.4);  // halo hangat lampu warung
 }
 
@@ -902,41 +892,41 @@ function stillTitle(text) {
 }
 const STILLS = [
   { // 0 wide jalan kampung: warung + Galih + Hendra seberang + warga
-    cam: [-4.2, 7.6, 35], look: [0.6, 2.0, -7], fov: 52, title: 'KAMPUNG KANG GALIH',
+    cam: [-3.6, 7.4, 37], look: [-0.6, 2.0, -7], fov: 52, title: 'KAMPUNG KANG GALIH',
     draw() {
-      placeStill(galih, 'galih', -1.6, 4.6, { expr: 'happy', pose: 'walk', gazeX: 0.5, lightWarm: 0.6 });
+      placeStill(galih, 'galih', -3.0, 4.6, { expr: 'happy', pose: 'walk', gazeX: 0.5, lightWarm: 0.6 });
       placeStill(sari, 'sari', 4.4, -3.4, { expr: 'happy', lightWarm: 0.9 });
-      placeStill(EXTRA.hendra, 'hendra', -3.8, -3.9, { expr: 'annoyed', armL: [-58, 150], elbowL: -62, armR: [58, 150], elbowR: 62, lightWarm: 0.7 });
-      placeStill(EXTRA.lastri, 'lastri', -2.5, -10.5, { expr: 'smile', pose: 'walk', lean: 0.06, lightWarm: 0.6 });
-      placeStill(EXTRA.rani, 'rani', 3.7, 12.2, { expr: 'surprised', gazeX: -0.5, lightWarm: 0.6 });
-      placeStill(EXTRA.dimas, 'dimas', -3.1, 10.8, { expr: 'laugh', pose: 'walk', lightWarm: 0.6 });
+      placeStill(EXTRA.hendra, 'hendra', -7.55, -4.75, { expr: 'annoyed', armL: [-58, 150], elbowL: -62, armR: [58, 150], elbowR: 62, lightWarm: 0.7 });
+      placeStill(EXTRA.lastri, 'lastri', -3.1, -10.5, { expr: 'smile', pose: 'walk', lean: 0.06, lightWarm: 0.6 });
+      placeStill(EXTRA.rani, 'rani', 1.6, 12.5, { expr: 'surprised', gazeX: -0.5, lightWarm: 0.6 });
+      placeStill(EXTRA.dimas, 'dimas', -3.2, 10.8, { expr: 'laugh', pose: 'walk', lightWarm: 0.6 });
     },
   },
   { // 1 medium rumah Kang Galih: keluar pintu teras, buku catatan di meja
-    cam: [-3.6, 3.7, 12.8], look: [7.4, 2.3, 2.7], fov: 50, title: 'RUMAH KANG GALIH',
+    cam: [-4.8, 3.9, 12.0], look: [3.6, 2.2, 3.4], fov: 50, title: 'RUMAH KANG GALIH',
     draw() {
-      // pintu lokal x=-1.66 -> dunia z=4.8-1.66*1.44=2.41, muka x=13.4-6.2=7.2
-      placeStill(galih, 'galih', 4.95, 2.45, { expr: 'happy', pose: 'walk', gazeX: -0.4, lightWarm: 0.85,
+      // pintu lokal x=-1.66 -> dunia z=4.8-1.66*1.36=2.54, teras x~1,3, pagar x=0,15
+      placeStill(galih, 'galih', 1.75, 2.55, { expr: 'happy', pose: 'walk', gazeX: -0.4, lightWarm: 0.85,
         armR: [86, -90], elbowR: 30 });
     },
   },
   { // 2 medium rumah Pak Hendra: teras radio, atap seng
-    cam: [4.8, 3.8, -0.6], look: [-7.2, 2.3, -7.2], fov: 50, title: 'RUMAH PAK HENDRA',
+    cam: [-2.6, 3.6, 1.5], look: [-8.0, 2.3, -6.0], fov: 50, title: 'RUMAH PAK HENDRA',
     draw() {
-      // pintu lokal x=-1.66 -> dunia z=-7+1.66*1.44=-4.61, muka x=-10.2+6.2=-4.0
-      placeStill(EXTRA.hendra, 'hendra', -3.55, -4.7, { expr: 'annoyed',
+      // pintu lokal x=-1.66 -> dunia z=-7+1.66*1.36=-4,74, teras x~-7,3, pagar x=-6,15
+      placeStill(EXTRA.hendra, 'hendra', -7.55, -4.75, { expr: 'annoyed',
         armL: [-58, 150], elbowL: -62, armR: [58, 150], elbowR: 62, gazeX: 0.6, lightWarm: 0.85 });
     },
   },
   { // 3 keramaian jalan depan warung: warga di depan rumah masing-masing
-    cam: [-3.2, 5.6, 27], look: [0.6, 2.0, -5], fov: 53, title: 'PAGI DI KAMPUNG',
+    cam: [-3.6, 6.0, 29], look: [-0.6, 2.0, -5], fov: 53, title: 'PAGI DI KAMPUNG',
     draw() {
       placeStill(sari, 'sari', 4.3, -3.2, { expr: 'happy', armR: [96, 60], elbowR: 30, lightWarm: 0.95 });
-      placeStill(EXTRA.lastri, 'lastri', -2.2, -6.4, { expr: 'smile', pose: 'walk', lean: 0.06, gazeX: 0.6, lightWarm: 0.65 });
-      placeStill(galih, 'galih', 1.4, 2.8, { expr: 'happy', armR: [86, -118], elbowR: 26, gazeX: -0.5, lightWarm: 0.7 });
-      placeStill(EXTRA.hendra, 'hendra', -3.7, -3.2, { expr: 'neutral', gazeX: 0.7, lightWarm: 0.7 });
-      placeStill(EXTRA.rani, 'rani', 2.7, 11.4, { expr: 'surprised', gazeX: -0.6, lightWarm: 0.65 });
-      placeStill(EXTRA.dimas, 'dimas', -2.1, 8.7, { expr: 'laugh', pose: 'walk', lightWarm: 0.65 });
+      placeStill(EXTRA.lastri, 'lastri', -3.1, -6.4, { expr: 'smile', pose: 'walk', lean: 0.06, gazeX: 0.6, lightWarm: 0.65 });
+      placeStill(galih, 'galih', 1.2, 1.8, { expr: 'happy', armR: [86, -118], elbowR: 26, gazeX: -0.5, lightWarm: 0.7 });
+      placeStill(EXTRA.hendra, 'hendra', -7.55, -4.75, { expr: 'neutral', gazeX: 0.7, lightWarm: 0.7 });
+      placeStill(EXTRA.rani, 'rani', 1.6, 12.5, { expr: 'surprised', gazeX: -0.6, lightWarm: 0.65 });
+      placeStill(EXTRA.dimas, 'dimas', -3.2, 8.7, { expr: 'laugh', pose: 'walk', lightWarm: 0.65 });
     },
   },
 ];
@@ -1004,7 +994,7 @@ function subtitle(segments) {
 // ================= 7 SHOT (20 detik, durasi tidak seragam) =================
 // Komposisi diketatkan (prioritas 1 bedah kualitas): kamera lebih dekat dan
 // rendah, tanah kosong dipotong, close-up benar-benar wajah/bahu.
-const WIDE = { cam: [-1.1, 2.9, 16.4], look: [0.55, 2.95, -6], fov: 55 }; // warung sisi kanan, jalan + rumah/jemuran seberang kiri, foreground terisi
+const WIDE = { cam: [-3.0, 3.4, 17.5], look: [-0.7, 2.8, -6], fov: 55 }; // koridor jalan bersih tengah-kiri memanjang, warung kanan, rumah segaris kedua sisi
 const SHOTS = [
   { t0: 0, t1: 3, name: 'wide-kosong', ...WIDE,
     sub: [['Jumat pagi,', '#ffd21f'], ['warung Bu Sari baru buka.']] },
@@ -1063,11 +1053,11 @@ window.renderFrame = (f) => {
   }
 
   if (idx === 2) {
-    // Kang Galih menyusuri jalan tanah di kiri warung (x=-3.3) dari
-    // kedalaman, lalu belok kanan masuk halaman/teras menuju meja buku.
+    // Kang Galih menyusuri tengah jalan bersih (x=-3,0) dari kedalaman,
+    // lalu belok kanan lewat gerbang warung (x=0,15, z~-3,5) ke meja buku.
     const d = ease(clamp01(lt / 2.45)) * 12.3;
-    const x = d < 8.8 ? -2.35 : -2.35 + (d - 8.8) * (3.5 / 3.5);
-    const z = d < 8.8 ? -13.0 + d : -4.2 + (d - 8.8) * (0.2 / 3.5);
+    const x = d < 9.6 ? -3.0 : -3.0 + (d - 9.6) * (4.15 / 2.7);
+    const z = d < 9.6 ? -13.0 + d : -3.4 + (d - 9.6) * (-0.6 / 2.7);
     const walking = lt < 2.45;
     const turn = ease((lt - 2.45) / 0.45);
     galihSpec = { p: [x, z], pose: walking ? 'walk' : 'idle',
