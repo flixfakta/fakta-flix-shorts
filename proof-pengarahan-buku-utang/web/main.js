@@ -525,6 +525,20 @@ function kampungHouse(cfg) {
     cyl(0.16, 0.16, 0.24, mat('#b98d4f'), 1.75, 0.13, 4.78, g, 12).rotation.z = Math.PI / 2;
     sph(0.3, mat('#e8e2d4'), -2.7, 0.3, 4.68, g, 14);
     sph(0.3, mat('#2e2a26'), -2.62, 0.42, 4.82, g, 8).scale.set(0.55, 0.55, 0.55);
+  } else if (kind === 'painem') {
+    benchProp(g, 1.35, 3.8, 0, '#7a3a4a');
+    box(0.72, 0.09, 0.52, mat('#ffffff'), 1.15, 0.58, 3.78, g);   // mukena putih terlipat di bangku
+    box(0.72, 0.3, 0.07, mat('#f2ece0'), 1.15, 0.42, 4.02, g);
+    const sajadah = cyl(0.11, 0.11, 0.78, mat('#2e7a52'), 1.85, 0.62, 3.8, g, 10); // sajadah tergulung
+    sajadah.rotation.z = Math.PI / 2;
+    box(0.5, 0.07, 0.36, mat('#8a5a3b'), 0.15, 0.66, 3.82, g);    // buku pengajian di meja kecil
+    box(0.7, 0.06, 0.48, mat('#6e4525'), 0.15, 0.6, 3.82, g);
+    for (const lx of [-0.28, 0.28]) box(0.07, 0.6, 0.4, mat('#5d4326'), 0.15 + lx, 0.3, 3.82, g);
+    const bkP = bucket('#2e7ab8', 0.3, 0.46); bkP.position.set(-0.65, 0, 4.35); g.add(bkP); // ember sumur di teras
+    const namaP = signBoard(['BU PAINEM'], 1.25, 0.42, '#8a5a3b', '#fff6dc');
+    namaP.position.set(1.7, 1.12, 5.24);
+    namaP.material = new THREE.MeshBasicMaterial({ map: namaP.material.map }); g.add(namaP);
+    for (let i = 0; i < 3; i++) localPot(g, 2.3 + i * 0.55, 4.72, 0.75, 121 + i * 4);
   } else {
     benchProp(g, 1.35, 3.8, (seed % 5 - 2) * 0.06);
     if (seed % 2) { const bk3 = bucket('#37474f', 0.3, 0.46); bk3.position.set(-0.6, 0, 4.3); g.add(bk3); }
@@ -1312,6 +1326,181 @@ function rumahKartoSawah() {
   fogBank('#d8e2ee', 4, 16, 2.6, 0.22, 47, 48, 1.3, -31); // kabut tipis di atas sawah jauh
 }
 
+
+// ================= GANG BARAT + RUMAH BU PAINEM + SUMUR TUA =================
+// Gang barat dari jalan utama (mulut di celah rumah Pak Hendra-Dimas,
+// pusat z=-0,6) membujur barat bersih ke sumur tua di ujung gang.
+// Rumah warga segaris kedua sisi gang: pagar sejajar gang di garis
+// z=-2,15 (utara) dan z=0,95 (selatan), gerbang + jalur batu kampungHouse.
+// Bu Painem sisi utara dekat sumur; generik selatan dekat sumur biru/abu
+// dan krem/cokelat lebih ke timur sesuai denah. Jalan utama, warung,
+// pos ronda, musala, jembatan tidak disentuh.
+function gangBarat() {
+  // tanah halaman di bawah gang + rumah gang
+  const strip = new THREE.Mesh(new THREE.BoxGeometry(36, 0.06, 28),
+    new THREE.MeshLambertMaterial({ map: yardTex }));
+  strip.position.set(-22.5, -0.045, -0.6); strip.receiveShadow = true; scene.add(strip);
+  // gang tanah bersih, tepi lurus, dari bahu barat jalan utama ke plaza sumur
+  const gang = dirtRoad(30, 2.6);
+  gang.position.set(-20.6, 0.055, -0.6); scene.add(gang);
+  for (const ez of [-1.92, 0.72])
+    box(29.4, 0.035, 0.1, mat('#cbb590'), -20.8, 0.07, ez, scene).castShadow = false;
+  for (let i = 0; i < 13; i++) // batu pijakan bahu gang, rapi dua sisi
+    for (const ez of [-2.02, 0.82]) {
+      const st = cyl(0.24, 0.3, 0.07, mat(i % 2 ? '#8d8574' : '#7d7462'),
+        -7.6 - i * 2.25, 0.05, ez, scene, 9);
+      st.scale.z = 0.75;
+    }
+  // pagar sisi gang di ruas timur (halaman samping Hendra/Dimas),
+  // sejajar garis pagar rumah gang; gang tetap terbuka bersih
+  for (const fz of [-2.15, 0.95]) {
+    const f = fence(10.2, 211 + fz * 10);
+    f.position.set(-11.7, 0, fz); f.scale.set(1, 0.68, 1); scene.add(f);
+  }
+  // papan penunjuk di sudut utara mulut gang, menghadap jalan utama
+  cyl(0.06, 0.08, 2.5, mat('#6e4f30'), -6.6, 1.25, -2.3, scene, 8);
+  const sign = signBoard(['KE SUMUR TUA'], 1.7, 0.46, '#6e4a2a', '#fff6dc');
+  sign.position.set(-6.6, 2.28, -2.3); sign.rotation.y = Math.PI / 2;
+  sign.material = new THREE.MeshBasicMaterial({ map: sign.material.map }); scene.add(sign);
+  box(0.07, 0.58, 1.82, mat('#5d4326'), -6.68, 2.28, -2.3, scene);
+  // rumah gang: utara menghadap selatan (ry=0), selatan menghadap utara
+  // (ry=PI); pusat z dihitung dari garis pagar gang, skala seragam 1,36
+  kampungHouse({ kind: 'generic', x: -21.5, z: -9.15, ry: 0, wall: '#dfe8d2', roof: '#4a7a52', seed: 59, scale: 1.36, lit: true });
+  kampungHouse({ kind: 'painem',  x: -30.3, z: -9.15, ry: 0, wall: '#f2e0cc', roof: '#8a4a3a', seed: 61, scale: 1.36, lit: true });
+  kampungHouse({ kind: 'generic', x: -21.5, z: 7.95, ry: Math.PI, wall: '#f6e3bc', roof: '#8a5a34', seed: 67, scale: 1.36, lit: false });
+  kampungHouse({ kind: 'generic', x: -30.3, z: 7.95, ry: Math.PI, wall: '#d7e5f0', roof: '#7d8a94', seed: 71, scale: 1.36, lit: true });
+  practicalLight(-31.05, 3.56, -3.64, 14, 12); // lampu teras Bu Painem
+  // lampu gang hangat di bahu selatan, lengan mengarah ke gang (utara)
+  for (const lx of [-23.5, -34.0]) {
+    const lamp = streetLamp(lx, 1.05, 1);
+    lamp.rotation.y = Math.PI / 2;
+  }
+  // pohon belakang rumah gang + aksen kecil, tidak menutupi gang/rumah
+  const t1 = leafyTree(5.4, 73); t1.position.set(-25.8, 0, -14.6); scene.add(t1);
+  const t2 = leafyTree(5.0, 79); t2.position.set(-17.8, 0, 13.2); scene.add(t2);
+  for (const [x, z, r, seed] of [[-18.6, -2.7, 0.3, 83], [-26.2, 1.55, 0.28, 89], [-33.4, -2.7, 0.3, 97]]) {
+    const b = bush(r, seed); b.position.set(x, r * 0.55, z); scene.add(b);
+  }
+
+  // ---- SUMUR TUA di ujung gang barat, tepi kebun ----
+  const g = new THREE.Group(); g.position.set(-36.8, 0, -0.6); scene.add(g);
+  // plaza semen basah berkilau + genangan pantulan lampu gang
+  const plaza = new THREE.Mesh(new THREE.CircleGeometry(3.5, 30),
+    new THREE.MeshPhongMaterial({ color: '#5d6066', shininess: 85, specular: '#ffd9a0' }));
+  plaza.rotation.x = -Math.PI / 2; plaza.position.y = 0.06; plaza.receiveShadow = true; g.add(plaza);
+  const plazaRim = new THREE.Mesh(new THREE.TorusGeometry(3.5, 0.09, 8, 36), mat('#7d7462'));
+  plazaRim.rotation.x = Math.PI / 2; plazaRim.position.y = 0.06;
+  plazaRim.castShadow = plazaRim.receiveShadow = true; g.add(plazaRim);
+  puddle(-35.2, 0.9, 1.15, 0.55);
+  puddle(-38.3, -2.3, 0.85, 0.45);
+  // bibir sumur batu bata melingkar berlumut
+  const brickTex = localTex(512, 256, (gg) => {
+    gg.fillStyle = '#8a7a66'; gg.fillRect(0, 0, 512, 256);
+    const rnd = seeded(401);
+    for (let row = 0; row < 6; row++) {
+      const y = row * 43, off = row % 2 ? 64 : 0;
+      for (let i = -1; i < 5; i++) {
+        const l = 0.82 + rnd() * 0.36;
+        gg.fillStyle = `rgb(${148 * l | 0},${92 * l | 0},${66 * l | 0})`;
+        gg.fillRect(i * 128 + off + 4, y + 4, 120, 35);
+        gg.fillStyle = 'rgba(70,52,38,.35)';
+        gg.fillRect(i * 128 + off + 4, y + 32, 120, 7);
+      }
+    }
+    for (let i = 0; i < 130; i++) { // lumut + noda basah
+      gg.fillStyle = `rgba(${52 + rnd() * 40 | 0},${96 + rnd() * 44 | 0},52,${0.25 + rnd() * 0.45})`;
+      gg.beginPath(); gg.ellipse(rnd() * 512, 120 + rnd() * 136, 6 + rnd() * 26, 4 + rnd() * 12, rnd() * 3, 0, 7); gg.fill();
+    }
+    for (let i = 0; i < 60; i++) {
+      gg.fillStyle = `rgba(44,40,34,${0.15 + rnd() * 0.3})`;
+      gg.beginPath(); gg.ellipse(rnd() * 512, rnd() * 256, 4 + rnd() * 18, 3 + rnd() * 9, rnd() * 3, 0, 7); gg.fill();
+    }
+  }, 3, 1);
+  const bibir = new THREE.Mesh(new THREE.CylinderGeometry(1.08, 1.2, 0.88, 26, 1, true),
+    new THREE.MeshLambertMaterial({ map: brickTex, side: THREE.DoubleSide }));
+  bibir.position.y = 0.44; bibir.castShadow = bibir.receiveShadow = true; g.add(bibir);
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(1.04, 0.09, 10, 28), mat('#9a8a72'));
+  rim.rotation.x = Math.PI / 2; rim.position.y = 0.9;
+  rim.castShadow = rim.receiveShadow = true; g.add(rim);
+  // dinding dalam gelap + air jauh di bawah berkilau
+  const inner = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.9, 0.88, 26, 1, true),
+    new THREE.MeshLambertMaterial({ color: '#3a342c', side: THREE.BackSide }));
+  inner.position.y = 0.46; g.add(inner);
+  const water = new THREE.Mesh(new THREE.CircleGeometry(0.88, 26),
+    new THREE.MeshPhongMaterial({ color: '#16283e', shininess: 160, specular: '#ffe2a0' }));
+  water.rotation.x = -Math.PI / 2; water.position.y = 0.34; g.add(water);
+  for (let i = 0; i < 9; i++) { // lumut di bibir luar
+    const a = i * 0.72 + 0.3;
+    const moss = sph(0.13 + (i % 3) * 0.04, mat('#3f7a3a', { flatShading: true }),
+      Math.cos(a) * 1.14, 0.28 + (i % 4) * 0.16, Math.sin(a) * 1.14, g, 8);
+    moss.scale.y = 0.55;
+  }
+  // tiang utara/selatan + atap kecil pelana genteng, bubungan utara-selatan
+  for (const pz of [-1.32, 1.32]) cyl(0.1, 0.13, 3.15, mat('#5d4326'), 0, 1.57, pz, g, 9);
+  box(0.14, 0.18, 3.0, mat('#6e4f30'), 0, 3.12, 0, g); // balok kepala tiang
+  for (const sd of [-1, 1]) {
+    const panel = box(2.35, 0.11, 3.55, mat('#6e3a2c'), sd * 0.92, 3.78, 0, g);
+    panel.rotation.z = -sd * 0.52;
+    box(0.13, 0.17, 3.55, mat('#7a3a26'), sd * 1.92, 3.22, 0, g); // lisplang eaves
+  }
+  const ridge = cyl(0.12, 0.12, 3.6, mat('#8a3c28'), 0, 4.32, 0, g, 9);
+  ridge.rotation.x = Math.PI / 2;
+  for (const gz of [-1.36, 1.36]) {
+    const shape = new THREE.Shape();
+    shape.moveTo(-1.55, 0); shape.lineTo(1.55, 0); shape.lineTo(0, 1.05); shape.closePath();
+    const gable = new THREE.Mesh(new THREE.ShapeGeometry(shape),
+      new THREE.MeshLambertMaterial({ color: '#8a6a4a', side: THREE.DoubleSide }));
+    gable.position.set(0, 3.2, gz); gable.castShadow = gable.receiveShadow = true; g.add(gable);
+  }
+  // katrol + as + tali + timba seng tergantung di atas mulut sumur
+  const axle = cyl(0.07, 0.07, 2.95, mat('#6e4f30'), 0, 2.92, 0, g, 9);
+  axle.rotation.x = Math.PI / 2;
+  const wheel = new THREE.Mesh(new THREE.TorusGeometry(0.44, 0.075, 10, 26), mat('#7c5a38'));
+  wheel.position.set(0, 2.92, 0); wheel.castShadow = true; g.add(wheel);
+  for (let i = 0; i < 4; i++) { // jari-jari katrol
+    const spoke = box(0.07, 0.82, 0.07, mat('#6e4f30'), 0, 2.92, 0, g);
+    spoke.rotation.z = i * Math.PI / 4;
+  }
+  cyl(0.13, 0.13, 0.34, mat('#5d4326'), 0, 2.92, 0, g, 12).rotation.x = Math.PI / 2; // hub + lilitan tali
+  cyl(0.026, 0.026, 1.06, mat('#8a6a3b'), 0, 2.32, 0, g, 7);      // tali ke timba
+  const timba = bucket('#9aa2a8', 0.36, 0.52); timba.position.set(0, 1.28, 0); g.add(timba);
+  // engkol katrol di tiang selatan
+  const crankArm = box(0.07, 0.62, 0.07, mat('#5d4326'), 0.3, 2.72, 1.48, g);
+  crankArm.rotation.z = 0.5;
+  const crankGrip = cyl(0.045, 0.045, 0.34, mat('#a98a5f'), 0.45, 2.48, 1.58, g, 8);
+  crankGrip.rotation.x = Math.PI / 2;
+  // ember + jeriken warga menunggu di plaza
+  const jeriken = (x, z, col, ry) => {
+    const j = new THREE.Group(); j.position.set(x, 0, z); j.rotation.y = ry; g.add(j);
+    box(0.52, 0.72, 0.34, mat(col), 0, 0.42, 0, j);
+    box(0.4, 0.1, 0.12, mat(col), 0, 0.84, 0, j);                 // pegangan atas
+    cyl(0.09, 0.09, 0.14, mat('#f4ead2'), 0.17, 0.82, 0.1, j, 10); // tutup
+    box(0.54, 0.08, 0.36, mat('#3a3a3a'), 0, 0.08, 0, j).castShadow = false;
+    return j;
+  };
+  const e1 = bucket('#2e7ab8', 0.34, 0.5); e1.position.set(2.05, 0.06, 1.35); g.add(e1);
+  const e2 = bucket('#c0392b', 0.3, 0.45); e2.position.set(2.55, 0.06, 0.55); g.add(e2);
+  jeriken(1.85, -1.65, '#2e6db8', 0.3);
+  jeriken(-1.95, 1.75, '#e8b81e', -0.4);
+  jeriken(2.7, -0.85, '#e8e2d4', 0.9);
+  // bangku kecil + gayung di tepi plaza selatan
+  benchProp(g, 0.4, 2.75, 0.15, '#6e5636');
+  const gayung = bucket('#37a24a', 0.2, 0.26); gayung.position.set(1.25, 0.06, 2.6); g.add(gayung);
+  // pohon besar menaungi dari barat laut, tajuk tidak menutupi gang/tokoh;
+  // pisang + semak aksen di tepi kebun, pagar bambu sebagian roboh (denah)
+  const bigTree = leafyTree(7.6, 101); bigTree.position.set(-39.4, 0, -5.4); scene.add(bigTree);
+  const bananaW = banana(4.4, 103); bananaW.position.set(-39.0, 0, 3.9); scene.add(bananaW);
+  const roboh = fence(3.4, 107);
+  roboh.position.set(-39.2, 0.12, -3.1); roboh.rotation.set(0.1, 0.5, 0.16); scene.add(roboh);
+  for (const [x, z, r, seed] of [[-38.9, 1.9, 0.42, 109], [-34.6, -3.0, 0.34, 113]]) {
+    const b = bush(r, seed); b.position.set(x, r * 0.55, z); scene.add(b);
+  }
+  // kabut tipis di belakang sumur (barat) + belakang rumah Painem: latar saja
+  fogBank('#b7c7de', 5, 12, 3.0, 0.3, 31, -41.5, 1.4, -0.6);
+  fogBank('#a9bcd6', 4, 14, 2.6, 0.2, 37, -29, 1.5, -15.5);
+  return g;
+}
+
 // ================= SET: GANG + WARUNG BU SARI (satu lokasi tetap) =================
 // Kampung rapi (koreksi bos: jalan jangan ketutup pagar):
 // JALAN adalah koridor bersih lebar 5,2 (x -5,6..-0,4, pusat -3,0) dari
@@ -1384,7 +1573,7 @@ function rumahKartoSawah() {
     { kind: 'generic', x: 7.15,  z: 24.8,  ry: -Math.PI / 2, wall: '#e4d8f2', roof: '#5e4a8a', seed: 53, scale: 1.36, lit: false },
   ];
   for (const cfg of KAMPUNG) kampungHouse(cfg);
-  posRonda(); gangJembatan(); musala(); rumahWiryo(); sungaiJembatan(); rumahKartoSawah(); // pos -> musala -> jembatan/sungai -> rumah Pak Karto + sawah
+  posRonda(); gangJembatan(); musala(); rumahWiryo(); sungaiJembatan(); rumahKartoSawah(); gangBarat(); // pos -> musala -> jembatan -> gang barat/sumur tua
   practicalLight(1.7, 3.6, 4.0, 13, 11);   // lampu teras rumah Kang Galih
   practicalLight(-7.6, 3.6, -6.2, 13, 11); // lampu teras rumah Pak Hendra
   // Pohon di belakang rumah / sudut halaman saja: tajuk tidak menjorok
@@ -1826,6 +2015,35 @@ const STILLS = [
       placeStill(EXTRA.karto, 'karto', 38.6, -17.55, { expr: 'happy', pose: 'walk', gazeX: -0.5, lightWarm: 0.9 });
       placeStill(galih, 'galih', 36.3, -16.8, { expr: 'happy', pose: 'walk', gazeX: 0.6, lightWarm: 0.8 });
     },
+  },
+
+  { // 18 wide jalan utama ke mulut gang barat (celah Hendra-Dimas)
+    cam: [4.8, 7.6, 7.5], look: [-17.0, 1.4, -1.2], fov: 55, title: 'GANG BARAT',
+    draw() {
+      placeStill(galih, 'galih', -4.2, 2.6, { expr: 'happy', pose: 'walk', gazeX: -0.6, lightWarm: 0.65 });
+      placeStill(EXTRA.painem, 'painem', -8.6, -0.6, { expr: 'happy', pose: 'walk', armR: [96, 40], elbowR: 30, lightWarm: 0.8 });
+      placeStill(EXTRA.hendra, 'hendra', -7.55, -4.75, { expr: 'neutral', gazeX: -0.6, lightWarm: 0.7 });
+      placeStill(EXTRA.dimas, 'dimas', -3.9, 5.1, { expr: 'laugh', pose: 'walk', lightWarm: 0.6 });
+    },
+  },
+  { // 19 medium gang: rumah Bu Painem, warga lalu lalang di gang bersih
+    cam: [-14.5, 4.6, 0.6], look: [-30.0, 1.9, -3.6], fov: 54, title: 'RUMAH BU PAINEM',
+    draw() {
+      placeStill(EXTRA.painem, 'painem', -28.6, -1.4, { expr: 'happy', armR: [96, 40], elbowR: 30, gazeX: -0.5, lightWarm: 0.95 });
+      placeStill(galih, 'galih', -25.8, 0.2, { expr: 'happy', pose: 'walk', gazeX: -0.6, lightWarm: 0.75 });
+      placeStill(EXTRA.lastri, 'lastri', -22.4, -0.95, { expr: 'smile', pose: 'walk', lean: 0.06, gazeX: -0.6, lightWarm: 0.7 });
+    },
+  },
+  { // 20 close-up sumur tua: bibir bata, katrol, timba, jeriken, plaza basah
+    cam: [-29.6, 3.1, 0.6], look: [-36.8, 1.8, -0.7], fov: 48, title: 'SUMUR TUA',
+    draw() {},
+  },
+  { // 21 Bu Painem + Bu Sari ngobrol di sumur pagi, ember di antara mereka
+    cam: [-25.6, 4.3, 1.5], look: [-35.6, 1.6, -1.1], fov: 52, title: 'NGOBROL DI SUMUR',
+    draw() {
+      placeStill(EXTRA.painem, 'painem', -34.9, -2.15, { expr: 'happy', armR: [96, 30], elbowR: 34, gazeX: 0.6, lightWarm: 0.95 });
+      placeStill(sari, 'sari', -33.7, 1.0, { expr: 'laugh', armL: [-96, 30], elbowL: -34, gazeX: -0.6, lightWarm: 0.9 });
+          },
   },
 ];
 function renderStill(i) {

@@ -279,3 +279,32 @@ stills/sheet-jembatan.jpg (1080x1920): wide gang musala ke jembatan,
 Kang Galih menyeberang Pak Karto menunggu, close-up dek/pegangan/lampu
 sungai di bawah, rumah Pak Karto + sawah Pak Karto berangkat.
 Proof 20 detik shot list sama; render GitHub Actions.
+
+## Gang barat + rumah Bu Painem + sumur tua (16 Des 2026)
+Tahap berikutnya denah: gang barat dari jalan utama (mulut di celah
+rumah Pak Hendra-Dimas, pusat z=-0,6) membujur barat bersih lebar 2,6
+ke sumur tua di ujung gang (x=-36,8), tepi lurus + batu pijakan bahu,
+papan KE SUMUR TUA di sudut utara mulut gang menghadap jalan, pagar
+sisi gang ruas timur sejajar garis pagar rumah gang (utara z=-2,15,
+selatan z=0,95). Rumah warga segaris kedua sisi gang skala seragam
+1,36: utara generik hijau + rumah Bu Painem dekat sumur (dinding krem,
+atap cokelat kemerahan, bangku + mukena putih terlipat + sajadah
+tergulung + buku pengajian + ember sumur di teras, papan BU PAINEM,
+lampu teras praktis), selatan generik krem/cokelat dan biru muda/abu
+dekat sumur sesuai denah rumah tanpa nama; gerbang + jalur batu,
+jemuran belakang rumah, sebagian jendela menyala. Lampu gang hangat
+di bahu selatan x=-23,5 dan -34 lengan ke gang. Sumur tua: plaza
+semen basah berkilau + genangan pantulan lampu, bibir batu bata
+melingkar berlumut terbuka, dinding dalam gelap + air berkilau di
+bawah, tiang utara/selatan + atap kecil pelana bubungan tertutup,
+katrol berjari-jari + as + tali + timba seng tergantung di atas mulut
+sumur + engkol di tiang selatan, ember/jeriken warga, bangku + gayung,
+pohon besar barat laut menaungi tanpa menutupi gang, pisang, pagar
+bambu sebagian roboh, kabut tipis di belakang sumur. Jalan utama
+koridor bersih, rumah segaris, warung menghadap jalan, pos ronda,
+musala, jembatan tidak berubah.
+Still `HASH='#still' node render.mjs stills/gang-barat-final 18-21` ->
+stills/sheet-gang-barat.jpg (1080x1920): wide jalan utama ke mulut
+gang, medium gang rumah Bu Painem warga lalu lalang, close-up sumur
+tua, Bu Painem + Bu Sari ngobrol di sumur. Proof 20 detik shot list
+sama; render GitHub Actions.
