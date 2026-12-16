@@ -37,7 +37,7 @@ const rrect = (g, x, y, w, h, r, fill, ow = 0) => {
 };
 
 function face4(g, expr, cx, cy, o = {}) {
-  const ex = 78, ey = cy - 4;
+  const ex = 78 * (1 - Math.abs(o.turn || 0) * 0.30), ey = cy - 4;
   const gx = Math.max(-1, Math.min(1, (o.gazeX ?? (o.headDX || 0) / 34))) * 15;
   const gy = Math.max(-1, Math.min(1, o.gazeY || 0)) * 11;
   const blink = Math.max(0, Math.min(1, o.blink || 0));
@@ -324,6 +324,47 @@ export function drawChar4(g, o = {}) {
   };
   const hL = hand(-1, o.armL, o.elbowL ?? -18);
   const hR = hand(1, o.armR, o.elbowR ?? 18);
+  // Prop di tangan (audit 16 Des): digambar menempel tangan agar tidak
+  // pernah melayang sendiri seperti pulpen/baterai/kapur versi lama.
+  const holdProp = (h, kind) => {
+    if (!kind) return;
+    g.save(); g.translate(h.x, h.y);
+    if (kind === 'pen') {
+      g.rotate(-0.62);
+      rrect(g, -13, -118, 26, 132, 10, '#f2c21b', 8);
+      g.beginPath(); g.moveTo(-13, 14); g.lineTo(0, 48); g.lineTo(13, 14); g.closePath();
+      g.fillStyle = '#e8d9b0'; g.fill(); g.strokeStyle = INK; g.lineWidth = 7; g.stroke();
+      ell(g, 0, 44, 5, 8, INK);
+      rrect(g, -13, -118, 26, 24, 8, '#c63a2e', 7);
+    } else if (kind === 'chalk') {
+      g.rotate(-0.78);
+      rrect(g, -15, -92, 30, 118, 13, '#ffffff', 8);
+      ell(g, 0, 28, 14, 8, '#e8e2d4', 6);
+    } else if (kind === 'battery') {
+      g.rotate(-0.5);
+      rrect(g, -30, -86, 60, 132, 14, '#2e7a52', 10);
+      rrect(g, -30, -34, 60, 48, 6, '#f2c21b', 7);
+      rrect(g, -13, -104, 26, 20, 5, '#c9cdd2', 7);
+      g.fillStyle = INK; g.font = '900 34px Arial'; g.textAlign = 'center';
+      g.fillText('+', 0, -48);
+    } else if (kind === 'teapot') {
+      ell(g, 18, 6, 62, 48, '#5f7d94', 11);
+      ell(g, 18, -38, 24, 15, '#47617a', 8);
+      line(g, [[70, -8], [118, -42]], 24, INK);
+      line(g, [[70, -8], [118, -42]], 15, '#5f7d94');
+      g.beginPath(); g.arc(-38, -2, 34, Math.PI * 0.55, Math.PI * 1.55);
+      g.strokeStyle = INK; g.lineWidth = 17; g.lineCap = 'round'; g.stroke();
+    } else if (kind === 'glass') {
+      g.beginPath();
+      g.moveTo(-34, -52); g.lineTo(34, -52); g.lineTo(27, 42); g.lineTo(-27, 42); g.closePath();
+      g.fillStyle = 'rgba(217,138,58,.92)'; g.fill();
+      g.strokeStyle = INK; g.lineWidth = 9; g.lineJoin = 'round'; g.stroke();
+      ell(g, 0, -50, 34, 9, '#f0b45e', 7);
+    }
+    g.restore();
+    ell(g, h.x, h.y, 27, 27, SKIN, 10); // jari/tangan di atas gagang prop
+  };
+  holdProp(hL, o.holdL); holdProp(hR, o.holdR);
 
   // prop khas menyatu dengan tangan/pinggang
   if (who === 'lastri') {
@@ -417,8 +458,14 @@ export function drawChar4(g, o = {}) {
   const headPath = (rx = HEAD_RX, ry = HEAD_RY, cy = headCy) => {
     g.beginPath(); g.roundRect(cx - rx, cy - ry, rx * 2, ry * 2, Math.min(rx, ry) * 0.72);
   };
+  const turn = Math.max(-1, Math.min(1, o.turn || 0));
   g.save();
   g.translate(cx, headCy + 150); g.rotate(o.headTilt || 0); g.translate(-cx, -(headCy + 150));
+  if (turn) { // hadap 3/4 ke lawan bicara/benda, bukan selalu frontal kamera
+    g.translate(cx + turn * 30, headCy);
+    g.scale(1 - Math.abs(turn) * 0.10, 1);
+    g.translate(-cx, -headCy);
+  }
 
   if (outfit.longHair) {
     for (const s of [-1, 1]) {
@@ -449,7 +496,7 @@ export function drawChar4(g, o = {}) {
     g.fillStyle = 'rgba(255,235,200,.20)';
     g.beginPath(); g.ellipse(cx - 122, headCy - 48, 48, 130, 0.15, 0, Math.PI * 2); g.fill();
     g.restore();
-    face4(g, o.expr || 'smile', cx, headCy + 42, { ...o, mouthDy: outfit.moustache ? 16 : 0 });
+    face4(g, o.expr || 'smile', cx + turn * 52, headCy + 42, { ...o, mouthDy: outfit.moustache ? 16 : 0 });
   } else {
     headPath(); g.fillStyle = SKIN; g.fill();
     g.strokeStyle = INK; g.lineWidth = OUT; g.stroke();
@@ -560,7 +607,12 @@ export function drawChar4(g, o = {}) {
       g.quadraticCurveTo(cx, headCy + 168, cx - 62, headCy + 138);
       g.closePath(); g.fillStyle = outfit.beard; g.fill();
     }
-    face4(g, o.expr || 'smile', cx, headCy + 44, { ...o, mouthDy: outfit.moustache ? 16 : 0 });
+    face4(g, o.expr || 'smile', cx + turn * 52, headCy + 44, { ...o, mouthDy: outfit.moustache ? 16 : 0 });
+    if (turn) { // telinga sisi lawan + hidung arah hadap
+      ell(g, cx - turn * 178, headCy + 42, 15, 24, SKIN, 8);
+      g.beginPath(); g.arc(cx + turn * 168, headCy + 72, 20, turn > 0 ? -1.1 : Math.PI - 1.1, turn > 0 ? 1.1 : Math.PI + 1.1);
+      g.strokeStyle = 'rgba(90,50,25,.65)'; g.lineWidth = 9; g.lineCap = 'round'; g.stroke();
+    }
     if (who === 'lastri') {
       line(g, [[cx - 118, headCy + 96], [cx - 92, headCy + 122]], 8, 'rgba(120,70,40,.55)');
       line(g, [[cx + 118, headCy + 96], [cx + 92, headCy + 122]], 8, 'rgba(120,70,40,.55)');

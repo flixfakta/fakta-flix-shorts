@@ -66,3 +66,19 @@ narasi, mulut Pak Hendra diam di bagian itu.
 
 Di luar rentang itu semua mulut tertutup (garis/arc kecil sesuai ekspresi).
 VO, audio −12 dB, subtitle, aksi besar, 18 shot, durasi 94,06 dtk tetap.
+
+## Audit menyeluruh 16 Des malam (koreksi bos: bisik salah hadap, tembus pagar, pulpen melayang, baterai/kapur tak terlihat)
+
+- Hadap 3/4 (`turn` di char4): tokoh menoleh ke lawan bicara/benda; berbisik
+  kepala berdekatan saling menghadap telinga lawan, lean/gaze searah.
+- Kamera teras dinaikkan/digeser agar pagar di bawah pinggang, bukan memotong
+  badan; jalur menyeberang dan pulang memakai gerbang z=-4,74, tidak teleport.
+- Pulpen, baterai, kapur, teko digambar menempel tangan (`holdL/holdR`);
+  pulpen 3D melayang dimatikan. Baterai sesudah dicabut berbaring di bangku.
+- Radio bukti dibuat ulang satu grup besar/detail (speaker, dial, dua tombol,
+  slot baterai); tanda kapur silang putih besar di tombol; paruh akhir kalimat
+  cabut baterai/kapur memakai insert close-up radio.
+- Semak pot penghalang teras disingkirkan dari jalur kamera; jarak duduk
+  diperlebar, butt di bangku; badan tidur sejajar bale pos ronda.
+- Subtitle: tanda baca menempel kata sebelumnya (21.17. bukan 21.17 .).
+- VO, audio real -12 dB, durasi, lip-sync dialog saja dipertahankan.
