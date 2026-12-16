@@ -252,3 +252,30 @@ medium musala subuh Pak Wiryo membuka + warga datang, close-up
 serambi/toa/rak sandal, warga berangkat subuh di gang; still 13
 medium rumah Pak Wiryo. Proof 20 detik shot list sama, kubah/toa
 musala masuk latar wide; render GitHub Actions.
+
+## Jembatan + sungai + rumah Pak Karto + sawah awal (16 Des 2026)
+Tahap berikutnya denah: ujung timur gang jembatan. Sungai utara-selatan
+pusat x=27,5, air cokelat-kehijauan bertekstur arus + kilau subuh +
+pantulan lampu, tepian lereng tanah/rumput + batu, rumpun bambu empat
+sudut tepian, kabut lembut di atas air utara/selatan (latar, di belakang
+tokoh opak). Jembatan papan melengkung ringan menyeberangi gang
+(z=-16,8, dek y 0,48 ujung -> 0,84 tengah): papan dek melintang,
+balok bawah, tiang penyangga masuk air + penguat silang, pangkal batu +
+tanjakan kedua ujung, pegangan bambu dua sisi (tiang + dua rel mengikuti
+lengkung), lampu hangat + cahaya praktis di kedua ujung, papan JEMBATAN
+di mulut barat. Tokoh menyeberang kaki menapak dek (placeStill y=dek).
+Seberang sungai: jalan setapak bersih ke timur + saluran irigasi sisi
+selatan; rumah Pak Karto utara jalan setapak muka selatan (dinding
+krem-cokelat lis tanah, atap perisai cokelat-merah bubungan tertutup,
+teras bangku, caping tergantung + cangkul bersandar tiang, karung bibit,
+bakul, ember, lampu teras, jemuran samping, pagar sejajar jalan setapak
++ gerbang + jalur batu + papan PAK KARTO). Sawah awal empat petak
+(timur laut padi tinggi, utara rumah, tenggara bibit muda, ujung timur):
+pematang, air memantulkan subuh, rumpun padi instanced bertahap, gubuk
+sawah, orang-orangan, kabut tipis sawah jauh. Gang, musala, pos ronda,
+warung menghadap jalan, jalan koridor bersih tidak berubah.
+Still `HASH='#still' node render.mjs stills/jembatan-final 14-17` ->
+stills/sheet-jembatan.jpg (1080x1920): wide gang musala ke jembatan,
+Kang Galih menyeberang Pak Karto menunggu, close-up dek/pegangan/lampu
+sungai di bawah, rumah Pak Karto + sawah Pak Karto berangkat.
+Proof 20 detik shot list sama; render GitHub Actions.
