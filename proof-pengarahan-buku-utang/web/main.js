@@ -1966,6 +1966,270 @@ function keramba() {
 }
 
 
+// ================= KEBUN + PEMAKAMAN DESA KEMANG (barat laut) =================
+// Denah terkunci: kebun + pemakaman kecil di barat laut, di belakang sumur
+// tua, tanah sedikit meninggi, sudut paling tua kampung; senja tenggelam ke
+// arah sini. Setapak tanah meneruskan plaza sumur ke barat: kebun di sisi
+// selatan setapak (pisang, singkong, cabai), pemakaman di sisi utara
+// (kamboja, nisan sederhana, pagar bambu). Nada hangat dan hormat: makam
+// dirawat warga ziarah Jumat, bukan properti horor. Jalur batu di antara
+// baris makam, tidak pernah di atas makam.
+function kebunPemakaman() {
+  const rnd = seeded(2026);
+  // tanah halaman kebun/pemakaman menyambung strip gang barat (x -40,5..)
+  const ground = new THREE.Mesh(new THREE.BoxGeometry(19, 0.06, 27),
+    new THREE.MeshLambertMaterial({ map: yardTex }));
+  ground.position.set(-47.5, -0.045, -1.5); ground.receiveShadow = true; scene.add(ground);
+  // setapak tanah dari plaza sumur ke barat, koridor bersih
+  const path = dirtRoad(15.5, 2.2);
+  path.position.set(-47.6, 0.055, -0.6); scene.add(path);
+  for (const ez of [-1.78, 0.58])
+    box(15, 0.035, 0.1, mat('#cbb590'), -47.6, 0.07, ez, scene).castShadow = false;
+  for (let i = 0; i < 7; i++)
+    for (const ez of [-1.9, 0.7]) {
+      const st = cyl(0.22, 0.28, 0.07, mat(i % 2 ? '#8d8574' : '#7d7462'),
+        -41.6 - i * 2.1, 0.05, ez, scene, 9);
+      st.scale.z = 0.75;
+    }
+  // papan penunjuk di tepi plaza sumur, menghadap gang (timur)
+  cyl(0.06, 0.08, 2.5, mat('#6e4f30'), -40.7, 1.25, -2.75, scene, 8);
+  const psign = signBoard(['KE PEMAKAMAN'], 1.9, 0.46, '#6e4a2a', '#fff6dc');
+  psign.position.set(-40.7, 2.28, -2.75); psign.rotation.y = Math.PI / 2;
+  psign.material = new THREE.MeshBasicMaterial({ map: psign.material.map }); scene.add(psign);
+  box(0.07, 0.58, 2.02, mat('#5d4326'), -40.78, 2.28, -2.75, scene);
+  const ksign = signBoard(['KE KEBUN'], 1.5, 0.42, '#4a6b35', '#fff6dc');
+  ksign.position.set(-40.7, 1.68, -2.75); ksign.rotation.y = Math.PI / 2;
+  ksign.material = new THREE.MeshBasicMaterial({ map: ksign.material.map }); scene.add(ksign);
+  box(0.07, 0.52, 1.62, mat('#5d4326'), -40.78, 1.68, -2.75, scene);
+
+  // ---------- KEBUN (selatan setapak) ----------
+  // pagar bambu sejajar setapak, celah gerbang kebun di x -45,4..-43,8
+  for (const [flen, fx] of [[4.6, -41.9], [8.6, -49.9]]) {
+    const f = fence(flen, 301 + fx);
+    f.position.set(fx, 0, 0.85); f.scale.set(1, 0.72, 1); scene.add(f);
+  }
+  for (const gx of [-45.4, -43.8]) box(0.14, 1.05, 0.14, mat('#6e4f30'), gx, 0.52, 0.85, scene);
+  // jalur tanah masuk kebun dari gerbang ke selatan
+  const kpath = dirtRoad(1.5, 8.5); kpath.position.set(-44.6, 0.05, 5.2); scene.add(kpath);
+  // bedengan tanah gelap berbaris: cabai (semak + buah merah), singkong
+  const bed = (x, z, len) => {
+    const b = box(1.15, 0.3, len, mat('#4a3826'), x, 0.15, z, scene);
+    b.castShadow = false; return b;
+  };
+  for (const bx of [-42.6, -46.6, -48.6]) bed(bx, 5.4, 7.6);
+  for (let i = 0; i < 26; i++) { // semak cabai + titik buah merah/kuning
+    const bx = [-42.6, -46.6, -48.6][i % 3], bz = 2.2 + (i / 26) * 6.6 + rnd() * 0.4;
+    const b = bush(0.34 + rnd() * 0.12, 310 + i);
+    b.position.set(bx + (rnd() - 0.5) * 0.5, 0.52, bz); scene.add(b);
+    for (let j = 0; j < 4; j++)
+      sph(0.045, mat(j % 3 ? '#d63a2e' : '#f2c21b'),
+        bx + (rnd() - 0.5) * 0.62, 0.45 + rnd() * 0.35, bz + (rnd() - 0.5) * 0.5, scene, 7).castShadow = false;
+  }
+  for (let i = 0; i < 10; i++) { // singkong: batang kurus + tajuk daun menjari
+    const x = -50.8 + (i % 5) * 0.85, z = 3.4 + Math.floor(i / 5) * 3.4;
+    cyl(0.035, 0.05, 1.5, mat('#7a6a4a'), x, 0.95, z, scene, 7);
+    for (let j = 0; j < 5; j++) {
+      const lf = sph(0.3, mat(j % 2 ? '#3f7a3a' : '#4c8a42', { flatShading: true }),
+        x + Math.cos(j * 1.26) * 0.3, 1.78 + (j % 2) * 0.14, z + Math.sin(j * 1.26) * 0.3, scene, 8);
+      lf.scale.y = 0.45;
+    }
+  }
+  bed(-49.2, 5.2, 7.2);
+  // rumpun pisang + pepaya + mangga kebun
+  for (const [x, z, h, seed] of [[-52.6, 3.2, 4.6, 331], [-51.4, 8.6, 4.2, 337], [-40.9, 11.4, 4.4, 347]]) {
+    const bn = banana(h, seed); bn.position.set(x, 0, z); scene.add(bn);
+  }
+  for (const [x, z] of [[-43.4, 8.8], [-47.6, 10.2]]) { // pepaya: batang lurus, daun di puncak, buah oranye
+    cyl(0.09, 0.13, 3.4, mat('#8a9a6a'), x, 1.7, z, scene, 9);
+    for (let j = 0; j < 6; j++) {
+      const lf = sph(0.52, mat('#3f7a3a', { flatShading: true }),
+        x + Math.cos(j * 1.05) * 0.55, 3.62 + (j % 2) * 0.16, z + Math.sin(j * 1.05) * 0.55, scene, 8);
+      lf.scale.y = 0.4;
+    }
+    for (let j = 0; j < 5; j++)
+      sph(0.13, mat(j % 2 ? '#e8871e' : '#7ab648'),
+        x + Math.cos(j * 1.7) * 0.24, 2.9 + (j % 3) * 0.22, z + Math.sin(j * 1.7) * 0.24, scene, 9);
+  }
+  const mango = leafyTree(6.2, 353); mango.position.set(-53.4, 0, 9.8); scene.add(mango);
+  // tumpukan kompos daun + gembor + bakul panen di dekat gerbang kebun
+  const compost = new THREE.Mesh(new THREE.ConeGeometry(0.85, 0.8, 12), mat('#4c3a26', { flatShading: true }));
+  compost.position.set(-42.2, 0.4, 2.6); compost.castShadow = compost.receiveShadow = true; scene.add(compost);
+  for (let i = 0; i < 8; i++)
+    sph(0.14, mat(i % 2 ? '#6b7a35' : '#8a6a3b', { flatShading: true }),
+      -42.2 + (rnd() - 0.5) * 1.1, 0.55 + rnd() * 0.3, 2.6 + (rnd() - 0.5) * 1.1, scene, 7).scale.y = 0.5;
+  const gembor = new THREE.Group(); gembor.position.set(-43.9, 0, 2.2); gembor.rotation.y = 0.7; scene.add(gembor);
+  cyl(0.3, 0.34, 0.55, mat('#37a24a'), 0, 0.28, 0, gembor, 14);
+  beamLocal(gembor, new THREE.Vector3(0.24, 0.2, 0), new THREE.Vector3(0.85, 0.52, 0), 0.045, mat('#2e8a3e'));
+  const rose = cyl(0.13, 0.07, 0.14, mat('#2e8a3e'), 0.92, 0.56, 0, gembor, 10); rose.rotation.z = -0.9;
+  const gHandle = new THREE.Mesh(new THREE.TorusGeometry(0.26, 0.035, 8, 16, Math.PI), mat('#2e8a3e'));
+  gHandle.position.set(-0.05, 0.56, 0); gHandle.castShadow = true; gembor.add(gHandle);
+  const bakul = (x, z) => {
+    const bk = cyl(0.42, 0.3, 0.42, mat('#b08a4f'), x, 0.21, z, scene, 14);
+    cyl(0.44, 0.44, 0.07, mat('#8a6a3b'), x, 0.44, z, scene, 14);
+    for (let i = 0; i < 7; i++)
+      sph(0.11, mat(['#d63a2e', '#7ab648', '#e8871e'][i % 3]),
+        x + (rnd() - 0.5) * 0.5, 0.5 + rnd() * 0.12, z + (rnd() - 0.5) * 0.5, scene, 9);
+    return bk;
+  };
+  bakul(-44.0, 3.4); bakul(-45.3, 2.5);
+  // bangku kecil + caping tergantung di tiang kebun
+  benchProp(scene, -41.8, 6.8, Math.PI / 2, '#6e5636');
+  cyl(0.05, 0.07, 1.9, mat('#6e4f30'), -41.8, 0.95, 5.9, scene, 8);
+  const caping = new THREE.Mesh(new THREE.ConeGeometry(0.42, 0.24, 14), mat('#d9b96a', { flatShading: true }));
+  caping.position.set(-41.62, 1.78, 5.9); caping.rotation.z = 0.5; caping.castShadow = true; scene.add(caping);
+  // layangan Dimas di langit tepi kebun + benang turun ke arah tangannya
+  const kite = new THREE.Group(); kite.position.set(-49.5, 9.6, 10.5); kite.rotation.set(0.25, 0.5, 0.35); scene.add(kite);
+  const kiteShape = new THREE.Shape();
+  kiteShape.moveTo(0, 0.85); kiteShape.lineTo(0.62, 0); kiteShape.lineTo(0, -1.0); kiteShape.lineTo(-0.62, 0); kiteShape.closePath();
+  const kiteMesh = new THREE.Mesh(new THREE.ShapeGeometry(kiteShape),
+    new THREE.MeshLambertMaterial({ color: '#d63a2e', side: THREE.DoubleSide }));
+  kite.add(kiteMesh);
+  box(0.05, 1.8, 0.03, mat('#8a6a3b'), 0, -0.05, 0.02, kite).castShadow = false;
+  box(1.2, 0.05, 0.03, mat('#8a6a3b'), 0, 0, 0.02, kite).castShadow = false;
+  for (let i = 0; i < 5; i++)
+    box(0.16, 0.1, 0.02, mat(i % 2 ? '#f2c21b' : '#2e7ab8'),
+      Math.sin(i * 1.4) * 0.14, -1.15 - i * 0.34, 0, kite).castShadow = false;
+  beamLocal(scene, new THREE.Vector3(-44.45, 2.0, 7.85),
+    new THREE.Vector3(-49.5, 9.3, 10.5), 0.012, mat('#e8e2d4')).castShadow = false;
+
+  // ---------- PEMAKAMAN (utara setapak) ----------
+  // pagar bambu + semak pagar mengelilingi, gerbang selatan di x=-47
+  const fenceRun = (len, x, z, ry) => {
+    const f = fence(len, 401 + x * 3 + z);
+    f.position.set(x, 0, z); f.rotation.y = ry; f.scale.set(1, 0.8, 1); scene.add(f);
+  };
+  fenceRun(6.4, -51.2, -2.2, 0); fenceRun(6.4, -42.8, -2.2, 0);       // selatan, celah gerbang
+  fenceRun(11.4, -54.4, -7.9, Math.PI / 2); fenceRun(11.4, -39.6, -7.9, Math.PI / 2); // barat/timur
+  fenceRun(14.8, -47, -13.6, 0);                                       // utara
+  for (let i = 0; i < 16; i++) { // semak pagar aksen di dalam pagar selatan/utara
+    const x = -53.6 + i * 0.88; if (Math.abs(x + 47) < 1.3) continue;
+    const b = bush(0.3 + rnd() * 0.14, 410 + i);
+    b.position.set(x, 0.3, i % 2 ? -2.75 : -13.05); scene.add(b);
+  }
+  // gerbang: dua tiang + palang + papan nama menghadap setapak (selatan)
+  for (const gx of [-48.05, -45.95]) cyl(0.09, 0.12, 3.3, mat('#5d4326'), gx, 1.65, -2.2, scene, 9);
+  box(2.7, 0.16, 0.16, mat('#6e4f30'), -47, 3.22, -2.2, scene);
+  const gsign = signBoard(['PEMAKAMAN', 'DESA KEMANG'], 2.5, 0.95, '#f4ead2', '#3a2c1c');
+  gsign.position.set(-47, 2.62, -2.12);
+  gsign.material = new THREE.MeshBasicMaterial({ map: gsign.material.map }); scene.add(gsign);
+  box(2.62, 1.07, 0.07, mat('#6e4a2a'), -47, 2.62, -2.2, scene);
+  // daun gerbang bambu terbuka ke dalam
+  for (const sd of [-1, 1]) {
+    const leaf = fence(1.0, 430 + sd);
+    leaf.position.set(-47 + sd * 1.02, 0, -2.2); leaf.rotation.y = sd * 1.15;
+    leaf.scale.set(1, 0.78, 1); scene.add(leaf);
+  }
+  // jalur batu tengah utara-selatan di antara baris makam (tidak di atas makam)
+  for (let i = 0; i < 9; i++) {
+    const st = cyl(0.52, 0.6, 0.09, mat(i % 2 ? '#9a8f7a' : '#8d8271'),
+      -47 + (i % 2 ? 0.14 : -0.14), 0.045, -2.9 - i * 1.22, scene, 10);
+    st.scale.z = 0.8; st.castShadow = false;
+  }
+  // makam: gundukan tanah + nisan kepala (utara) + nisan kaki kecil,
+  // sebagian berlumut tua, sebagian baru; tabur bunga di beberapa makam
+  const grave = (x, z, old, flowers) => {
+    const g = new THREE.Group(); g.position.set(x, 0, z); scene.add(g);
+    const mound = sph(1, mat(old ? '#5c5a3c' : '#6b5136', { flatShading: true }), 0, 0.02, 0, g, 14);
+    mound.scale.set(0.46, 0.3, 1.02);
+    for (let i = 0; i < 7; i++) { // batu tepi makam
+      const a = (i / 7) * Math.PI * 2;
+      sph(0.09 + rnd() * 0.05, mat('#8d8574'), Math.cos(a) * 0.52, 0.06, Math.sin(a) * 1.08, g, 7).scale.y = 0.6;
+    }
+    const nisanMat = mat(old ? '#6e6a5e' : '#b3aa98');
+    box(0.36, 0.66, 0.1, nisanMat, 0, 0.42, -0.98, g);
+    const cap = sph(0.18, nisanMat, 0, 0.75, -0.98, g, 12); cap.scale.set(1, 0.75, 0.32);
+    box(0.3, 0.42, 0.09, nisanMat, 0, 0.3, 0.98, g);
+    if (old) for (let i = 0; i < 4; i++)
+      sph(0.07, mat('#3f7a3a', { flatShading: true }),
+        (rnd() - 0.5) * 0.3, 0.3 + rnd() * 0.45, -0.92, g, 7).scale.z = 0.4;
+    if (flowers) for (let i = 0; i < 14; i++) // tabur bunga: kelopak di gundukan
+      sph(0.05, mat(['#f6e3ee', '#f2c21b', '#e88bb0', '#ffffff'][i % 4]),
+        (rnd() - 0.5) * 0.55, 0.3 + rnd() * 0.08, (rnd() - 0.5) * 1.5, g, 7).scale.y = 0.35;
+    return g;
+  };
+  const colsW = [-53.1, -51.2, -49.3], colsE = [-44.7, -42.8, -40.9];
+  const rows = [-4.6, -7.1, -9.6, -12.1];
+  rows.forEach((rz, ri) => {
+    colsW.forEach((cx, ci) => grave(cx, rz, ri >= 2 || ci === 0, (ri + ci) % 3 === 0));
+    colsE.forEach((cx, ci) => grave(cx, rz, ri === 3, (ri * 2 + ci) % 4 === 1));
+  });
+  // sudut tertua barat laut di bawah beringin besar: makam paling tua berlumut
+  grave(-52.6, -12.6, true, true); grave(-50.7, -12.7, true, false);
+  // kendi air kecil di samping makam yang diziarahi + bakul bunga di jalur
+  const kendi = bucket('#a85f3a', 0.2, 0.34); kendi.position.set(-45.55, 0, -5.9); scene.add(kendi);
+  const kendi2 = bucket('#8a6a4a', 0.18, 0.3); kendi2.position.set(-48.45, 0, -8.4); scene.add(kendi2);
+  bakul(-46.2, -6.3);
+  // kamboja: batang bercabang, tajuk jarang, bunga putih-merah muda, kelopak jatuh
+  const kamboja = (x, z, s, seed) => {
+    const g = new THREE.Group(); g.position.set(x, 0, z); g.scale.setScalar(s); scene.add(g);
+    const r2 = seeded(seed);
+    cyl(0.14, 0.22, 1.7, mat('#8a7a66'), 0, 0.85, 0, g, 9);
+    for (let i = 0; i < 5; i++) {
+      const a = i * 1.26 + r2() * 0.5;
+      beamLocal(g, new THREE.Vector3(0, 1.55, 0),
+        new THREE.Vector3(Math.cos(a) * 1.15, 2.5 + r2() * 0.4, Math.sin(a) * 1.15), 0.07, mat('#8a7a66'));
+      const crown = sph(0.72, mat('#3c6b3a', { flatShading: true }),
+        Math.cos(a) * 1.3, 2.75 + r2() * 0.35, Math.sin(a) * 1.3, g, 10);
+      crown.scale.y = 0.62;
+      for (let j = 0; j < 6; j++)
+        sph(0.07, mat(j % 2 ? '#ffffff' : '#f2b8cc'),
+          Math.cos(a) * 1.3 + (r2() - 0.5) * 1.1, 2.85 + r2() * 0.4,
+          Math.sin(a) * 1.3 + (r2() - 0.5) * 1.1, g, 7).castShadow = false;
+    }
+    for (let i = 0; i < 12; i++) // bunga kamboja jatuh di tanah
+      sph(0.06, mat(i % 2 ? '#ffffff' : '#f2b8cc'),
+        (r2() - 0.5) * 3.2, 0.05, (r2() - 0.5) * 3.2, g, 7).scale.y = 0.35;
+    return g;
+  };
+  kamboja(-49.9, -3.5, 1.0, 501); kamboja(-48.6, -10.9, 1.15, 503);
+  kamboja(-41.8, -8.6, 0.95, 507); kamboja(-52.9, -5.2, 1.05, 509);
+  // beringin tua sudut barat laut: batang besar berakar gantung, tajuk lebar
+  const banyan = new THREE.Group(); banyan.position.set(-52.4, 0, -14.6); scene.add(banyan);
+  cyl(0.55, 0.85, 4.6, mat('#5d4a36'), 0, 2.3, 0, banyan, 12);
+  for (let i = 0; i < 7; i++) {
+    const a = i * 0.9;
+    beamLocal(banyan, new THREE.Vector3(Math.cos(a) * 0.5, 1.6, Math.sin(a) * 0.5),
+      new THREE.Vector3(Math.cos(a) * 1.5, 0, Math.sin(a) * 1.5), 0.09, mat('#5d4a36'));
+    beamLocal(banyan, new THREE.Vector3(0, 4.2, 0),
+      new THREE.Vector3(Math.cos(a) * 2.6, 5.6 + (i % 3) * 0.4, Math.sin(a) * 2.6), 0.13, mat('#5d4a36'));
+    const crown = sph(1.9, mat(i % 2 ? '#2f5c33' : '#38663a', { flatShading: true }),
+      Math.cos(a) * 2.9, 6.1 + (i % 3) * 0.45, Math.sin(a) * 2.9, banyan, 12);
+    crown.scale.y = 0.66;
+    cyl(0.025, 0.025, 2.6, mat('#6b563e'), Math.cos(a) * 2.4, 3.6, Math.sin(a) * 2.4, banyan, 6)
+      .castShadow = false; // akar gantung
+  }
+  const bTop = sph(2.4, mat('#2f5c33', { flatShading: true }), 0, 7.0, 0, banyan, 14);
+  bTop.scale.y = 0.62;
+  // bangku di jalur tengah + lampu taman hangat dekat gerbang
+  benchProp(scene, -45.7, -3.3, -Math.PI / 2, '#6e5636');
+  const lamp = streetLamp(-48.7, -2.9, 1);
+  lamp.rotation.y = Math.PI / 2; // lengan mengarah ke jalur makam (utara)
+  practicalLight(-48.7, 3.4, -3.9, 12, 11);
+  // pohon latar barat/utara + rumpun bambu penutup horizon, kabut di belakang
+  for (const [x, z, h, seed] of [[-56.5, -6, 7.5, 521], [-55.5, 3, 6.8, 523],
+                                 [-49, -16.5, 7.2, 527], [-42, -16, 6.6, 529], [-56, 10.5, 7.0, 531]]) {
+    const t = leafyTree(h, seed); t.position.set(x, 0, z); scene.add(t);
+  }
+  bambooCluster(-55.8, -11.5, 7, 541); bambooCluster(-55.2, 7.5, 6, 543);
+  const westMountain = mountain(150, 24, '#33475c');
+  westMountain.rotation.y = Math.PI / 2; westMountain.position.set(-98, 0, -4); scene.add(westMountain);
+  for (let i = 0; i < 7; i++) { // garis pohon jauh barat menutup horizon datar
+    const dt = leafyTree(7.5 + (i % 3), 551 + i * 7);
+    dt.position.set(-63 - (i % 2) * 4, 0, -20 + i * 6); scene.add(dt);
+  }
+  fogBank('#c3d2e4', 6, 20, 3.4, 0.3, 83, -57, 1.6, -7);
+  fogBank('#b7c7de', 5, 18, 3.0, 0.24, 89, -50, 1.5, -17.5);
+  fogBank('#c3d2e4', 4, 14, 2.6, 0.18, 97, -56.5, 1.4, 5);
+  // sapu lidi bersandar di bangku (dipakai Pak Wiryo di still medium)
+  const sapu = new THREE.Group(); sapu.position.set(-47.15, 0, -7.3); sapu.rotation.z = 0.62; scene.add(sapu);
+  cyl(0.032, 0.032, 1.85, mat('#a98a5f'), 0, 0.95, 0, sapu, 7);
+  const sapuHead = new THREE.Mesh(new THREE.ConeGeometry(0.3, 0.7, 10), mat('#c9a84c', { flatShading: true }));
+  sapuHead.position.y = 0.3; sapuHead.rotation.x = Math.PI; sapuHead.scale.z = 0.45;
+  sapuHead.castShadow = true; sapu.add(sapuHead);
+  return sapu;
+}
+
+
 // ================= GANG BARAT + RUMAH BU PAINEM + SUMUR TUA =================
 // Gang barat dari jalan utama (mulut di celah rumah Pak Hendra-Dimas,
 // pusat z=-0,6) membujur barat bersih ke sumur tua di ujung gang.
@@ -2904,7 +3168,7 @@ function sekolah() {
     { kind: 'generic', x: 7.15,  z: 24.8,  ry: -Math.PI / 2, wall: '#e4d8f2', roof: '#5e4a8a', seed: 53, scale: 1.36, lit: false },
   ];
   for (const cfg of KAMPUNG) kampungHouse(cfg);
-  posRonda(); gangJembatan(); musala(); rumahWiryo(); sungaiJembatan(); rumahKartoSawah(); gangBarat(); bengkel(); sekolah(); sawah(); keramba(); // pos -> musala -> jembatan -> gang barat -> bengkel -> sekolah -> sawah timur laut
+  posRonda(); gangJembatan(); musala(); rumahWiryo(); sungaiJembatan(); rumahKartoSawah(); gangBarat(); bengkel(); sekolah(); sawah(); keramba(); kebunPemakaman(); // pos -> musala -> jembatan -> gang barat -> bengkel -> sekolah -> sawah -> keramba -> kebun/pemakaman barat laut
   practicalLight(1.7, 3.6, 4.0, 13, 11);   // lampu teras rumah Kang Galih
   practicalLight(-7.6, 3.6, -6.2, 13, 11); // lampu teras rumah Pak Hendra
   // Pohon di belakang rumah / sudut halaman saja: tajuk tidak menjorok
@@ -3537,6 +3801,45 @@ const STILLS = [
       placeStill(galih, 'galih', 57.6, 11.05, { y: 0.54, expr: 'laugh', gazeX: 0.55, gazeY: 0.35,
         armR: [88, 55], elbowR: 28, lightWarm: 0.85 });
       placeStill(EXTRA.dimas, 'dimas', 51.1, 11.05, { y: 0.54, expr: 'laugh', pose: 'walk', gazeX: 0.45, gazeY: 0.3, lightWarm: 0.75 });
+    },
+  },
+
+  { // 38 wide setapak barat: kebun kiri, gerbang pemakaman + beringin, Galih datang dari sumur
+    cam: [-38.5, 9, 6.5], look: [-50, 0.5, -5], fov: 58, title: 'KEBUN DAN PEMAKAMAN',
+    draw() {
+      placeStill(galih, 'galih', -43.2, -0.6, { expr: 'smile', pose: 'walk', gazeX: 0.55, gazeY: 0.3, lightWarm: 0.75 });
+      placeStill(EXTRA.dimas, 'dimas', -44.6, 3.2, { expr: 'laugh', pose: 'walk', gazeX: 0.45, gazeY: 0.35, lightWarm: 0.8 });
+      placeStill(EXTRA.wiryo, 'wiryo', -47.0, -4.3, { expr: 'smile', gazeX: 0.4, gazeY: 0.55,
+        armR: [95, 118], elbowR: 14, armL: [-68, 138], elbowL: -22, lightWarm: 0.85 });
+    },
+  },
+  { // 39 medium jalur makam: Pak Wiryo menyapu, Bu Painem tabur bunga, Galih tiba di jalur batu
+    cam: [-39.8, 4.6, 1.8], look: [-47, 1.1, -6.8], fov: 52, title: 'ZIARAH JUMAT',
+    draw() {
+      placeStill(EXTRA.wiryo, 'wiryo', -47.6, -7.6, { expr: 'smile', lean: 0.07, gazeX: 0.5, gazeY: 0.65,
+        armR: [98, 122], elbowR: 12, armL: [-66, 142], elbowL: -20, lightWarm: 0.9 });
+      placeStill(EXTRA.painem, 'painem', -45.2, -5.6, { expr: 'smile', lean: 0.06, gazeX: 0.45, gazeY: 0.7,
+        armL: [-72, 128], elbowL: -30, armR: [126, 88], elbowR: 10, lightWarm: 0.9 });
+      placeStill(galih, 'galih', -46.8, -4.0, { expr: 'smile', pose: 'walk', gazeX: 0.4, gazeY: 0.4, lightWarm: 0.8 });
+    },
+  },
+  { // 40 close-up tabur bunga: tangan Bu Painem di atas gundukan, nisan + kelopak foreground
+    cam: [-41.9, 3.1, -1.4], look: [-46.2, 0.9, -5.4], fov: 46, title: 'TABUR BUNGA',
+    draw() {
+      placeStill(EXTRA.painem, 'painem', -45.35, -5.15, { expr: 'smile', lean: 0.08, gazeX: 0.5, gazeY: 0.75,
+        armL: [-72, 128], elbowL: -30, armR: [132, 80], elbowR: 8, lightWarm: 0.95 });
+      placeStill(galih, 'galih', -46.6, -3.3, { expr: 'smile', gazeX: 0.55, gazeY: 0.65, lightWarm: 0.85 });
+    },
+  },
+  { // 41 kebun pagi: Bu Sari petik cabai, Dimas main layangan di tepi kebun, Galih bawa bakul
+    cam: [-36.8, 6.8, 12.5], look: [-47, 1.4, 5.2], fov: 54, title: 'PANEN DI KEBUN',
+    draw() {
+      placeStill(sari, 'sari', -44.9, 5.6, { expr: 'happy', lean: 0.07, gazeX: 0.55, gazeY: 0.6,
+        armR: [112, 105], elbowR: 18, armL: [-64, 132], elbowL: -34, lightWarm: 0.95 });
+      placeStill(galih, 'galih', -45.2, 3.4, { expr: 'happy', gazeX: -0.5, gazeY: 0.3,
+        armL: [-72, 128], elbowL: -30, armR: [86, -60], elbowR: 28, lightWarm: 0.85 });
+      placeStill(EXTRA.dimas, 'dimas', -44.6, 7.9, { expr: 'laugh', gazeX: 0.3, gazeY: -0.55,
+        armR: [72, -105], elbowR: 14, lightWarm: 0.85 });
     },
   },
 ];

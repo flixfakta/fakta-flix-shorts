@@ -446,3 +446,37 @@ menabur ikan naik beriak, Bu Sari membeli ikan di jalan keramba
 Pak Darma menyambut Kang Galih + Dimas ikut. Proof 20 detik shot
 list warung sama (regresi); render GitHub Actions. Tersisa
 kebun/pemakaman.
+
+## Kebun + Pemakaman Desa Kemang (16 Des 2026) — TAHAP SET TERAKHIR
+Tahap pendukung terakhir denah: barat laut di belakang sumur tua,
+sudut paling tua kampung. Setapak tanah meneruskan plaza sumur ke
+barat (papan KE PEMAKAMAN + KE KEBUN di tepi plaza): kebun di sisi
+selatan setapak, pemakaman di sisi utara. Kebun: pagar bambu
+sejajar setapak + gerbang, bedengan cabai berbuah merah/kuning,
+singkong, rumpun pisang, pepaya berbuah, mangga, tumpukan kompos,
+gembor, bakul panen, bangku + caping tergantung, layangan Dimas.
+Pemakaman: pagar bambu + semak pagar keliling, gerbang selatan
+berpapan PEMAKAMAN DESA KEMANG dengan daun gerbang terbuka, jalur
+batu tengah di antara baris makam (tidak di atas makam), 26 makam
+gundukan tanah + nisan kepala/kaki (sebagian berlumut tua, sebagian
+baru, beberapa bertabur bunga), kendi air + bakul bunga di jalur,
+empat kamboja berbunga putih-merah muda dengan kelopak jatuh,
+beringin tua berakar gantung di sudut barat laut menaungi makam
+paling tua, bangku + lampu taman hangat dekat gerbang, sapu lidi.
+Nada hangat dan hormat: ziarah Jumat, Pak Wiryo menyapu, Bu Painem
+tabur bunga; Kang Galih datang lewat gang barat + sumur tua lalu
+setapak. Garis pohon + siluet gunung barat menutup horizon senja.
+Still 38-41 -> stills/pemakaman-01-wide-gerbang.jpg,
+pemakaman-02-ziarah-jumat.jpg, pemakaman-03-tabur-bunga.jpg,
+pemakaman-04-panen-kebun.jpg + stills/sheet-pemakaman.jpg
+(1080x1920): wide setapak gerbang papan nama beringin Galih datang
+Wiryo di dalam Dimas di kebun, medium ziarah Jumat Wiryo menyapu
+Painem tabur bunga Galih tiba di jalur batu, close-up tabur bunga
+tangan Painem di atas gundukan nisan + kelopak, panen kebun Bu Sari
+petik cabai Galih + bakul Dimas main layangan. Proof 20 detik shot
+list warung sama (regresi); render GitHub Actions.
+SEMUA TAHAP SET DESA KEMANG SELESAI: warung, rumah warga segaris,
+pos ronda + kentongan, musala + rumah Pak Wiryo, jembatan + sungai
++ rumah Pak Karto, gang barat + rumah Bu Painem + sumur tua,
+bengkel + rumah Mas Dedi, sekolah SDN Desa Kemang + rumah Bu Tini,
+sawah + saung Pak Karto, keramba Pak Darma, kebun + pemakaman.
