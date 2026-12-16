@@ -63,10 +63,22 @@ function face4(g, expr, cx, cy, o = {}) {
     else g.arc(cx, my + r * 0.75 + dy, r, 1.18 * Math.PI, 1.82 * Math.PI);
     g.strokeStyle = INK; g.lineWidth = 13; g.lineCap = 'round'; g.stroke();
   };
+  // Air mata 'sad' halus (revisi prioritas 17 Des): garis tipis-pendek +
+  // tetesan kecil transparan, bukan ikon dua garis besar. o.tear 0..1
+  // mengendalikan ukuran/opacity (0 = tanpa air mata, 1 = paling jelas,
+  // tetap lebih kecil dari versi lama); default 0.45.
   const tears = () => {
+    const tear = Math.max(0, Math.min(1, o.tear ?? 0.45));
+    const s = 0.35 + 0.65 * tear;            // skala ukuran
+    const alpha = (0.35 + 0.5 * tear).toFixed(2);
     for (const sx of [-1, 1]) {
-      line(g, [[cx + sx * ex + gx * 0.5, ey + 30], [cx + sx * (ex + 6), ey + 96]], 11, '#4aa8dd');
-      ell(g, cx + sx * (ex + 8), ey + 114, 13, 18, '#79c4ec', 5);
+      if (tear > 0) {
+        const y0 = ey + 34, y1 = ey + 34 + 44 * s;
+        line(g, [[cx + sx * ex + gx * 0.5, y0], [cx + sx * (ex + 4 * s), y1]],
+             6.5 * s, `rgba(74,168,221,${alpha})`);
+        ell(g, cx + sx * (ex + 5 * s), y1 + 11 * s, 7.5 * s, 10.5 * s,
+            `rgba(121,196,236,${alpha})`);
+      }
       dot(cx + sx * ex);
     }
   };
