@@ -994,7 +994,7 @@ function subtitle(segments) {
 // ================= 7 SHOT (20 detik, durasi tidak seragam) =================
 // Komposisi diketatkan (prioritas 1 bedah kualitas): kamera lebih dekat dan
 // rendah, tanah kosong dipotong, close-up benar-benar wajah/bahu.
-const WIDE = { cam: [-3.4, 3.6, 19.5], look: [-0.5, 2.8, -6], fov: 55 }; // koridor jalan bersih tengah-kiri memanjang, warung kanan, rumah segaris kedua sisi
+const WIDE = { cam: [-3.4, 6.2, 20.5], look: [-0.5, 2.4, -6], fov: 55 }; // koridor jalan bersih tengah-kiri memanjang, warung kanan, rumah segaris kedua sisi
 const SHOTS = [
   { t0: 0, t1: 3, name: 'wide-kosong', ...WIDE,
     sub: [['Jumat pagi,', '#ffd21f'], ['warung Bu Sari baru buka.']] },
