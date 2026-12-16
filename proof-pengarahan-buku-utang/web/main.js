@@ -539,6 +539,21 @@ function kampungHouse(cfg) {
     namaP.position.set(1.7, 1.12, 5.24);
     namaP.material = new THREE.MeshBasicMaterial({ map: namaP.material.map }); g.add(namaP);
     for (let i = 0; i < 3; i++) localPot(g, 2.3 + i * 0.55, 4.72, 0.75, 121 + i * 4);
+  } else if (kind === 'dedi') {
+    benchProp(g, 1.35, 3.8, 0, '#4a5a63');
+    // helm montir di bangku + kotak perkakas + ban cadangan tersandar teras
+    const helm = sph(0.3, mat('#c63a2e'), 0.95, 0.66, 3.8, g, 14); helm.scale.y = 0.78;
+    box(0.62, 0.1, 0.44, mat('#26303a'), 0.95, 0.56, 3.8, g);
+    box(0.78, 0.36, 0.42, mat('#37474f'), 1.95, 0.2, 4.15, g);   // toolbox di teras
+    box(0.5, 0.07, 0.09, mat('#e8762a'), 1.95, 0.43, 4.15, g);
+    const spare = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.15, 10, 22), mat('#22262a'));
+    spare.position.set(-2.55, 0.46, 4.35); spare.rotation.set(0.12, 0.35, 0);
+    spare.castShadow = spare.receiveShadow = true; g.add(spare);
+    cyl(0.09, 0.11, 0.42, mat('#8a3324'), -0.55, 0.21, 4.3, g, 10); // jeriken oli kecil
+    const namaD = signBoard(['MAS DEDI'], 1.25, 0.42, '#37474f', '#ffd9a0');
+    namaD.position.set(1.7, 1.12, 5.24);
+    namaD.material = new THREE.MeshBasicMaterial({ map: namaD.material.map }); g.add(namaD);
+    for (let i = 0; i < 3; i++) localPot(g, 2.35 + i * 0.5, 4.72, 0.72, 301 + i * 4);
   } else {
     benchProp(g, 1.35, 3.8, (seed % 5 - 2) * 0.06);
     if (seed % 2) { const bk3 = bucket('#37474f', 0.3, 0.46); bk3.position.set(-0.6, 0, 4.3); g.add(bk3); }
@@ -1501,6 +1516,369 @@ function gangBarat() {
   return g;
 }
 
+// ================= BENGKEL + RUMAH MAS DEDI (ujung selatan kampung) =================
+// Denah terkunci: bengkel sisi BARAT jalan ujung selatan (plot barat
+// berikutnya setelah rumah generik merah muda z=16,5 -> pusat z=26,5),
+// rumah Mas Dedi sisi TIMUR seberang jalan (plot timur berikutnya setelah
+// rumah generik ungu z=24,8 -> pusat z=34,8). Bengkel muka terbuka
+// menghadap timur ke jalan, fasad sejajar garis pagar barat x=-6,15,
+// gerbang lebar di pagar untuk motor masuk; koridor jalan tetap bersih.
+// Ciri denah: atap seng lebar miring, ban bekas bertumpuk, motor dibongkar,
+// kompresor, papan "BENGKEL — TAMBAL BAN", lampu neon putih dingin
+// satu-satunya di kampung (+ lampu gantung hangat di dalam).
+function beamLocal(parent, a, b, r, m) {
+  const dir = new THREE.Vector3().subVectors(b, a);
+  const len = dir.length();
+  const c = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 8), m);
+  c.position.copy(a).addScaledVector(dir, 0.5);
+  c.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+  c.castShadow = c.receiveShadow = true; parent.add(c); return c;
+}
+function motorcycle() {
+  // motor bebek dibongkar di stand tengah: sumbu memanjang z (depan utara),
+  // profil samping terbaca dari jalan (timur). Origin di tanah tengah motor.
+  const g = new THREE.Group();
+  const tire = mat('#22262a'), chrome = mat('#aab3ba'), darkMetal = mat('#37474f');
+  const bodyRed = mat('#b83a2e'), seatM = mat('#2c2620');
+  const wheel = (z, r) => {
+    const w = new THREE.Group(); w.position.set(0, r, z); g.add(w);
+    const t = new THREE.Mesh(new THREE.TorusGeometry(r - 0.09, 0.095, 10, 28), tire);
+    t.rotation.y = Math.PI / 2; t.castShadow = t.receiveShadow = true; w.add(t);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(r - 0.2, 0.035, 8, 24), chrome);
+    rim.rotation.y = Math.PI / 2; rim.castShadow = true; w.add(rim);
+    for (let i = 0; i < 6; i++) {
+      const sp = cyl(0.016, 0.016, (r - 0.2) * 2, chrome, 0, 0, 0, w, 5);
+      sp.rotation.x = i * Math.PI / 6; sp.castShadow = false;
+    }
+    cyl(0.09, 0.09, 0.16, darkMetal, 0, 0, 0, w, 10).rotation.z = Math.PI / 2; // hub
+    return w;
+  };
+  wheel(-0.82, 0.54);                       // roda depan menapak
+  const rear = wheel(0.84, 0.54); rear.position.y = 0.62; // roda belakang terangkat stand
+  // rangka + bodi bebek: dek kaki, tameng depan, jok panjang, tangki
+  beamLocal(g, new THREE.Vector3(0, 0.52, -0.72), new THREE.Vector3(0, 1.06, -0.52), 0.055, darkMetal); // fork
+  beamLocal(g, new THREE.Vector3(0.09, 0.54, -0.82), new THREE.Vector3(0.09, 1.04, -0.55), 0.04, chrome);
+  beamLocal(g, new THREE.Vector3(-0.09, 0.54, -0.82), new THREE.Vector3(-0.09, 1.04, -0.55), 0.04, chrome);
+  const shield = box(0.42, 0.78, 0.16, bodyRed, 0, 0.86, -0.56, g); shield.rotation.x = 0.32; // tameng kaki
+  box(0.46, 0.1, 0.62, darkMetal, 0, 0.42, -0.12, g);              // dek kaki
+  const tank = sph(0.3, bodyRed, 0, 0.92, 0.08, g, 14); tank.scale.set(0.72, 0.62, 1.5);
+  const seat = box(0.44, 0.16, 1.05, seatM, 0, 1.04, 0.52, g); seat.rotation.x = -0.05;
+  box(0.4, 0.34, 0.72, bodyRed, 0, 0.78, 0.62, g);                 // bodi belakang
+  const fenderF = box(0.3, 0.07, 0.72, bodyRed, 0, 1.1, -0.82, g); fenderF.rotation.x = 0.18;
+  const fenderR = box(0.32, 0.07, 0.66, bodyRed, 0, 1.22, 0.86, g); fenderR.rotation.x = -0.28;
+  // mesin terbuka sisi timur: blok, sirip, bak kopling bundar + baut
+  box(0.52, 0.52, 0.66, mat('#6b7078'), 0, 0.52, 0.18, g);
+  for (let i = 0; i < 4; i++) box(0.56, 0.045, 0.6, mat('#4c5258'), 0, 0.36 + i * 0.12, 0.18, g).castShadow = false;
+  cyl(0.21, 0.21, 0.1, mat('#8b9299'), 0.29, 0.52, 0.2, g, 18).rotation.z = Math.PI / 2; // bak kopling
+  cyl(0.07, 0.07, 0.13, mat('#d9a441'), 0.32, 0.52, 0.2, g, 10).rotation.z = Math.PI / 2; // baut tengah
+  for (let i = 0; i < 6; i++) {
+    const a = i * Math.PI / 3;
+    cyl(0.028, 0.028, 0.12, darkMetal, 0.32, 0.52 + Math.sin(a) * 0.155, 0.2 + Math.cos(a) * 0.155, g, 7)
+      .rotation.z = Math.PI / 2;
+  }
+  // knalpot chrome sisi timur + leher pipa dari mesin
+  beamLocal(g, new THREE.Vector3(0.2, 0.42, -0.05), new THREE.Vector3(0.3, 0.34, 0.42), 0.055, chrome);
+  const muff = cyl(0.11, 0.13, 0.78, chrome, 0.31, 0.42, 0.78, g, 14); muff.rotation.x = Math.PI / 2 - 0.1;
+  cyl(0.07, 0.07, 0.06, mat('#22262a'), 0.31, 0.46, 1.18, g, 12).rotation.x = Math.PI / 2;
+  // rantai + lengan ayun ke roda belakang terangkat
+  beamLocal(g, new THREE.Vector3(0.16, 0.5, 0.3), new THREE.Vector3(0.16, 0.62, 0.84), 0.045, darkMetal);
+  beamLocal(g, new THREE.Vector3(-0.16, 0.5, 0.3), new THREE.Vector3(-0.16, 0.62, 0.84), 0.045, darkMetal);
+  const chain = box(0.05, 0.07, 0.62, mat('#2c2620'), 0.2, 0.58, 0.56, g); chain.rotation.x = 0.1;
+  // setang + spion + lampu depan
+  beamLocal(g, new THREE.Vector3(0, 1.06, -0.52), new THREE.Vector3(0, 1.28, -0.44), 0.045, darkMetal);
+  const bar = cyl(0.035, 0.035, 0.78, chrome, 0, 1.3, -0.43, g, 8); bar.rotation.z = Math.PI / 2;
+  for (const sx of [-0.36, 0.36]) {
+    cyl(0.045, 0.045, 0.2, seatM, sx, 1.3, -0.43, g, 8).rotation.z = Math.PI / 2; // grip
+    beamLocal(g, new THREE.Vector3(sx * 0.8, 1.32, -0.43), new THREE.Vector3(sx, 1.52, -0.47), 0.02, chrome);
+    const mir = sph(0.1, chrome, sx, 1.56, -0.47, g, 12); mir.scale.set(1.25, 0.85, 0.35);
+  }
+  cyl(0.14, 0.16, 0.18, darkMetal, 0, 1.14, -0.6, g, 14).rotation.x = Math.PI / 2;
+  const lampGlass = new THREE.Mesh(new THREE.CircleGeometry(0.125, 18),
+    new THREE.MeshBasicMaterial({ color: '#ffe9b8' }));
+  lampGlass.position.set(0, 1.14, -0.7); lampGlass.rotation.y = Math.PI; g.add(lampGlass);
+  // rak belakang + plat nomor
+  box(0.44, 0.05, 0.4, darkMetal, 0, 1.16, 1.08, g);
+  const plate = signBoard(['B 4217 KD'], 0.46, 0.2, '#1c1e26', '#ffffff');
+  plate.position.set(0, 0.94, 1.24); plate.rotation.x = 0.2; g.add(plate);
+  // stand tengah turun: dua kaki + palang, roda belakang terangkat jelas
+  for (const sx of [-0.2, 0.2]) {
+    beamLocal(g, new THREE.Vector3(sx, 0.42, 0.34), new THREE.Vector3(sx, 0.02, 0.58), 0.04, darkMetal);
+    box(0.16, 0.05, 0.3, darkMetal, sx, 0.025, 0.62, g);
+  }
+  beamLocal(g, new THREE.Vector3(-0.2, 0.16, 0.5), new THREE.Vector3(0.2, 0.16, 0.5), 0.035, darkMetal);
+  return g;
+}
+function wrenchProp(scale = 1) {
+  const g = new THREE.Group();
+  const steel = mat('#c9cdd2');
+  const handle = box(0.09, 0.62, 0.045, steel, 0, 0, 0, g);
+  const head = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.045, 8, 18, 4.4), steel);
+  head.position.y = 0.38; head.rotation.z = 2.2; head.castShadow = true; g.add(head);
+  const tail = new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.04, 8, 18), steel);
+  tail.position.y = -0.36; tail.castShadow = true; g.add(tail);
+  g.scale.setScalar(scale);
+  return g;
+}
+function bengkel() {
+  // tanah halaman selatan kedua sisi jalan (lanjutan strip kampung)
+  for (const [cx, w] of [[-11.4, 10.5], [6.1, 11.9]]) {
+    const strip = new THREE.Mesh(new THREE.BoxGeometry(w, 0.08, 22),
+      new THREE.MeshLambertMaterial({ map: yardTex }));
+    strip.position.set(cx, -0.015, 39.5); strip.receiveShadow = true; scene.add(strip);
+  }
+  for (const sx of [-5.82, -0.18]) { // bahu jalan lanjutan selatan, koridor tetap bersih
+    const sh = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.07, 14),
+      new THREE.MeshLambertMaterial({ map: yardTex }));
+    sh.position.set(sx, 0.0, 44); sh.receiveShadow = true; scene.add(sh);
+  }
+  for (const ex of [-5.6, -0.4])
+    box(0.1, 0.035, 14, mat('#cbb590'), ex, 0.065, 44, scene).castShadow = false;
+  const g = new THREE.Group(); g.position.set(-11.9, 0, 26.5); scene.add(g);
+  const wallM = mat('#99876c'), trimM = mat('#37474f'), woodDark = mat('#5d4326');
+  // lantai semen bengkel + pelataran sampai pagar, noda oli
+  const floorTex = localTex(512, 512, (gg) => {
+    gg.fillStyle = '#7a7d80'; gg.fillRect(0, 0, 512, 512);
+    const rnd = seeded(7331);
+    for (let i = 0; i < 3600; i++) {
+      gg.fillStyle = `rgba(${86 + rnd() * 60 | 0},${88 + rnd() * 56 | 0},${84 + rnd() * 48 | 0},${0.25 + rnd() * 0.4})`;
+      gg.fillRect(rnd() * 512, rnd() * 512, 2 + rnd() * 6, 2 + rnd() * 5);
+    }
+    gg.strokeStyle = 'rgba(52,54,56,.8)'; gg.lineWidth = 5;
+    gg.beginPath(); gg.moveTo(256, 0); gg.lineTo(256, 512); gg.stroke();
+    gg.beginPath(); gg.moveTo(0, 256); gg.lineTo(512, 256); gg.stroke();
+    for (let i = 0; i < 26; i++) { // noda oli
+      gg.fillStyle = `rgba(24,22,20,${0.2 + rnd() * 0.4})`;
+      gg.beginPath(); gg.ellipse(rnd() * 512, rnd() * 512, 12 + rnd() * 52, 7 + rnd() * 26, rnd() * 3, 0, 7); gg.fill();
+    }
+    for (let i = 0; i < 40; i++) { // bekas ban
+      gg.strokeStyle = `rgba(34,34,36,${0.14 + rnd() * 0.2})`; gg.lineWidth = 7 + rnd() * 7;
+      const x = rnd() * 512, y = rnd() * 512;
+      gg.beginPath(); gg.moveTo(x, y); gg.quadraticCurveTo(x + 60 - rnd() * 120, y + 40, x + 30 - rnd() * 60, y + 110); gg.stroke();
+    }
+  }, 2, 2);
+  const floor = new THREE.Mesh(new THREE.BoxGeometry(9.3, 0.12, 9.4),
+    new THREE.MeshLambertMaterial({ map: floorTex }));
+  floor.position.set(1.05, 0.03, 0); floor.receiveShadow = true; g.add(floor);
+  // dinding belakang (barat) + dinding samping utara/selatan, muka timur terbuka
+  box(0.28, 4.5, 8.7, wallM, -3.35, 2.25, 0, g);
+  box(0.34, 0.9, 8.76, trimM, -3.35, 0.45, 0, g);                    // lis bawah gelap
+  for (const sz of [-4.28, 4.28]) {
+    box(6.7, 4.35, 0.26, wallM, -0.05, 2.17, sz, g);
+    box(6.76, 0.9, 0.32, trimM, -0.05, 0.45, sz, g);
+  }
+  // jendela kecil dinding utara menyala neon dari dalam
+  const winGlow = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.95),
+    new THREE.MeshBasicMaterial({ color: '#dff2ff' }));
+  winGlow.position.set(-0.6, 2.9, -4.43); winGlow.rotation.y = Math.PI; g.add(winGlow);
+  box(1.66, 1.11, 0.08, trimM, -0.6, 2.9, -4.4, g);
+  // tiang muka + balok melintang + rangka atap seng miring satu arah
+  for (const pz of [-4.05, 4.05]) {
+    box(0.3, 4.15, 0.3, trimM, 3.15, 2.07, pz, g);
+    box(0.44, 0.3, 0.44, mat('#6b7078'), 3.15, 0.15, pz, g);
+  }
+  box(0.3, 0.34, 8.7, trimM, 3.15, 4.22, 0, g);                      // balok muka
+  for (const rz of [-3.2, -1.6, 0, 1.6, 3.2]) {                     // kasau terlihat dari bawah
+    const rafter = box(7.7, 0.14, 0.16, woodDark, -0.1, 4.78, rz, g);
+    rafter.rotation.z = -0.155;
+  }
+  const seng = new THREE.MeshLambertMaterial({ map: sengTex });
+  const roof = box(8.1, 0.13, 9.7, seng, -0.15, 4.95, 0, g);
+  roof.rotation.z = -0.155;                                          // eaves timur rendah menaungi muka
+  box(0.16, 0.24, 9.7, mat('#5f6a71'), 3.82, 4.32, 0, g);            // lisplang eaves timur
+  box(0.16, 0.24, 9.7, mat('#5f6a71'), -4.1, 5.56, 0, g);            // lisplang barat tinggi
+  for (const sz of [-4.82, 4.82]) {                                  // lisplang samping mengikuti miring
+    const side = box(8.1, 0.2, 0.14, mat('#5f6a71'), -0.15, 4.88, sz, g);
+    side.rotation.z = -0.155;
+  }
+  // papan nama besar di fasad, menghadap jalan (timur), terbaca dari HP
+  const signTex = localTex(1024, 256, (gg) => {
+    gg.fillStyle = '#1f3a4a'; gg.fillRect(0, 0, 1024, 256);
+    gg.strokeStyle = '#e8762a'; gg.lineWidth = 14; gg.strokeRect(16, 16, 992, 224);
+    gg.fillStyle = '#fff6dc'; gg.textAlign = 'center'; gg.textBaseline = 'middle';
+    gg.font = '900 104px Arial'; gg.fillText('BENGKEL DEDI', 512, 92);
+    gg.fillStyle = '#ffd9a0'; gg.font = '800 58px Arial';
+    gg.fillText('TAMBAL BAN • SERVIS MOTOR', 512, 196);
+  });
+  const sign = new THREE.Mesh(new THREE.PlaneGeometry(6.6, 1.65),
+    new THREE.MeshBasicMaterial({ map: signTex }));
+  sign.position.set(3.42, 5.05, 0); sign.rotation.y = Math.PI / 2; g.add(sign);
+  box(0.1, 1.8, 6.8, trimM, 3.34, 5.05, 0, g);
+  for (const pz of [-2.6, 2.6]) cyl(0.05, 0.05, 0.85, trimM, 3.3, 4.42, pz, g, 7); // penyangga papan
+  // lampu neon putih dingin di bawah balok muka (satu-satunya cahaya dingin)
+  const neon = cyl(0.045, 0.045, 6.2, new THREE.MeshBasicMaterial({ color: '#eaf6ff' }), 3.3, 3.98, 0, g, 10);
+  neon.rotation.x = Math.PI / 2; neon.castShadow = false;
+  box(0.16, 0.09, 6.4, mat('#cfd6da'), 3.3, 4.08, 0, g);
+  const neonGlow = fogPuff('#cfe8ff', 7.5, 2.6, 0.34);
+  neonGlow.position.set(3.7, 3.9, 0); g.add(neonGlow);
+  const neonLight = new THREE.PointLight('#dff2ff', 34, 19, 1.9);
+  neonLight.position.set(3.9, 3.7, 0); g.add(neonLight);
+  // lampu gantung hangat di dalam bengkel
+  cyl(0.025, 0.025, 0.9, mat('#2e3a42'), -1.3, 4.35, -1.9, g, 6);
+  const shade = new THREE.Mesh(new THREE.ConeGeometry(0.46, 0.36, 14), mat('#37474f'));
+  shade.position.set(-1.3, 3.88, -1.9); shade.castShadow = true; g.add(shade);
+  sph(0.16, new THREE.MeshBasicMaterial({ color: '#ffe2a0' }), -1.3, 3.72, -1.9, g, 12).castShadow = false;
+  const warmGlow = fogPuff('#ffb45e', 3.6, 3.6, 0.42);
+  warmGlow.position.set(-1.3, 3.72, -1.8); g.add(warmGlow);
+  const warmLight = new THREE.PointLight('#ffb45e', 20, 14, 1.9);
+  warmLight.position.set(-1.3, 3.6, -1.8); g.add(warmLight);
+
+  // ---- motor dibongkar di stand, dekat muka terbuka ----
+  const moto = motorcycle(); moto.position.set(1.95, 0.09, -1.15); moto.rotation.y = 0.55; g.add(moto);
+  puddle(-9.35, 26.15, 0.85, 0.6);                                   // genangan oli/bensin di bawah mesin
+  // kunci pas menempel baut bak kopling (tangan Mas Dedi menyusul di still)
+  const wrench = wrenchProp(0.72);
+  wrench.position.set(2.58, 0.62, -1.02); wrench.rotation.set(0.2, Math.PI / 2, 0.85); g.add(wrench);
+  // bak oli bekas + lap + toolbox terbuka di lantai dekat motor
+  cyl(0.34, 0.26, 0.2, mat('#2c2620'), 2.75, 0.19, 0.15, g, 14);
+  cyl(0.3, 0.3, 0.04, mat('#17140f'), 2.75, 0.3, 0.15, g, 14).castShadow = false;
+  const rag = box(0.62, 0.07, 0.46, mat('#7d8a94'), 2.5, 0.13, -2.35, g); rag.rotation.y = 0.4;
+  box(0.85, 0.34, 0.46, mat('#c0392b'), 1.15, 0.26, 0.85, g);        // toolbox merah
+  box(0.85, 0.08, 0.46, mat('#96281b'), 1.15, 0.47, 0.62, g).rotation.x = -0.7; // tutup terbuka
+  box(0.45, 0.07, 0.08, mat('#26303a'), 1.15, 0.5, 0.85, g);
+  const w2 = wrenchProp(0.8); w2.position.set(0.85, 0.55, 0.85); w2.rotation.set(Math.PI / 2, 0, 0.5); g.add(w2);
+  const w3 = wrenchProp(0.65); w3.position.set(1.45, 0.55, 0.8); w3.rotation.set(Math.PI / 2, 0, -0.7); g.add(w3);
+
+  // ---- papan alat di dinding belakang: kunci pas/obeng tergantung rapi ----
+  const boardTex = localTex(512, 384, (gg) => {
+    gg.fillStyle = '#4a3a28'; gg.fillRect(0, 0, 512, 384);
+    const rnd = seeded(551);
+    for (let x = 24; x < 512; x += 48) for (let y = 24; y < 384; y += 48) {
+      gg.fillStyle = 'rgba(20,14,8,.85)'; gg.beginPath(); gg.arc(x, y, 5, 0, 7); gg.fill();
+    }
+    gg.fillStyle = '#ffd9a0'; gg.font = '900 40px Arial'; gg.textAlign = 'center';
+    gg.fillText('PERALATAN', 256, 52);
+    for (let i = 0; i < 8; i++) { // siluet kunci pas dua baris
+      const x = 64 + (i % 4) * 128, y = i < 4 ? 150 : 285;
+      gg.strokeStyle = '#d7dde2'; gg.lineWidth = 17; gg.lineCap = 'round';
+      gg.beginPath(); gg.moveTo(x, y - 52); gg.lineTo(x, y + 52); gg.stroke();
+      gg.lineWidth = 13; gg.beginPath(); gg.arc(x, y - 66, 24, 0.6, 5.2); gg.stroke();
+      gg.beginPath(); gg.arc(x, y + 66, 18, 0, 7); gg.stroke();
+    }
+    for (let i = 0; i < 3; i++) { // obeng gagang warna
+      const x = 128 + i * 128;
+      gg.strokeStyle = ['#e8762a', '#3a7bd5', '#c62828'][i]; gg.lineWidth = 24;
+      gg.beginPath(); gg.moveTo(x, 205); gg.lineTo(x, 248); gg.stroke();
+    }
+  });
+  const board = new THREE.Mesh(new THREE.PlaneGeometry(3.1, 2.32),
+    new THREE.MeshLambertMaterial({ map: boardTex }));
+  board.position.set(-3.16, 2.45, -1.7); board.rotation.y = Math.PI / 2; g.add(board);
+  box(0.09, 2.48, 3.26, woodDark, -3.22, 2.45, -1.7, g);
+  // kalender + poster oli di dinding belakang selatan papan alat
+  const cal = signBoard(['2026', 'DESEMBER'], 0.85, 1.1, '#f4ead2', '#8a3324');
+  cal.position.set(-3.16, 2.6, 1.15); cal.rotation.y = Math.PI / 2;
+  cal.material = new THREE.MeshBasicMaterial({ map: cal.material.map }); g.add(cal);
+  const poster = signBoard(['OLI MESIN', 'GANTI TIAP', '2000 KM'], 1.15, 1.45, '#e8762a', '#1f3a4a');
+  poster.position.set(-3.16, 2.45, 2.75); poster.rotation.y = Math.PI / 2;
+  poster.material = new THREE.MeshBasicMaterial({ map: poster.material.map }); g.add(poster);
+  // rak suku cadang dinding utara: botol oli, ban dalam, kotak busi
+  const shelf = new THREE.Group(); shelf.position.set(-0.7, 0, -3.95); g.add(shelf);
+  for (const lx of [-1.7, 1.7]) box(0.12, 2.5, 0.55, trimM, lx, 1.25, 0, shelf);
+  for (const sy of [0.45, 1.3, 2.15]) box(3.6, 0.09, 0.6, woodDark, 0, sy, 0, shelf);
+  const oilCols = ['#e8762a', '#2e6db8', '#c62828', '#3f6d45', '#f2c21b', '#37474f'];
+  for (let i = 0; i < 6; i++) { // botol oli baris atas
+    const bx = -1.45 + i * 0.58;
+    box(0.34, 0.62, 0.3, mat(oilCols[i]), bx, 2.51, 0, shelf);
+    cyl(0.07, 0.07, 0.16, mat('#26303a'), bx + 0.08, 2.9, 0, shelf, 8);
+    box(0.3, 0.3, 0.03, mat('#f4ead2'), bx, 2.48, 0.17, shelf).castShadow = false;
+  }
+  for (let i = 0; i < 4; i++) { // kotak suku cadang baris tengah
+    box(0.62, 0.52, 0.44, mat(['#b98d5f', '#8a6a42', '#a98a5f', '#7d7462'][i]),
+      -1.3 + i * 0.88, 1.61, 0, shelf).rotation.y = (i % 2 ? 0.08 : -0.06);
+  }
+  for (let i = 0; i < 3; i++) { // ban dalam terlipat + jeriken baris bawah
+    const tube = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.11, 9, 20), mat('#2c2f33'));
+    tube.position.set(-1.25 + i * 0.85, 0.82, 0.05); tube.rotation.x = 0.25;
+    tube.castShadow = true; shelf.add(tube);
+  }
+  box(0.52, 0.72, 0.36, mat('#2e6db8'), 1.45, 0.86, 0, shelf);
+  box(0.4, 0.1, 0.12, mat('#2e6db8'), 1.45, 1.28, 0, shelf);
+  // meja kerja dinding selatan: ragum, lampu meja, suku cadang, lap
+  const bench = new THREE.Group(); bench.position.set(-0.9, 0, 3.85); g.add(bench);
+  box(3.6, 0.14, 0.85, new THREE.MeshLambertMaterial({ map: tableTex }), 0, 1.02, 0, bench);
+  for (const [lx, lz] of [[-1.65, -0.32], [1.65, -0.32], [-1.65, 0.32], [1.65, 0.32]])
+    box(0.13, 0.96, 0.13, trimM, lx, 0.48, lz, bench);
+  box(3.3, 0.09, 0.7, woodDark, 0, 0.32, 0, bench);
+  box(0.5, 0.42, 0.4, mat('#2e5aa8'), -1.35, 1.3, -0.1, bench);      // ragum
+  box(0.56, 0.16, 0.16, mat('#6b7078'), -1.35, 1.58, -0.1, bench);
+  const viseBar = cyl(0.03, 0.03, 0.72, mat('#c9cdd2'), -1.35, 1.42, 0.18, bench, 7);
+  viseBar.rotation.x = Math.PI / 2;
+  const gear = cyl(0.3, 0.3, 0.12, mat('#8b9299'), -0.35, 1.15, 0.05, bench, 12); // gir di meja
+  for (let i = 0; i < 8; i++) {
+    const a = i * Math.PI / 4;
+    box(0.13, 0.12, 0.13, mat('#6b7078'), -0.35 + Math.cos(a) * 0.33, 1.15, 0.05 + Math.sin(a) * 0.33, bench);
+  }
+  cyl(0.16, 0.19, 0.5, mat('#37474f'), 0.55, 1.34, -0.15, bench, 12); // aki motor
+  box(0.34, 0.1, 0.4, mat('#c62828'), 0.55, 1.64, -0.15, bench);
+  const benchRag = box(0.66, 0.07, 0.48, mat('#5d7a94'), 1.35, 1.12, 0.08, bench); benchRag.rotation.y = -0.3;
+  const wBench = wrenchProp(0.9); wBench.position.set(0.05, 1.16, 0.22);
+  wBench.rotation.set(Math.PI / 2, 0, 0.9); bench.add(wBench);
+  for (const [bx, bc] of [[-1.2, '#e8762a'], [-0.4, '#2e6db8'], [0.5, '#c62828']]) // oli di kolong meja
+    box(0.4, 0.62, 0.34, mat(bc), bx, 0.68, 0, bench);
+  // kompresor sudut selatan dalam: tangki horizontal, motor, selang ke motor
+  const comp = new THREE.Group(); comp.position.set(2.35, 0, 3.45); comp.rotation.y = 0.25; g.add(comp);
+  const tankC = cyl(0.42, 0.42, 1.5, mat('#2e6db8'), 0, 0.55, 0, comp, 18); tankC.rotation.z = Math.PI / 2;
+  for (const lx of [-0.55, 0.55]) box(0.14, 0.34, 0.6, trimM, lx, 0.17, 0, comp);
+  box(0.62, 0.5, 0.52, mat('#37474f'), -0.25, 1.2, 0, comp);         // motor kompresor
+  cyl(0.2, 0.2, 0.34, mat('#6b7078'), 0.42, 1.22, 0, comp, 14).rotation.z = Math.PI / 2;
+  cyl(0.09, 0.09, 0.05, mat('#f4ead2'), 0.78, 0.95, 0.3, comp, 12).rotation.x = Math.PI / 2; // meteran
+  const hose = new THREE.Mesh(new THREE.TorusGeometry(0.52, 0.045, 8, 26), mat('#c62828'));
+  hose.position.set(1.55, 0.14, 2.2); hose.rotation.x = Math.PI / 2; hose.castShadow = true; g.add(hose);
+  beamLocal(g, new THREE.Vector3(2.2, 0.75, 3.2), new THREE.Vector3(1.7, 0.16, 2.45), 0.04, mat('#c62828'));
+  // tumpukan ban bekas sudut utara pelataran + ban tersandar dinding
+  const tireStack = (x, z, n, r = 0.52) => {
+    for (let i = 0; i < n; i++) {
+      const t = new THREE.Mesh(new THREE.TorusGeometry(r - 0.14, 0.15, 10, 24), mat('#22262a'));
+      t.position.set(x + (i % 2 ? 0.05 : -0.04), 0.24 + i * 0.29, z + (i % 3 - 1) * 0.04);
+      t.rotation.x = Math.PI / 2; t.castShadow = t.receiveShadow = true; g.add(t);
+    }
+  };
+  tireStack(4.35, -3.55, 4); tireStack(4.5, -2.35, 3, 0.46);
+  const leanTire = new THREE.Mesh(new THREE.TorusGeometry(0.4, 0.15, 10, 24), mat('#2c2f33'));
+  leanTire.position.set(3.55, 0.55, 3.95); leanTire.rotation.set(0.18, 0.5, 0);
+  leanTire.castShadow = true; g.add(leanTire);
+  // drum oli sudut selatan pelataran + ember + jeriken
+  const drum = cyl(0.42, 0.42, 1.15, mat('#2e5a7a'), 4.55, 0.66, 3.55, g, 18);
+  for (const dy of [0.32, 0.68, 1.04]) {
+    const rib = new THREE.Mesh(new THREE.TorusGeometry(0.43, 0.03, 8, 22), mat('#244a66'));
+    rib.position.set(4.55, dy, 3.55); rib.rotation.x = Math.PI / 2; rib.castShadow = true; g.add(rib);
+  }
+  cyl(0.1, 0.1, 0.09, mat('#c9cdd2'), 4.4, 1.28, 3.42, g, 10);
+  const bkD = bucket('#37474f', 0.32, 0.48); bkD.position.set(4.95, 0.09, 2.35); g.add(bkD);
+  box(0.46, 0.62, 0.32, mat('#e8b81e'), 4.95, 0.4, 2.55, g).rotation.y = 0.3; // jeriken bensin
+  // pagar garis barat x=-6,15 (lokal 5,75) dua segmen + gerbang lebar motor
+  for (const [fz, len] of [[-3.55, 2.3], [3.55, 2.3]]) {
+    const f = fence(len, 311 + fz * 10);
+    f.position.set(5.75, 0, fz); f.rotation.y = Math.PI / 2; f.scale.set(1, 0.68, 1); g.add(f);
+  }
+  for (const gz of [-2.35, 2.35]) box(0.17, 1.25, 0.17, trimM, 5.75, 0.62, gz, g);
+  const gateSign = signBoard(['BUKA'], 0.72, 0.36, '#2e7a4a', '#fff6dc');
+  gateSign.position.set(5.82, 1.32, -2.35); gateSign.rotation.y = Math.PI / 2;
+  gateSign.material = new THREE.MeshBasicMaterial({ map: gateSign.material.map }); g.add(gateSign);
+  for (let i = 0; i < 4; i++) { // jalur batu gerbang -> muka bengkel
+    const st = cyl(0.36, 0.42, 0.07, mat(i % 2 ? '#8d8574' : '#7d7462'),
+      5.15 - i * 0.62, 0.13, 1.55, g, 9);
+    st.scale.z = 0.75;
+  }
+  localPot(g, 5.25, -4.35, 0.9, 317); localPot(g, 5.25, 4.4, 0.85, 331);
+  bicycle(-7.45, 30.55, 0.5); // sepeda pelanggan di pelataran selatan, di dalam pagar
+  // pohon belakang bengkel + kabut latar selatan jalan
+  const bt = leafyTree(5.6, 337); bt.position.set(-17.8, 0, 21.5); scene.add(bt);
+  fogBank('#b7c7de', 5, 15, 3.0, 0.28, 53, -3.0, 1.5, 46);   // ujung selatan jalan berkabut
+  fogBank('#a9bcd6', 4, 13, 2.8, 0.22, 59, -19.5, 1.6, 28);  // belakang bengkel
+
+  // ---- rumah Mas Dedi seberang jalan (timur), pagar sejajar garis timur ----
+  kampungHouse({ kind: 'dedi', x: 7.15, z: 34.8, ry: -Math.PI / 2,
+                 wall: '#cfe0e2', roof: '#b85c38', seed: 83, scale: 1.36, lit: true });
+  practicalLight(1.7, 3.6, 33.9, 13, 11); // lampu teras rumah Mas Dedi
+  const dt = leafyTree(5.3, 347); dt.position.set(11.6, 0, 39.6); scene.add(dt); // belakang rumah
+  streetLamp(0.35, 30.5, -1);            // lampu jalan bahu timur dekat bengkel
+  streetLamp(-6.35, 34.5, 1, false);     // lampu jalan bahu barat selatan
+  const poleS = powerPole(8.6); poleS.position.set(-6.45, 0, 37.5); scene.add(poleS);
+  scene.add(wire(new THREE.Vector3(-6.45, 8.15, 1.5), new THREE.Vector3(-6.45, 8.15, 37.5), 1.6));
+  return g;
+}
+
 // ================= SET: GANG + WARUNG BU SARI (satu lokasi tetap) =================
 // Kampung rapi (koreksi bos: jalan jangan ketutup pagar):
 // JALAN adalah koridor bersih lebar 5,2 (x -5,6..-0,4, pusat -3,0) dari
@@ -1573,7 +1951,7 @@ function gangBarat() {
     { kind: 'generic', x: 7.15,  z: 24.8,  ry: -Math.PI / 2, wall: '#e4d8f2', roof: '#5e4a8a', seed: 53, scale: 1.36, lit: false },
   ];
   for (const cfg of KAMPUNG) kampungHouse(cfg);
-  posRonda(); gangJembatan(); musala(); rumahWiryo(); sungaiJembatan(); rumahKartoSawah(); gangBarat(); // pos -> musala -> jembatan -> gang barat/sumur tua
+  posRonda(); gangJembatan(); musala(); rumahWiryo(); sungaiJembatan(); rumahKartoSawah(); gangBarat(); bengkel(); // pos -> musala -> jembatan -> gang barat -> bengkel selatan
   practicalLight(1.7, 3.6, 4.0, 13, 11);   // lampu teras rumah Kang Galih
   practicalLight(-7.6, 3.6, -6.2, 13, 11); // lampu teras rumah Pak Hendra
   // Pohon di belakang rumah / sudut halaman saja: tajuk tidak menjorok
@@ -1850,7 +2228,7 @@ function place(mesh, base, spec, tAct, seed = 1) {
 
 // ================= STILL RUMAH KAMPUNG TAHAP 1 (#still, bukan shot proof) =================
 const EXTRA = {};
-for (const [who, h] of [['hendra', 2.8], ['lastri', 2.52], ['rani', 2.7], ['dimas', 1.86], ['wiryo', 2.62], ['painem', 2.6], ['karto', 2.72]]) {
+for (const [who, h] of [['hendra', 2.8], ['lastri', 2.52], ['rani', 2.7], ['dimas', 1.86], ['wiryo', 2.62], ['painem', 2.6], ['karto', 2.72], ['dedi', 2.72]]) {
   EXTRA[who] = makeChar(h); scene.add(EXTRA[who]); scene.add(EXTRA[who].userData.shadow);
 }
 function placeStill(mesh, who, x, z, extra = {}, tAct = 1.2) {
@@ -2044,6 +2422,44 @@ const STILLS = [
       placeStill(EXTRA.painem, 'painem', -34.9, -2.15, { expr: 'happy', armR: [96, 30], elbowR: 34, gazeX: 0.6, lightWarm: 0.95 });
       placeStill(sari, 'sari', -33.7, 1.0, { expr: 'laugh', armL: [-96, 30], elbowL: -34, gazeX: -0.6, lightWarm: 0.9 });
           },
+  },
+
+  { // 22 wide pendekatan selatan: bengkel barat, rumah Mas Dedi timur, jalan bersih
+    cam: [7.0, 9.5, 53.0], look: [-7.2, 1.4, 24.0], fov: 58, title: 'BENGKEL MAS DEDI',
+    draw() {
+      placeStill(galih, 'galih', -3.0, 33.5, { expr: 'happy', pose: 'walk', gazeX: -0.6, lightWarm: 0.65 });
+      placeStill(EXTRA.dedi, 'dedi', -8.7, 26.6, { expr: 'happy', lean: -0.07, gazeX: -0.55, gazeY: 0.55,
+        armL: [-52, 190], elbowL: -22, armR: [122, 150], elbowR: 22, lightWarm: 0.95 });
+      placeStill(EXTRA.dimas, 'dimas', -2.1, 36.2, { expr: 'laugh', pose: 'walk', lightWarm: 0.6 });
+    },
+  },
+  { // 23 medium: Mas Dedi membongkar motor, Kang Galih masuk lewat gerbang
+    cam: [0.8, 4.4, 17.6], look: [-9.2, 1.85, 27.6], fov: 52, title: 'SERVIS MOTOR',
+    draw() {
+      placeStill(EXTRA.dedi, 'dedi', -8.7, 26.6, { expr: 'happy', lean: -0.07, gazeX: -0.55, gazeY: 0.55,
+        armL: [-52, 190], elbowL: -22, armR: [122, 150], elbowR: 22, lightWarm: 0.95 });
+      placeStill(galih, 'galih', -6.55, 28.15, { expr: 'happy', pose: 'walk', gazeX: -0.65, gazeY: 0.3,
+        armR: [88, -70], elbowR: 28, lightWarm: 0.8 });
+    },
+  },
+  { // 24 close-up: tangan + kunci pas di baut bak kopling, motor di stand
+    cam: [-1.6, 2.55, 18.0], look: [-9.7, 0.95, 26.1], fov: 44, title: 'KUNCI PAS',
+    draw() {
+      placeStill(EXTRA.dedi, 'dedi', -8.7, 26.6, { expr: 'smile', lean: -0.07, gazeX: -0.55, gazeY: 0.6,
+        armL: [-52, 190], elbowL: -22, armR: [122, 150], elbowR: 22, lightWarm: 1.0 });
+    },
+  },
+  { // 25 warga di bengkel: Pak Hendra langganan tambal ban, Dimas menonton
+    cam: [3.0, 5.9, 40.5], look: [-8.6, 1.6, 26.8], fov: 54, title: 'TAMBAL BAN',
+    draw() {
+      placeStill(EXTRA.dedi, 'dedi', -8.7, 26.6, { expr: 'laugh', lean: -0.07, gazeX: 0.45, gazeY: 0.25,
+        armL: [-52, 190], elbowL: -22, armR: [122, 150], elbowR: 22, lightWarm: 0.95 });
+      placeStill(EXTRA.hendra, 'hendra', -6.85, 30.35, { expr: 'annoyed', gazeX: -0.6,
+        armL: [-58, 150], elbowL: -62, armR: [58, 150], elbowR: 62, lightWarm: 0.85 });
+      placeStill(galih, 'galih', -6.65, 27.15, { expr: 'happy', gazeX: -0.5, gazeY: 0.3,
+        armR: [86, -60], elbowR: 28, lightWarm: 0.8 });
+      placeStill(EXTRA.dimas, 'dimas', -5.55, 29.9, { expr: 'laugh', pose: 'walk', lightWarm: 0.65 });
+    },
   },
 ];
 function renderStill(i) {

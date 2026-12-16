@@ -308,3 +308,34 @@ stills/sheet-gang-barat.jpg (1080x1920): wide jalan utama ke mulut
 gang, medium gang rumah Bu Painem warga lalu lalang, close-up sumur
 tua, Bu Painem + Bu Sari ngobrol di sumur. Proof 20 detik shot list
 sama; render GitHub Actions.
+
+## Bengkel + rumah Mas Dedi (16 Des 2026)
+Tahap berikutnya denah: bengkel sisi barat jalan ujung selatan kampung
+(plot barat z=26,5, setelah rumah generik merah muda), rumah Mas Dedi
+sisi timur seberang jalan (plot timur z=34,8, setelah rumah generik
+ungu) sesuai denah terkunci — rumah tidak di samping bengkel. Bengkel
+muka terbuka menghadap timur ke jalan, fasad sejajar garis pagar barat
+x=-6,15, gerbang lebar untuk motor, koridor jalan tetap bersih: atap
+seng lebar miring satu arah + kasau terlihat, papan besar BENGKEL DEDI
+— TAMBAL BAN • SERVIS MOTOR, neon putih dingin di bawah balok muka
+(satu-satunya cahaya dingin kampung) + lampu gantung hangat di dalam,
+lantai semen noda oli/bekas ban. Isi: motor bebek merah dibongkar di
+stand tengah (roda belakang terangkat, bak kopling + baut terbuka,
+kunci pas menempel baut di tangan Mas Dedi), papan PERALATAN kunci
+pas/obeng, rak suku cadang (botol oli, kotak, ban dalam, jeriken),
+meja kerja + ragum + gir + aki + lap, kompresor + selang merah,
+tumpukan ban bekas, drum oli, toolbox terbuka, bak oli bekas, kalender
++ poster OLI MESIN, sepeda pelanggan di pelataran, papan BUKA di
+gerbang. Rumah Mas Dedi skala seragam 1,36 pagar sejajar garis timur:
+dinding biru kehijauan, atap cokelat oranye, bangku + helm merah +
+toolbox + ban cadangan + jeriken oli di teras, papan MAS DEDI, lampu
+teras praktis, jemuran belakang, pohon belakang rumah. Bahu jalan +
+garis tepi diperpanjang ke selatan, lampu jalan + tiang listrik selatan,
+kabut ujung selatan jalan. Jalan koridor bersih, rumah segaris, warung
+menghadap jalan, pos ronda, musala, jembatan, gang barat tidak berubah.
+Still `HASH='#still' node render.mjs stills/bengkel-final2 22-25` ->
+stills/sheet-bengkel.jpg (1080x1920): wide pendekatan selatan bengkel
+barat + rumah Mas Dedi timur, medium Mas Dedi servis motor Kang Galih
+masuk gerbang, close-up tangan + kunci pas di mesin, warga tambal ban
+(Pak Hendra langganan, Dimas menonton). Proof 20 detik shot list sama;
+render GitHub Actions.
