@@ -659,7 +659,7 @@ function kampungHouse(cfg) {
     stone.scale.z = 0.78;
   }
   // genangan kecil: dua di jalan (wajar), satu di halaman warung
-  puddle(-3.8, 5.8, 1.0, 0.55); puddle(4.9, -2.55, 0.9, 0.5); puddle(-2.3, -6.8, 0.75, 0.42);
+  puddle(4.9, -2.55, 0.9, 0.5); // genangan hanya di halaman warung, koridor jalan bersih
   // rumput tepi pagar saja, baris rapi di dalam halaman timur/barat;
   // koridor jalan dan bahu jalan bersih total.
   const rndTuft = seeded(2026);
@@ -994,7 +994,7 @@ function subtitle(segments) {
 // ================= 7 SHOT (20 detik, durasi tidak seragam) =================
 // Komposisi diketatkan (prioritas 1 bedah kualitas): kamera lebih dekat dan
 // rendah, tanah kosong dipotong, close-up benar-benar wajah/bahu.
-const WIDE = { cam: [-3.0, 3.4, 17.5], look: [-0.7, 2.8, -6], fov: 55 }; // koridor jalan bersih tengah-kiri memanjang, warung kanan, rumah segaris kedua sisi
+const WIDE = { cam: [-3.4, 3.6, 19.5], look: [-0.5, 2.8, -6], fov: 55 }; // koridor jalan bersih tengah-kiri memanjang, warung kanan, rumah segaris kedua sisi
 const SHOTS = [
   { t0: 0, t1: 3, name: 'wide-kosong', ...WIDE,
     sub: [['Jumat pagi,', '#ffd21f'], ['warung Bu Sari baru buka.']] },
