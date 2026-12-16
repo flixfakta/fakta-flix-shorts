@@ -1,7 +1,7 @@
 // char4.js — gaya karakter V3 (kepala ±42%, kulit cokelat hangat, mata besar
 // ber-highlight, pipi merona, garis tebal, shading lembut, blink/gaze).
 // Diperluas untuk tes warga kampung: 12 tokoh ansambel + warga pendukung
-// sesuai denah kampung Kang Galih. Ruang desain 600x1000, sepatu y≈970.
+// sesuai denah Desa Kemang. Ruang desain 600x1000, sepatu y≈970.
 const INK = '#14110d';
 const OUT = 24;
 
@@ -125,6 +125,8 @@ const OUTFITS = {
   karto:  { shirt: '#8a6a42', pants: '#4f4234', skin: '#a96f42', caping: '#d9b96a', rolled: true },
   painem: { shirt: '#8c3a4a', pants: '#5a2c38', hijab: '#8a5a3b', skin: '#c98a5e' },
   dimas:  { shirt: '#d63a2e', pants: '#2e5aa8', skin: '#cd8f5c', hair: '#1c1410', child: true, shorts: true },
+  murid1: { shirt: '#f6f2e8', pants: '#c62828', skin: '#cd8f5c', hair: '#1c1410', child: true, shorts: true, tie: true, straps: '#2e5aa8' },
+  murid2: { shirt: '#f6f2e8', pants: '#c62828', skirt: '#c62828', plainSkirt: true, skin: '#d69e6e', hair: '#241a14', child: true, longHair: true, tie: true, straps: '#7a3b8c' },
 };
 
 export function drawChar4(g, o = {}) {
@@ -236,6 +238,25 @@ export function drawChar4(g, o = {}) {
       ell(g, cx + 23, 535 + i * 58 + bob, 4, 4, '#ffffff');
     }
   }
+  if (outfit.tie) { // dasi merah seragam SD
+    g.fillStyle = '#c62828';
+    g.beginPath();
+    g.moveTo(cx - 17, 492 + bob); g.lineTo(cx + 17, 492 + bob);
+    g.lineTo(cx + 24, 618 + bob); g.lineTo(cx, 652 + bob); g.lineTo(cx - 24, 618 + bob);
+    g.closePath(); g.fill();
+    g.strokeStyle = INK; g.lineWidth = 8; g.lineJoin = 'round'; g.stroke();
+    ell(g, cx, 490 + bob, 19, 15, '#a51f1f', 7);
+  }
+  if (outfit.straps) { // tali tas ransel di bahu
+    for (const sx of [-1, 1]) {
+      g.fillStyle = outfit.straps;
+      g.beginPath();
+      g.moveTo(cx + sx * 62, bodyTop + 4); g.lineTo(cx + sx * 98, bodyTop + 4);
+      g.lineTo(cx + sx * 104, bodyBot - 30); g.lineTo(cx + sx * 68, bodyBot - 30);
+      g.closePath(); g.fill();
+      g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 7; g.stroke();
+    }
+  }
   if (outfit.skirt || outfit.sarung) {
     const col = outfit.skirt || outfit.sarung;
     const skirtPath = () => {
@@ -250,7 +271,7 @@ export function drawChar4(g, o = {}) {
       g.strokeStyle = 'rgba(240,230,200,.55)'; g.lineWidth = 10;
       for (let x = cx - 140; x <= cx + 140; x += 56) { g.beginPath(); g.moveTo(x, 710 + bob); g.lineTo(x, 924 + bob); g.stroke(); }
       for (let y = 748 + bob; y <= 918 + bob; y += 56) { g.beginPath(); g.moveTo(cx - 145, y); g.lineTo(cx + 145, y); g.stroke(); }
-    } else {
+    } else if (!outfit.plainSkirt) {
       for (let i = 0; i < 14; i++) {
         const x = cx - 110 + (i % 5) * 55, y = 760 + bob + Math.floor(i / 5) * 58;
         ell(g, x, y, 13, 9, 'rgba(232,200,120,.5)');

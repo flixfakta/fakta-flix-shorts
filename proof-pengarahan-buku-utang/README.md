@@ -339,3 +339,50 @@ barat + rumah Mas Dedi timur, medium Mas Dedi servis motor Kang Galih
 masuk gerbang, close-up tangan + kunci pas di mesin, warga tambal ban
 (Pak Hendra langganan, Dimas menonton). Proof 20 detik shot list sama;
 render GitHub Actions.
+
+## Sekolah dasar + rumah Bu Tini (16 Des 2026)
+Tahap berikutnya denah: SD di ujung gang selatan sisi barat (±180 m
+dari warung, lokasi terjauh di dalam kampung), rumah Bu Tini sisi
+selatan gang samping sekolah menghadap utara ke gang. Gang selatan
+membujur barat dari jalan utama di selatan bengkel (pusat z=40,5,
+koridor tanah bersih lebar 2,6, pagar sejajar dua sisi ruas timur,
+papan KE SEKOLAH di mulut gang, dua lampu gang hangat di bahu
+selatan); tiang listrik bengkel di mulut gang tidak digeser. Gedung
+kelas panjang dinding kuning pucat lis hijau SD, atap genteng pelana
+bubungan utara-selatan tertutup, teras bertiang + atap teras genteng,
+papan besar SDN DESA KEMANG — SEKOLAH DASAR NEGERI di atas teras
+menghadap halaman/gang, tiga pintu KELAS 1/2/3 (tengah terbuka:
+papan tulis + cahaya hangat), jendela berpasangan dua ruang menyala
+satu gelap. Isi halaman semen luas berpagar keliling + gerbang timur
+di sumbu gang + jalur batu gerbang-teras + garis baris upacara:
+tiang bendera merah putih tengah halaman, bel sekolah kuningan
+tergantung di balok teras + tali sampai tangan Bu Tini, papan tulis
+portabel SELAMAT PAGI 2+3=5 4+4=8, meja guru + buku absen terbuka +
+pensil + buku paket, rak sepatu murid, pot bunga tepi teras, papan
+pengumuman UPACARA SENIN JAM 07.00 dekat gerbang, ayunan halaman
+selatan, ring basket + bola halaman utara, pohon besar sudut timur
+laut halaman, sepeda murid parkir rapi pagar selatan, lampu teras +
+lampu gerbang hangat praktis, genangan halaman. Rumah Bu Tini skala
+seragam 1,36 pagar sejajar garis selatan gang: dinding biru muda,
+atap cokelat, bangku teras + tumpukan buku + tas kain guru + meja
+kecil buku absen + kotak kacamata, papan BU TINI, pot teras, lampu
+teras praktis, sepeda ontel di halaman, batu pijakan gang-gerbang.
+Karakter baru murid1/murid2 seragam SD merah putih (dasi merah, tali
+ransel) gaya v3; Bu Tini cepol + tas kain sesuai sheet warga. Jalan
+koridor bersih, rumah segaris, warung, pos ronda, musala, jembatan,
+gang barat, bengkel tidak berubah. Still 26-29 ->
+stills/sekolah-01-wide-gang-selatan.jpg, sekolah-02-bel-masuk.jpg,
+sekolah-03-bel-sekolah.jpg, sekolah-04-upacara-pagi.jpg +
+stills/sheet-sekolah.jpg (1080x1920): wide gang selatan anak sekolah
++ Kang Galih + Dimas menuju gerbang Bu Tini menyambut, medium Bu
+Tini membunyikan bel murid berbaris Kang Galih menyapa, close-up bel
+kuningan + tali di tangan Bu Tini papan tulis di belakang, upacara
+pagi barisan murid + Dimas menghadap tiang bendera Bu Tini memimpin
+Kang Galih menonton. Proof 20 detik shot list warung sama (regresi);
+render GitHub Actions tahap ini menunggu persetujuan bos (lihat
+laporan tahap) — MP4 proof di out/ masih render tahap bengkel.
+Ganti nama desa (16 Des 2026, keputusan bos): kampung ini namanya
+Desa Kemang (Galih hanya nama karakter, bukan nama desa). Papan
+sekolah jadi SDN DESA KEMANG, judul still wide rumah jadi DESA
+KEMANG; still sekolah-01..04 + sheet-sekolah dan rumah-01 +
+sheet-rumah-kampung dirender ulang lokal, proof MP4 tetap menunggu.
