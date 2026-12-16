@@ -688,26 +688,6 @@ const pencil = new THREE.Group();
 }
 
 // ================= KARAKTER =================
-function handOverlay(dir) { // dir 1 = jari ke kanan-bawah (Galih), -1 = kiri-bawah (Sari)
-  const c = document.createElement('canvas'); c.width = c.height = 256;
-  const g = c.getContext('2d');
-  g.translate(118, 128); g.rotate(dir * 0.34);
-  g.beginPath(); g.ellipse(0, 0, 58, 42, 0, 0, Math.PI * 2);
-  g.fillStyle = '#c98a5e'; g.fill(); g.strokeStyle = '#14110d'; g.lineWidth = 13; g.stroke();
-  for (let i = -1; i <= 1; i++) {
-    const fy = i * 30;
-    g.strokeStyle = '#14110d'; g.lineWidth = 25; g.lineCap = 'round';
-    g.beginPath(); g.moveTo(38, fy); g.lineTo(104 - Math.abs(i) * 14, fy * 1.3); g.stroke();
-    g.strokeStyle = '#c98a5e'; g.lineWidth = 16;
-    g.beginPath(); g.moveTo(38, fy); g.lineTo(104 - Math.abs(i) * 14, fy * 1.3); g.stroke();
-  }
-  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(0.37, 0.37),
-    new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.4,
-      depthWrite: false, fog: false, toneMapped: false, side: THREE.DoubleSide }));
-  m.renderOrder = 6; m.visible = false; scene.add(m); return m;
-}
-const handGalih = handOverlay(1), handSari = handOverlay(-1);
 const GALIH = { who: 'galih' };
 const SARI = { who: 'sari' };
 const galih = makeChar(2.75); scene.add(galih); scene.add(galih.userData.shadow);
@@ -870,12 +850,12 @@ window.renderFrame = (f) => {
       extra: { lightSide: 1, lightWarm: 0.85, headDX: 30 - gaze * 8,
                gazeX: 0.85 - gaze * 0.3, gazeY: 0.85 - gaze * 0.75, // buku -> Bu Sari
                headTilt: 0.1 - gaze * 0.04, lean: 0.05,
-               armR: [128, 198], elbowR: 12, touchR: true } }; // telapak+jari di halaman kiri
+               armR: [140, 215], elbowR: 12 } }; // tangan bulat di ujung lengan menyentuh tepi meja/halaman kiri
     sariSpec = { p: [3.45, -5.5], pose: 'idle', opts: { expr: 'sad' },
       extra: { lightSide: 1, lightWarm: 0.95, headTilt: -0.06,
                gazeX: -0.7, gazeY: 0.85, // mata ke halaman yang disentuh
-               armL: [-42 - touch * 92, 205 - touch * 7], elbowL: -18 - touch * 8,
-               touchL: touch > 0.55, lean: -touch * 0.045 } }; // telapak+jari di halaman kanan
+               armL: [-42 - touch * 100, 205 + touch * 10], elbowL: -18 - touch * 8,
+               lean: -touch * 0.045 } }; // tangan bulat di ujung lengan menyentuh tepi meja/halaman kanan
   } else if (idx === 6) {
     // Bu Sari kecil di pintu warung memegang buku, diam
     sariSpec = { p: [5.05, -4.7], pose: 'idle', opts: { expr: 'sad' },
@@ -883,15 +863,6 @@ window.renderFrame = (f) => {
   }
   place(galih, GALIH, galihSpec, lt, 1);
   place(sari, SARI, sariSpec, lt + 0.2, 5);
-  // telapak+jari menempel halaman pada two-shot (di atas kertas, bayangan kontak)
-  handGalih.visible = handSari.visible = idx === 5;
-  if (idx === 5) {
-    const touch = ease((lt - 0.5) / 1.0);
-    handGalih.position.set(2.3, 0.77, -4.3); handGalih.rotation.set(-1.12, 0, 0);
-    handSari.position.set(2.68 + touch * 0.26, 0.78 - touch * 0.01, -4.3);
-    handSari.rotation.set(-1.12, 0, 0);
-    handSari.material.opacity = 0.35 + touch * 0.65;
-  }
 
   sky.position.copy(camera.position);
   renderer.shadowMap.needsUpdate = (idx === 2 || idx === 5 || idx === 6 || f % 30 === 0);

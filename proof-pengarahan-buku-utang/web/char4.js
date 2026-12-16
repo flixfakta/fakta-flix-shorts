@@ -167,24 +167,7 @@ export function drawChar4(g, o = {}) {
     const ex = mx + (-dy / len) * (elbow || 0), ey = my + (dx / len) * (elbow || 0);
     line(g, [[sx, sy], [ex, ey], [hx, hy]], 60, INK);
     line(g, [[sx, sy], [ex, ey], [hx, hy]], 40, outfit.shirt);
-    const touching = (side < 0 && o.touchL) || (side > 0 && o.touchR);
-    if (touching) {
-      // telapak rata + jari sederhana menempel permukaan (halaman buku):
-      // jari mengarah mengikuti arah lengan dari siku ke pergelangan.
-      const ang = Math.atan2(hy - ey, hx - ex);
-      const px = hx + Math.cos(ang) * 16, py = hy + Math.sin(ang) * 16;
-      g.save(); g.translate(px, py); g.rotate(ang);
-      g.beginPath(); g.ellipse(0, 0, 38, 27, 0, 0, Math.PI * 2);
-      g.fillStyle = SKIN; g.fill(); g.strokeStyle = INK; g.lineWidth = 10; g.stroke();
-      for (let i = -1; i <= 1; i++) { // tiga jari menekan kertas
-        const fy = i * 17;
-        line(g, [[24, fy], [66 - Math.abs(i) * 9, fy * 1.3]], 17, INK);
-        line(g, [[24, fy], [66 - Math.abs(i) * 9, fy * 1.3]], 11, SKIN);
-      }
-      g.restore();
-    } else {
-      ell(g, hx, hy, 28, 28, SKIN, 10);
-    }
+    ell(g, hx, hy, 28, 28, SKIN, 10); // tangan bulat kecil khas v3 di ujung lengan
     return { x: hx, y: hy };
   };
   const hL = hand(-1, o.armL, o.elbowL ?? -18);

@@ -109,3 +109,12 @@ Bos: poles lagi. Perbaikan kekurangan versi set warung:
   miring bervariasi, stempel LUNAS di ruang kosong bawah daftar (tidak
   bertabrakan nominal), pensil berpenghapus.
 Render GitHub Actions (aturan tetap bos), 600 frame.
+
+## Revisi telapak tangan lepas (16 Des 2026 pagi)
+Bos mengirim screenshot two-shot: overlay telapak tangan datar di
+halaman buku terlihat lepas menggambar di atas kertas. Perbaikan:
+overlay telapak (handOverlay) dan telapak+jari di char4 (touchL/
+touchR) dihapus sepenuhnya; lengan Galih/Sari menjangkau dari bahu
+ke tepi meja/halaman dengan tangan bulat kecil khas v3 di ujung
+lengan, terhubung lengan-badan. Shot insert/loop diperiksa, tidak
+ada telapak lepas. Render GitHub Actions.
