@@ -203,3 +203,26 @@ gerbang z -9,5..-6,5, jalur batu lurus barat-timur z=-6,7 ke meja teras
 ujung utara/selatan fasad, kamera wide/insert/close-up/two-shot/loop
 disesuaikan dari sisi jalan barat, Kang Galih masuk lewat gerbang.
 Jalan koridor bersih dan rumah segaris dipertahankan. Render GitHub Actions.
+
+## Pos ronda + kentongan (16 Des 2026 pagi)
+Tahap berikutnya denah: pos ronda di mulut gang jembatan, utara warung,
+sudut timur-laut mulut gang (pusat x=2,9, z=-19,9). Pos terbuka khas
+kampung: panggung papan + tangga barat/selatan, 6 tiang kayu, atap
+pelana seng bubungan utara-selatan tertutup + gable papan, dinding
+belakang timur, bale L, sarung kotak tersampir, meja kecil catur +
+2 gelas kopi + teko, papan JADWAL RONDA, papan PENGUMUMAN kerja bakti,
+jam dinding, papan nama POS RONDA menghadap jalan, lampu gantung
+hangat + cahaya praktis. Kentongan bambu beruas tergantung braket di
+sudut barat-selatan (celah bunyi, ikatan rotan, tali) + pemukul kayu
+tergantung di sampingnya; terbaca dari jalan, gang, dan close-up.
+Gang jembatan: jalan tanah timur bersih z -18,1..-15,5 dari bahu timur
+jalan utama menuju timur, garis tepi lurus, batu pijakan dua sisi,
+papan KE JEMBATAN di mulut gang, pagar garis timur depan pos dengan
+celah gerbang, rumpun bambu + kabut di ujung gang arah sungai.
+Rumah generik timur digeser utara z=-26,4 membuka gang; jalan koridor
+bersih, rumah segaris, warung menghadap jalan tidak berubah.
+Still `HASH='#still' node render.mjs stills/pos-raw 5-8` ->
+stills/sheet-pos-ronda.jpg (1080x1920): wide pos di mulut gang, medium
+Kang Galih + Pak Hendra ronda lampu hangat, close-up kentongan,
+keramaian pagi warung pos di latar. Proof 20 detik shot list sama,
+pos masuk latar wide/jalan/loop; render GitHub Actions.
