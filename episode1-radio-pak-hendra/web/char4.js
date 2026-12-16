@@ -48,9 +48,9 @@ function face4(g, expr, cx, cy, o = {}) {
       return;
     }
     const open = 1 - blink * 0.72;
-    ell(g, x + gx, ey + gy, 27, Math.max(9, 38 * open), '#241a12');
+    ell(g, x + gx, ey + gy, 27, Math.max(9, 38 * open), '#241a12', 6);
     if (blink < 0.35) {
-      ell(g, x + gx - 9, ey + gy - 14 * open, 9, 9, '#ffffff');
+      ell(g, x + gx - 9, ey + gy - 14 * open, 7, 7, '#ffffff');
       ell(g, x + gx + 10, ey + gy + 15 * open, 4, 4, 'rgba(255,255,255,.85)');
     }
   };
@@ -68,15 +68,15 @@ function face4(g, expr, cx, cy, o = {}) {
   // mengendalikan ukuran/opacity (0 = tanpa air mata, 1 = paling jelas,
   // tetap lebih kecil dari versi lama); default 0.45.
   const tears = () => {
-    const tear = Math.max(0, Math.min(1, o.tear ?? 0.45));
+    const tear = Math.max(0, Math.min(1, o.tear ?? 0.22));
     const s = 0.35 + 0.65 * tear;            // skala ukuran
     const alpha = (0.35 + 0.5 * tear).toFixed(2);
     for (const sx of [-1, 1]) {
       if (tear > 0) {
-        const y0 = ey + 34, y1 = ey + 34 + 44 * s;
+        const y0 = ey + 36, y1 = ey + 36 + 30 * s;
         line(g, [[cx + sx * ex + gx * 0.5, y0], [cx + sx * (ex + 4 * s), y1]],
-             6.5 * s, `rgba(74,168,221,${alpha})`);
-        ell(g, cx + sx * (ex + 5 * s), y1 + 11 * s, 7.5 * s, 10.5 * s,
+             4.5 * s, `rgba(74,168,221,${alpha})`);
+        ell(g, cx + sx * (ex + 5 * s), y1 + 8 * s, 5.5 * s, 8 * s,
             `rgba(121,196,236,${alpha})`);
       }
       dot(cx + sx * ex);
@@ -508,7 +508,7 @@ export function drawChar4(g, o = {}) {
     g.fillStyle = 'rgba(255,235,200,.20)';
     g.beginPath(); g.ellipse(cx - 122, headCy - 48, 48, 130, 0.15, 0, Math.PI * 2); g.fill();
     g.restore();
-    face4(g, o.expr || 'smile', cx + turn * 52, headCy + 42, { ...o, mouthDy: outfit.moustache ? 16 : 0 });
+    face4(g, o.expr || 'smile', cx + turn * 40, headCy + 42, { ...o, mouthDy: outfit.moustache ? 16 : 0 });
   } else {
     headPath(); g.fillStyle = SKIN; g.fill();
     g.strokeStyle = INK; g.lineWidth = OUT; g.stroke();
@@ -619,12 +619,7 @@ export function drawChar4(g, o = {}) {
       g.quadraticCurveTo(cx, headCy + 168, cx - 62, headCy + 138);
       g.closePath(); g.fillStyle = outfit.beard; g.fill();
     }
-    face4(g, o.expr || 'smile', cx + turn * 52, headCy + 44, { ...o, mouthDy: outfit.moustache ? 16 : 0 });
-    if (turn) { // telinga sisi lawan + hidung arah hadap
-      ell(g, cx - turn * 178, headCy + 42, 15, 24, SKIN, 8);
-      g.beginPath(); g.arc(cx + turn * 168, headCy + 72, 20, turn > 0 ? -1.1 : Math.PI - 1.1, turn > 0 ? 1.1 : Math.PI + 1.1);
-      g.strokeStyle = 'rgba(90,50,25,.65)'; g.lineWidth = 9; g.lineCap = 'round'; g.stroke();
-    }
+    face4(g, o.expr || 'smile', cx + turn * 40, headCy + 44, { ...o, mouthDy: outfit.moustache ? 22 : 0 });
     if (who === 'lastri') {
       line(g, [[cx - 118, headCy + 96], [cx - 92, headCy + 122]], 8, 'rgba(120,70,40,.55)');
       line(g, [[cx + 118, headCy + 96], [cx + 92, headCy + 122]], 8, 'rgba(120,70,40,.55)');
