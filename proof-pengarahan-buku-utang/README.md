@@ -420,3 +420,29 @@ close-up pintu air bambu tangan Pak Karto di gagang air masuk petak
 bibit bebek foreground, istirahat di saung Bu Painem antar rantang
 Pak Karto + Kang Galih di pematang. Proof 20 detik shot list warung
 sama (regresi); render GitHub Actions.
+
+## Keramba Pak Darma (16 Des 2026)
+Tahap pendukung berikutnya denah: danau kecil tenggara seberang sungai,
+di ujung gang jembatan membelok selatan lewat celah pematang timur
+sawah. Jalan tanah belok selatan + papan KE KERAMBA menuju dermaga
+kayu berpapan KERAMBA PAK DARMA; danau beriak memantulkan fajar,
+tepian lumpur + batu + ilalang, garis pohon dan siluet gunung selatan.
+Grid enam petak keramba bambu/kayu berjaring di garis air dengan
+pelampung drum, jalan papan utara/selatan dan antar petak; petak
+tengah-utara aktif: Pak Darma menabur pakan dari ember di tangannya,
+ikan naik + riak. Gubuk jaga apung di rakit barat: atap jerami,
+dinding anyaman, bangku, tikar, karung PAKAN, ember, bakul ikan,
+serok, gulungan tali, jeriken, caping, lampu hangat praktis, papan
+GUBUK JAGA. Perahu kayu berlis tepi + bangku + dayung + ember
+tertambat di barat dermaga. Kang Galih datang lewat gang jembatan,
+jalan setapak timur, belokan selatan, dermaga, lalu jalan keramba.
+Still 34-37 -> stills/keramba-01-wide-dermaga.jpg,
+keramba-02-memberi-pakan.jpg, keramba-03-ikan-naik.jpg,
+keramba-04-beli-ikan.jpg + stills/sheet-keramba.jpg (1080x1920):
+wide dermaga papan nama danau grid keramba gubuk perahu Kang Galih
+datang Pak Darma memberi pakan Dimas di dermaga, medium Pak Darma
+menabur pakan Kang Galih menonton, close-up ember pakan tangan
+menabur ikan naik beriak, Bu Sari membeli ikan di jalan keramba
+Pak Darma menyambut Kang Galih + Dimas ikut. Proof 20 detik shot
+list warung sama (regresi); render GitHub Actions. Tersisa
+kebun/pemakaman.

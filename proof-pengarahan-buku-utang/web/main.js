@@ -1635,6 +1635,337 @@ function sawah() {
 }
 
 
+// ================= KERAMBA PAK DARMA (danau tenggara seberang sungai) =================
+// Gang jembatan membelok selatan di celah pematang timur sawah menuju
+// danau kecil tenggara: dermaga kayu, grid keramba bambu berjaring,
+// gubuk jaga apung, perahu tertambat. Sawah, sungai, jembatan, dan
+// semua lokasi lama tidak disentuh.
+function keramba() {
+  const wood = mat('#7c5a38'), woodDark = mat('#5d4326'), bambooM = mat('#a98a4f');
+
+  // ---- jalan tanah: ujung jalan setapak timur -> belok selatan -> dermaga ----
+  const ext = dirtRoad(7.2, 2.4); ext.position.set(53.5, 0.055, -16.8); scene.add(ext);
+  const southPath = dirtRoad(21.5, 1.75);
+  southPath.rotation.z = Math.PI / 2;
+  southPath.position.set(56, 0.055, -6.1); scene.add(southPath);
+  for (let i = 0; i < 12; i++) {
+    for (const ex of [54.95, 57.05]) {
+      const st = cyl(0.22, 0.28, 0.07, mat(i % 2 ? '#8d8574' : '#7d7462'),
+        ex, 0.05, -15.6 + i * 1.72, scene, 9);
+      st.scale.z = 0.75;
+    }
+  }
+  cyl(0.06, 0.08, 2.25, woodDark, 54.55, 1.12, -15.15, scene, 8);
+  const turnSign = signBoard(['KE KERAMBA'], 1.7, 0.46, '#6e4a2a', '#fff6dc');
+  turnSign.position.set(54.55, 2.0, -15.15); turnSign.rotation.y = -0.5;
+  turnSign.material = new THREE.MeshBasicMaterial({ map: turnSign.material.map }); scene.add(turnSign);
+  box(1.82, 0.58, 0.07, woodDark, 54.62, 2.0, -15.2, scene).rotation.y = -0.5;
+
+  // ---- danau: tepian lumpur, air subuh beriak, jalur pantulan fajar ----
+  const shore = new THREE.Mesh(new THREE.CircleGeometry(1, 56),
+    new THREE.MeshLambertMaterial({ map: yardTex }));
+  shore.rotation.x = -Math.PI / 2; shore.scale.set(24.2, 18.7, 1);
+  shore.position.set(60, 0.018, 20); shore.receiveShadow = true; scene.add(shore);
+  const lakeTex = localTex(512, 512, (g) => {
+    const gr = g.createLinearGradient(0, 0, 512, 512);
+    gr.addColorStop(0, '#496f74'); gr.addColorStop(0.42, '#5d8a84');
+    gr.addColorStop(0.72, '#7ba08d'); gr.addColorStop(1, '#42666e');
+    g.fillStyle = gr; g.fillRect(0, 0, 512, 512);
+    const rnd = seeded(6027);
+    for (let i = 0; i < 210; i++) {
+      const x = rnd() * 512, y = rnd() * 512, len = 18 + rnd() * 58;
+      g.strokeStyle = rnd() < 0.32 ? `rgba(255,214,160,${0.14 + rnd() * 0.3})`
+                                   : `rgba(205,232,222,${0.10 + rnd() * 0.22})`;
+      g.lineWidth = 1.4 + rnd() * 2.6; g.lineCap = 'round';
+      g.beginPath(); g.moveTo(x, y);
+      g.quadraticCurveTo(x + len / 2, y + (rnd() - 0.5) * 7, x + len, y + (rnd() - 0.5) * 5);
+      g.stroke();
+    }
+    for (let i = 0; i < 90; i++) {
+      g.fillStyle = `rgba(255,232,190,${0.10 + rnd() * 0.32})`;
+      g.beginPath(); g.ellipse(rnd() * 512, rnd() * 512, 3 + rnd() * 13, 1.1 + rnd() * 2.2, 0, 0, 7); g.fill();
+    }
+  }, 3, 3);
+  const lake = new THREE.Mesh(new THREE.CircleGeometry(1, 64),
+    new THREE.MeshPhongMaterial({ map: lakeTex, shininess: 190, specular: '#ffe2b0' }));
+  lake.rotation.x = -Math.PI / 2; lake.scale.set(23, 17.5, 1);
+  lake.position.set(60, 0.04, 20); lake.receiveShadow = true; scene.add(lake);
+  const deep = new THREE.Mesh(new THREE.CircleGeometry(1, 48),
+    new THREE.MeshBasicMaterial({ color: '#2e4e58', transparent: true, opacity: 0.28, depthWrite: false }));
+  deep.rotation.x = -Math.PI / 2; deep.scale.set(17, 12.5, 1);
+  deep.position.set(62, 0.052, 21); deep.renderOrder = 1; scene.add(deep);
+  const rndStreak = seeded(7311);
+  for (let i = 0; i < 16; i++) {
+    const st = new THREE.Mesh(new THREE.PlaneGeometry(2.4 + rndStreak() * 5.5, 0.32 + rndStreak() * 0.42),
+      new THREE.MeshBasicMaterial({ color: '#ffcf96', transparent: true,
+        opacity: 0.08 + rndStreak() * 0.13, depthWrite: false }));
+    st.rotation.x = -Math.PI / 2; st.rotation.z = (rndStreak() - 0.5) * 0.22;
+    st.position.set(48 + rndStreak() * 30, 0.062, 7 + rndStreak() * 27);
+    st.renderOrder = 1; scene.add(st);
+  }
+  const rndShore = seeded(8841);
+  for (let i = 0; i < 64; i++) {
+    const a = i / 64 * Math.PI * 2 + rndShore() * 0.05;
+    const x = 60 + Math.cos(a) * 23.25, z = 20 + Math.sin(a) * 17.75;
+    if (x > 53.8 && x < 58.2 && z < 6.5) continue;
+    if (i % 3 === 0) {
+      const r = 0.24 + rndShore() * 0.4;
+      const rock = sph(r, mat(['#8d8574', '#7d7462', '#998f7a'][i % 3], { flatShading: true }),
+        x, 0.08 + rndShore() * 0.12, z, scene, 9);
+      rock.scale.set(1.25, 0.58, 1); rock.rotation.y = rndShore() * 3;
+    }
+  }
+  const reedSpots = [];
+  for (let i = 0; i < 150; i++) {
+    const a = rndShore() * Math.PI * 2;
+    const rr = 0.965 + rndShore() * 0.055;
+    const x = 60 + Math.cos(a) * 23 * rr, z = 20 + Math.sin(a) * 17.5 * rr;
+    if (x > 53.6 && x < 58.4 && z < 7) continue;
+    reedSpots.push([x, z]);
+  }
+  const reeds = new THREE.InstancedMesh(new THREE.ConeGeometry(0.09, 1.15, 6),
+    new THREE.MeshLambertMaterial({ flatShading: true, emissive: '#1e381a' }), reedSpots.length);
+  const dummy = new THREE.Object3D(), col = new THREE.Color();
+  reedSpots.forEach(([x, z], i) => {
+    const s = 0.75 + rndShore() * 0.85;
+    dummy.position.set(x, 0.42 * s, z);
+    dummy.scale.set(s, s, s); dummy.rotation.set((rndShore() - 0.5) * 0.16, i * 1.9, (rndShore() - 0.5) * 0.16);
+    dummy.updateMatrix(); reeds.setMatrixAt(i, dummy.matrix);
+    reeds.setColorAt(i, col.set(i % 3 ? '#5da24e' : '#7a9a4a'));
+  });
+  reeds.castShadow = true; scene.add(reeds);
+  for (let i = 0; i < 22; i++) {
+    const [x, z] = reedSpots[(i * 6 + 3) % reedSpots.length];
+    cyl(0.025, 0.035, 1.25, mat('#6b7a44'), x, 0.62, z, scene, 6).castShadow = false;
+    cyl(0.07, 0.07, 0.34, mat('#7a4a2a'), x, 1.32, z, scene, 8).castShadow = false;
+  }
+
+  // ---- papan jalan kayu: dermaga + jalan antar keramba ----
+  const plankCols = ['#8a653f', '#7c5a38', '#96714a', '#84603a'];
+  const walkway = (cx, cz, len, alongZ) => {
+    const n = Math.max(3, Math.round(len / 0.46));
+    for (let i = 0; i < n; i++) {
+      const t = -len / 2 + (i + 0.5) * len / n;
+      const p = alongZ
+        ? box(1.7, 0.12, len / n - 0.035, mat(plankCols[i % 4]), cx, 0.48, cz + t, scene)
+        : box(len / n - 0.035, 0.12, 1.55, mat(plankCols[i % 4]), cx + t, 0.48, cz, scene);
+      p.rotation.y = (i % 3 - 1) * 0.008;
+    }
+    for (const sd of [-1, 1]) {
+      if (alongZ) box(0.14, 0.18, len, woodDark, cx + sd * 0.82, 0.39, cz, scene);
+      else box(len, 0.18, 0.14, woodDark, cx, 0.39, cz + sd * 0.75, scene);
+      const posts = Math.max(2, Math.round(len / 3.2));
+      for (let i = 0; i <= posts; i++) {
+        const t = -len / 2 + i * len / posts;
+        if (alongZ) cyl(0.09, 0.12, 0.95, woodDark, cx + sd * 0.78, 0.02, cz + t, scene, 8);
+        else cyl(0.09, 0.12, 0.95, woodDark, cx + t, 0.02, cz + sd * 0.71, scene, 8);
+      }
+    }
+  };
+  walkway(56, 7.35, 7.3, true);
+  walkway(61, 11.05, 23, false);
+  walkway(56.25, 19.3, 16.5, true);
+  walkway(62.75, 19.3, 16.5, true);
+  walkway(61, 27.55, 23, false);
+  for (let i = 0; i < 3; i++)
+    box(1.9, 0.15, 0.55, mat(i % 2 ? '#8d8574' : '#7d7462'), 56, 0.34 - i * 0.14, 3.45 - i * 0.42, scene);
+  cyl(0.07, 0.09, 2.65, woodDark, 54.65, 1.32, 4.35, scene, 8);
+  cyl(0.07, 0.09, 2.65, woodDark, 57.35, 1.32, 4.35, scene, 8);
+  const dockSign = signBoard(['KERAMBA', 'PAK DARMA'], 2.5, 1.05, '#2e6b5e', '#fff6dc');
+  dockSign.position.set(56, 2.35, 4.35); dockSign.rotation.y = Math.PI;
+  dockSign.material = new THREE.MeshBasicMaterial({ map: dockSign.material.map }); scene.add(dockSign);
+  box(2.62, 1.17, 0.08, woodDark, 56, 2.35, 4.42, scene);
+
+  // ---- petak keramba: rangka bambu/kayu, jaring, pelampung drum ----
+  const netTex = localTex(256, 256, (g) => {
+    g.clearRect(0, 0, 256, 256);
+    g.strokeStyle = 'rgba(38,58,54,.88)'; g.lineWidth = 3;
+    for (let i = -256; i < 512; i += 28) {
+      g.beginPath(); g.moveTo(i, 0); g.lineTo(i + 256, 256); g.stroke();
+      g.beginPath(); g.moveTo(i + 256, 0); g.lineTo(i, 256); g.stroke();
+    }
+    g.strokeStyle = 'rgba(220,232,220,.35)'; g.lineWidth = 1;
+    for (let i = -256; i < 512; i += 28) {
+      g.beginPath(); g.moveTo(i + 2, 0); g.lineTo(i + 258, 256); g.stroke();
+    }
+  }, 5, 1);
+  const netMat = new THREE.MeshBasicMaterial({ map: netTex, transparent: true,
+    side: THREE.DoubleSide, depthWrite: false });
+  const cage = (cx, cz, active = false) => {
+    const g = new THREE.Group(); g.position.set(cx, 0, cz); scene.add(g);
+    const inner = new THREE.Mesh(new THREE.PlaneGeometry(4.75, 5.25),
+      new THREE.MeshPhongMaterial({ color: active ? '#527f78' : '#466f6e',
+        shininess: 175, specular: '#ffe2b0' }));
+    inner.rotation.x = -Math.PI / 2; inner.position.y = 0.085;
+    inner.receiveShadow = true; g.add(inner);
+    for (const sd of [-1, 1]) {
+      box(5.25, 0.17, 0.22, bambooM, 0, 0.5, sd * 2.72, g);
+      box(0.22, 0.17, 5.65, bambooM, sd * 2.52, 0.5, 0, g);
+      box(5.05, 0.11, 0.15, wood, 0, 0.3, sd * 2.58, g);
+      box(0.15, 0.11, 5.3, wood, sd * 2.4, 0.3, 0, g);
+    }
+    for (const px of [-2.52, 0, 2.52]) for (const pz of [-2.72, 2.72])
+      cyl(0.075, 0.095, 1.05, woodDark, px, 0.42, pz, g, 8);
+    for (const pz of [-1.35, 0, 1.35]) for (const px of [-2.52, 2.52])
+      cyl(0.065, 0.085, 0.95, woodDark, px, 0.38, pz, g, 8);
+    for (const sd of [-1, 1]) {
+      const n1 = new THREE.Mesh(new THREE.PlaneGeometry(5.0, 0.82), netMat);
+      n1.position.set(0, 0.34, sd * 2.6); n1.renderOrder = 2; g.add(n1);
+      const n2 = new THREE.Mesh(new THREE.PlaneGeometry(5.35, 0.82), netMat);
+      n2.rotation.y = Math.PI / 2; n2.position.set(sd * 2.42, 0.34, 0);
+      n2.renderOrder = 2; g.add(n2);
+    }
+    for (const [px, pz] of [[-2.25, -2.45], [2.25, -2.45], [-2.25, 2.45], [2.25, 2.45]]) {
+      const drum = cyl(0.34, 0.34, 1.05, mat((px + pz) > 0 ? '#2e6da4' : '#7d8a91'),
+        px, 0.16, pz, g, 14);
+      drum.rotation.z = Math.PI / 2;
+      const band = new THREE.Mesh(new THREE.TorusGeometry(0.35, 0.025, 6, 18), mat('#37474f'));
+      band.position.set(px, 0.16, pz); band.rotation.y = Math.PI / 2; g.add(band);
+    }
+    for (const bx of [-1.65, 0, 1.65]) {
+      const pole = cyl(0.045, 0.045, 5.35, bambooM, bx, 0.62, 0, g, 7);
+      pole.rotation.x = Math.PI / 2;
+    }
+    return g;
+  };
+  cage(53, 15.35); cage(59.5, 15.35, true); cage(66, 15.35);
+  cage(53, 23.6); cage(59.5, 23.6); cage(66, 23.6);
+  const fishAt = (x, z, ry, s = 1) => {
+    const g = new THREE.Group(); g.position.set(x, 0.1, z); g.rotation.y = ry; g.scale.setScalar(s); scene.add(g);
+    sph(0.34, mat('#8fa8a4', { flatShading: true }), 0, 0, 0, g, 12).scale.set(1.55, 0.34, 0.62);
+    const tail = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.42, 4), mat('#6f8f8c', { flatShading: true }));
+    tail.position.set(-0.58, 0.02, 0); tail.rotation.z = Math.PI / 2; tail.scale.z = 0.35; g.add(tail);
+    const fin = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.3, 4), mat('#5d7f7c', { flatShading: true }));
+    fin.position.set(0.02, 0.16, 0); fin.scale.z = 0.3; g.add(fin);
+    for (const rr of [0.55, 0.9]) {
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(rr, 0.028, 6, 30),
+        new THREE.MeshBasicMaterial({ color: '#eef7ee', transparent: true, opacity: 0.42, depthWrite: false }));
+      ring.rotation.x = -Math.PI / 2; ring.position.y = 0.025; ring.scale.z = 0.62;
+      ring.renderOrder = 2; g.add(ring);
+    }
+  };
+  fishAt(58.5, 13.6, 0.5, 1.05); fishAt(60.3, 14.2, -0.7, 0.9);
+  fishAt(59.4, 15.0, 2.4, 0.8); fishAt(61.0, 13.2, 1.5, 0.72);
+  const rndFeed = seeded(9917);
+  for (let i = 0; i < 26; i++) {
+    const t = i / 25;
+    const fx = 60.15 + (rndFeed() - 0.5) * (0.35 + t * 1.7);
+    const fz = 12.15 + t * 1.65 + (rndFeed() - 0.5) * 0.5;
+    const fy = 1.72 + Math.sin(t * Math.PI) * 0.42 - t * 1.45;
+    sph(0.032 + rndFeed() * 0.02, mat('#d9a441'), fx, fy, fz, scene, 7).castShadow = false;
+  }
+
+  // ---- gubuk jaga apung di rakit barat + isi kerja ----
+  const hut = new THREE.Group(); hut.position.set(47.4, 0, 15.35); hut.rotation.y = 0.08; scene.add(hut);
+  for (let i = 0; i < 9; i++)
+    box(0.52, 0.13, 6.1, mat(plankCols[i % 4]), -2.1 + i * 0.525, 0.48, 0, hut);
+  for (const [px, pz] of [[-2.25, -2.75], [2.25, -2.75], [-2.25, 2.75], [2.25, 2.75]]) {
+    const drum = cyl(0.36, 0.36, 1.15, mat('#2e6da4'), px, 0.15, pz, hut, 14);
+    drum.rotation.x = Math.PI / 2;
+  }
+  for (const [lx, lz] of [[-1.65, -1.55], [1.65, -1.55], [-1.65, 1.55], [1.65, 1.55]])
+    cyl(0.08, 0.1, 2.45, woodDark, lx, 1.76, lz, hut, 8);
+  box(3.55, 1.35, 0.1, mat('#a98a5f'), 0, 1.62, -1.58, hut);
+  box(0.1, 1.05, 3.25, mat('#a98a5f'), -1.72, 1.47, 0, hut);
+  box(0.1, 1.05, 3.25, mat('#a98a5f'), 1.72, 1.47, 0, hut);
+  const hutRoof = new THREE.Mesh(new THREE.ConeGeometry(1, 1.25, 4, 1),
+    mat('#b98d4f', { flatShading: true }));
+  hutRoof.rotation.y = Math.PI / 4; hutRoof.scale.set(3.25, 1, 2.85);
+  hutRoof.position.y = 3.55; hutRoof.castShadow = hutRoof.receiveShadow = true; hut.add(hutRoof);
+  box(0.52, 0.16, 0.52, mat('#8a653f'), 0, 4.2, 0, hut);
+  benchProp(hut, -0.75, 0.95, 0, '#7c5a38').position.y = 0.55;
+  box(1.55, 0.045, 1.05, mat('#c9a45c'), 0.85, 0.58, 0.65, hut);
+  const feedSack = riceSack(0, 0, 0.2, 'PAKAN');
+  feedSack.position.set(-1.35, 0.55, -0.75); feedSack.scale.setScalar(0.82); hut.add(feedSack);
+  const feedSack2 = riceSack(0, 0, -0.25, 'PAKAN');
+  feedSack2.position.set(-0.55, 0.55, -1.0); feedSack2.scale.setScalar(0.68); hut.add(feedSack2);
+  const hutBucket = bucket('#3a7ca8', 0.34, 0.52); hutBucket.position.set(1.35, 0.55, -0.65); hut.add(hutBucket);
+  const fishBasket = new THREE.Group(); fishBasket.position.set(1.45, 0.55, 1.65); hut.add(fishBasket);
+  cyl(0.5, 0.37, 0.48, mat('#b98d4f'), 0, 0.24, 0, fishBasket, 14);
+  const basketRim = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.045, 7, 22), mat('#8a653f'));
+  basketRim.rotation.x = Math.PI / 2; basketRim.position.y = 0.48; fishBasket.add(basketRim);
+  for (const [fx, fz, ry] of [[-0.16, 0.05, 0.5], [0.18, -0.08, -0.7], [0.02, 0.2, 1.8]]) {
+    const f = sph(0.28, mat('#9db8b2', { flatShading: true }), fx, 0.52, fz, fishBasket, 10);
+    f.scale.set(1.45, 0.32, 0.58); f.rotation.y = ry;
+  }
+  const net = new THREE.Group(); net.position.set(1.78, 0.55, 1.45); net.rotation.z = -0.34; hut.add(net);
+  cyl(0.035, 0.04, 2.25, mat('#a87a4a'), 0, 1.12, 0, net, 8);
+  const netRing = new THREE.Mesh(new THREE.TorusGeometry(0.48, 0.035, 7, 24), mat('#6b7078'));
+  netRing.position.y = 2.42; netRing.castShadow = true; net.add(netRing);
+  const netCone = new THREE.Mesh(new THREE.ConeGeometry(0.46, 0.72, 18, 3, true),
+    new THREE.MeshBasicMaterial({ map: netTex, transparent: true, side: THREE.DoubleSide, depthWrite: false }));
+  netCone.position.y = 2.05; netCone.rotation.x = Math.PI; netCone.renderOrder = 2; net.add(netCone);
+  for (let i = 0; i < 3; i++) {
+    const coil = new THREE.Mesh(new THREE.TorusGeometry(0.34 - i * 0.045, 0.045, 7, 22), mat('#a98a5f'));
+    coil.rotation.x = Math.PI / 2; coil.position.set(-1.55, 0.6 + i * 0.09, 1.75);
+    coil.castShadow = true; hut.add(coil);
+  }
+  box(0.52, 0.72, 0.34, mat('#3f6d45'), 0.55, 0.91, -1.15, hut);
+  const capingHut = new THREE.Mesh(new THREE.ConeGeometry(0.52, 0.3, 18, 1, true),
+    new THREE.MeshLambertMaterial({ color: '#d9b96a', side: THREE.DoubleSide }));
+  capingHut.position.set(-1.68, 2.25, 1.58); capingHut.rotation.x = 1.2;
+  capingHut.castShadow = true; hut.add(capingHut);
+  porchLampProp(hut, 0, 2.62, 1.58);
+  const hutLight = new THREE.PointLight('#ffb45e', 13, 11, 1.9);
+  hutLight.position.set(0, 2.55, 1.75); hut.add(hutLight);
+  const hutSign = signBoard(['GUBUK JAGA'], 1.75, 0.44, '#6e4a2a', '#fff6dc');
+  hutSign.position.set(0, 0.95, 3.08);
+  hutSign.material = new THREE.MeshBasicMaterial({ map: hutSign.material.map }); hut.add(hutSign);
+
+  // ---- perahu kayu tertambat di barat dermaga + dayung + tali ----
+  const boat = new THREE.Group(); boat.position.set(50.6, 0.02, 8.3); boat.rotation.y = 0.95; boat.scale.setScalar(0.88); scene.add(boat);
+  const hullShape = new THREE.Shape();
+  hullShape.moveTo(-2.55, 0); hullShape.quadraticCurveTo(-1.6, 0.56, 0.4, 0.6);
+  hullShape.quadraticCurveTo(2.0, 0.54, 2.75, 0); hullShape.quadraticCurveTo(2.0, -0.54, 0.4, -0.6);
+  hullShape.quadraticCurveTo(-1.6, -0.56, -2.55, 0);
+  const hull = new THREE.Mesh(new THREE.ExtrudeGeometry(hullShape,
+    { depth: 0.46, bevelEnabled: true, bevelThickness: 0.1, bevelSize: 0.08, bevelSegments: 2 }),
+    mat('#7a5230'));
+  hull.rotation.x = Math.PI / 2; hull.position.y = 0.72;
+  hull.castShadow = hull.receiveShadow = true; boat.add(hull);
+  const deckShape = new THREE.Shape();
+  deckShape.moveTo(-2.25, 0); deckShape.quadraticCurveTo(-1.4, 0.4, 0.4, 0.43);
+  deckShape.quadraticCurveTo(1.8, 0.38, 2.45, 0); deckShape.quadraticCurveTo(1.8, -0.38, 0.4, -0.43);
+  deckShape.quadraticCurveTo(-1.4, -0.4, -2.25, 0);
+  const boatDeck = new THREE.Mesh(new THREE.ShapeGeometry(deckShape), mat('#4a3420'));
+  boatDeck.rotation.x = -Math.PI / 2; boatDeck.position.y = 0.755;
+  boatDeck.receiveShadow = true; boat.add(boatDeck);
+  for (const bx of [-1.25, 0.05, 1.25]) box(0.34, 0.1, 0.92, mat('#c9a45c'), bx, 0.83, 0, boat);
+  for (const sd of [-1, 1]) { // lis tepi perahu mengikuti lengkung lambung
+    const pts = [[-2.45, 0.08], [-1.5, 0.52], [0.4, 0.58], [1.95, 0.5], [2.65, 0.06]];
+    for (let i = 0; i < pts.length - 1; i++)
+      beamLocal(boat, new THREE.Vector3(pts[i][0], 0.8, sd * pts[i][1]),
+                new THREE.Vector3(pts[i + 1][0], 0.8, sd * pts[i + 1][1]), 0.055, mat('#c9a45c'));
+  }
+  const oar = new THREE.Group(); oar.position.set(0.25, 0.9, 0.42); oar.rotation.set(0, -0.35, 1.25); boat.add(oar);
+  cyl(0.035, 0.04, 2.5, mat('#a87a4a'), 0, 0, 0, oar, 8);
+  box(0.2, 0.72, 0.045, mat('#8a653f'), 0, -1.48, 0, oar);
+  const boatBucket = bucket('#8a3324', 0.28, 0.44); boatBucket.position.set(-1.55, 0.76, 0.1); boat.add(boatBucket);
+  const boatCoil = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.045, 7, 20), mat('#a98a5f'));
+  boatCoil.rotation.x = Math.PI / 2; boatCoil.position.set(1.75, 0.82, -0.15); boat.add(boatCoil);
+  beamLocal(scene, new THREE.Vector3(53.9, 0.72, 6.15), new THREE.Vector3(55.25, 0.62, 5.35), 0.028, mat('#a98a5f'));
+  cyl(0.09, 0.12, 1.25, woodDark, 55.25, 0.42, 5.35, scene, 8);
+
+  // ---- latar: garis pohon, bambu tepi, kabut danau ----
+  for (const [tx, tz, th, seed] of [[42, 31, 7.8, 601], [50, 36.5, 8.8, 607], [60, 38.5, 9.2, 613],
+                                     [70, 37, 8.6, 617], [79, 31, 8.2, 619], [83, 20, 8.8, 631],
+                                     [82, 8, 8.0, 637], [35, 23, 7.4, 641], [33.5, 15, 7.0, 643]]) {
+    const t = leafyTree(th, seed); t.position.set(tx, 0, tz); scene.add(t);
+  }
+  bambooCluster(43.5, 27.5, 7, 701);
+  bambooCluster(76.5, 30.5, 7, 709);
+  bambooCluster(80.5, 13.5, 6, 719);
+  const bananaLake = banana(4.7, 727); bananaLake.position.set(45.5, 0, 33.5); scene.add(bananaLake);
+  const palmLake = leafyTree(8.4, 733); palmLake.position.set(74.5, 0, 35.5); scene.add(palmLake);
+  const lakeMountain = mountain(130, 21, '#2c4453');
+  lakeMountain.rotation.y = Math.PI; lakeMountain.position.set(68, 0, 62); scene.add(lakeMountain);
+  fogBank('#d8e2ee', 6, 26, 3.1, 0.2, 71, 66, 1.55, 30);
+  fogBank('#d8e2ee', 4, 18, 2.6, 0.15, 73, 76, 1.3, 15);
+  const lakeGlow = fogPuff('#ffb45e', 30, 10, 0.15);
+  lakeGlow.position.set(90, 6, 18); scene.add(lakeGlow);
+}
+
+
 // ================= GANG BARAT + RUMAH BU PAINEM + SUMUR TUA =================
 // Gang barat dari jalan utama (mulut di celah rumah Pak Hendra-Dimas,
 // pusat z=-0,6) membujur barat bersih ke sumur tua di ujung gang.
@@ -2573,7 +2904,7 @@ function sekolah() {
     { kind: 'generic', x: 7.15,  z: 24.8,  ry: -Math.PI / 2, wall: '#e4d8f2', roof: '#5e4a8a', seed: 53, scale: 1.36, lit: false },
   ];
   for (const cfg of KAMPUNG) kampungHouse(cfg);
-  posRonda(); gangJembatan(); musala(); rumahWiryo(); sungaiJembatan(); rumahKartoSawah(); gangBarat(); bengkel(); sekolah(); sawah(); // pos -> musala -> jembatan -> gang barat -> bengkel -> sekolah -> sawah timur laut
+  posRonda(); gangJembatan(); musala(); rumahWiryo(); sungaiJembatan(); rumahKartoSawah(); gangBarat(); bengkel(); sekolah(); sawah(); keramba(); // pos -> musala -> jembatan -> gang barat -> bengkel -> sekolah -> sawah timur laut
   practicalLight(1.7, 3.6, 4.0, 13, 11);   // lampu teras rumah Kang Galih
   practicalLight(-7.6, 3.6, -6.2, 13, 11); // lampu teras rumah Pak Hendra
   // Pohon di belakang rumah / sudut halaman saja: tajuk tidak menjorok
@@ -2850,7 +3181,7 @@ function place(mesh, base, spec, tAct, seed = 1) {
 
 // ================= STILL RUMAH KAMPUNG TAHAP 1 (#still, bukan shot proof) =================
 const EXTRA = {};
-for (const [who, h] of [['hendra', 2.8], ['lastri', 2.52], ['rani', 2.7], ['dimas', 1.86], ['wiryo', 2.62], ['painem', 2.6], ['karto', 2.72], ['dedi', 2.72], ['tini', 2.64], ['murid1', 1.8], ['murid2', 1.74]]) {
+for (const [who, h] of [['hendra', 2.8], ['lastri', 2.52], ['rani', 2.7], ['dimas', 1.86], ['wiryo', 2.62], ['painem', 2.6], ['karto', 2.72], ['dedi', 2.72], ['tini', 2.64], ['murid1', 1.8], ['murid2', 1.74], ['darma', 2.74]]) {
   EXTRA[who] = makeChar(h); scene.add(EXTRA[who]); scene.add(EXTRA[who].userData.shadow);
 }
 function placeStill(mesh, who, x, z, extra = {}, tAct = 1.2) {
@@ -3163,6 +3494,49 @@ const STILLS = [
         armR: [96, 30], elbowR: 34, lightWarm: 0.95 });
       placeStill(galih, 'galih', 51.7, -35.65, { y: 0.26, expr: 'laugh', gazeX: 0.6, gazeY: 0.3,
         armR: [86, -60], elbowR: 28, lightWarm: 0.85 });
+    },
+  },
+
+  { // 34 wide dermaga: jalan belok selatan, papan nama, danau + grid keramba + gubuk
+    cam: [35.5, 13.5, -8.5], look: [58, 0.4, 17.5], fov: 58, title: 'KERAMBA PAK DARMA',
+    draw() {
+      placeStill(galih, 'galih', 56, 6.6, { y: 0.54, expr: 'happy', pose: 'walk', gazeX: 0.55, gazeY: 0.3, lightWarm: 0.8 });
+      placeStill(EXTRA.darma, 'darma', 59.5, 11.05, { y: 0.54, expr: 'smile', lean: 0.05,
+        gazeX: 0.45, gazeY: 0.55, armL: [-72, 150], elbowL: -24,
+        armR: [128, 92], elbowR: 10, lightWarm: 0.95 });
+      placeStill(EXTRA.dimas, 'dimas', 56, 5.1, { y: 0.54, expr: 'laugh', pose: 'walk', gazeX: 0.45, gazeY: 0.3, lightWarm: 0.7 });
+    },
+  },
+  { // 35 medium jalan keramba: Pak Darma menabur pakan, Kang Galih menonton dari papan jalan
+    cam: [50.5, 4.7, 4.8], look: [59.3, 1.25, 12.4], fov: 52, title: 'MEMBERI PAKAN',
+    draw() {
+      placeStill(EXTRA.darma, 'darma', 59.5, 11.05, { y: 0.54, expr: 'happy', lean: 0.06,
+        gazeX: 0.5, gazeY: 0.6, armL: [-72, 150], elbowL: -24,
+        armR: [138, 82], elbowR: 8, lightWarm: 1.0 });
+      placeStill(galih, 'galih', 57.15, 11.05, { y: 0.54, expr: 'surprised', gazeX: 0.65, gazeY: 0.55,
+        armR: [88, 40], elbowR: 30, lightWarm: 0.85 });
+    },
+  },
+  { // 36 close-up ember pakan di tangan Pak Darma, ikan naik + riak di petak aktif
+    cam: [53.2, 3.9, 5.0], look: [59.4, 1.05, 12.4], fov: 46, title: 'IKAN NAIK',
+    draw() {
+      placeStill(EXTRA.darma, 'darma', 59.5, 11.05, { y: 0.54, expr: 'smile', lean: 0.07,
+        gazeX: 0.5, gazeY: 0.65, armL: [-72, 150], elbowL: -24,
+        armR: [142, 76], elbowR: 6, lightWarm: 1.0 });
+      placeStill(galih, 'galih', 56.75, 11.05, { y: 0.54, expr: 'surprised', gazeX: 0.65, gazeY: 0.6,
+        lightWarm: 0.85 });
+    },
+  },
+  { // 37 warga di dermaga: Bu Sari membeli ikan, Pak Darma menyambut, Kang Galih membantu
+    cam: [44.5, 6.2, 1.5], look: [55.5, 1.1, 12.5], fov: 54, title: 'BELI IKAN SEGAR',
+    draw() {
+      placeStill(sari, 'sari', 52.6, 11.05, { y: 0.54, expr: 'happy', gazeX: 0.6, gazeY: 0.25,
+        armR: [96, 45], elbowR: 32, lightWarm: 0.95 });
+      placeStill(EXTRA.darma, 'darma', 55.1, 11.05, { y: 0.54, expr: 'happy', gazeX: -0.55, gazeY: 0.25,
+        armL: [-72, 150], elbowL: -24, armR: [96, 35], elbowR: 30, lightWarm: 1.0 });
+      placeStill(galih, 'galih', 57.6, 11.05, { y: 0.54, expr: 'laugh', gazeX: 0.55, gazeY: 0.35,
+        armR: [88, 55], elbowR: 28, lightWarm: 0.85 });
+      placeStill(EXTRA.dimas, 'dimas', 51.1, 11.05, { y: 0.54, expr: 'laugh', pose: 'walk', gazeX: 0.45, gazeY: 0.3, lightWarm: 0.75 });
     },
   },
 ];
