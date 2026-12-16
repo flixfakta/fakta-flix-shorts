@@ -324,7 +324,7 @@ function plantPot(x, z, s = 1, seed = 5) {
   const g = new THREE.Group(); g.position.set(x, 0, z); g.scale.setScalar(s); scene.add(g);
   cyl(0.3, 0.21, 0.46, mat('#a8542f'), 0, 0.23, 0, g, 12);
   cyl(0.33, 0.33, 0.09, mat('#8a4226'), 0, 0.48, 0, g, 12);
-  const b = bush(0.46, seed); b.position.y = 0.72; g.add(b);
+  const b = bush(0.33, seed); b.position.y = 0.64; g.add(b);
   return g;
 }
 function bicycle(x, z, ry) {
@@ -437,8 +437,8 @@ function litWindow(x, y, z, ry, w = 0.95, h = 1.15) {
   litWindow(-7.05, 2.5, -17.8, Math.PI / 2, 0.85, 1.05);
   litWindow(9.75, 2.5, -14.6, -Math.PI / 2, 0.85, 1.05);
   // pohon/semak tidak identik di kedua sisi jalan
-  for (const [x, z, h, seed] of [[-7.6, -11.5, 6.0, 5], [11.2, -7.5, 6.2, 25],
-                                 [-7.4, 8.5, 5.6, 13], [10.6, 7.5, 5.9, 17]]) {
+  for (const [x, z, h, seed] of [[-8.3, -12.5, 5.4, 5], [11.4, -8.5, 5.6, 25],
+                                 [-8.6, -20.5, 5.2, 13], [11.0, -18.5, 5.4, 17]]) {
     const t = leafyTree(h, seed); t.position.set(x, 0, z); scene.add(t);
   }
   for (let i = 0; i < 9; i++) { // garis pohon jauh menutup pita horizon pucat
@@ -447,8 +447,8 @@ function litWindow(x, y, z, ry, w = 0.95, h = 1.15) {
   }
   const bananaTree = banana(4.6, 8); bananaTree.position.set(11.4, 0, -3.4); scene.add(bananaTree);
   const palmTree = palm(8.2, 0.14, 6); palmTree.position.set(-8.6, 0, -21); scene.add(palmTree);
-  for (const [x, z, r, seed] of [[-6.4, -14, 0.55, 43],
-                                 [9.9, -5.6, 0.66, 47], [0.1, -7.3, 0.5, 53]]) {
+  for (const [x, z, r, seed] of [[-6.55, -14, 0.34, 43],
+                                 [10.1, -5.6, 0.40, 47], [0.1, -7.3, 0.32, 53]]) {
     const b = bush(r, seed); b.position.set(x, r * 0.55, z); scene.add(b);
   }
   // pagar tepi jalan; celah masuk halaman warung di z -9..0 sisi kanan
@@ -850,12 +850,12 @@ window.renderFrame = (f) => {
       extra: { lightSide: 1, lightWarm: 0.85, headDX: 30 - gaze * 8,
                gazeX: 0.85 - gaze * 0.3, gazeY: 0.85 - gaze * 0.75, // buku -> Bu Sari
                headTilt: 0.1 - gaze * 0.04, lean: 0.05,
-               armR: [140, 215], elbowR: 12 } }; // tangan bulat di ujung lengan menyentuh tepi meja/halaman kiri
+               armR: [108, 148], elbowR: 10 } }; // tangan bulat utuh di atas tepi meja/halaman kiri, tidak terpotong meja
     sariSpec = { p: [3.45, -5.5], pose: 'idle', opts: { expr: 'sad' },
       extra: { lightSide: 1, lightWarm: 0.95, headTilt: -0.06,
                gazeX: -0.7, gazeY: 0.85, // mata ke halaman yang disentuh
-               armL: [-42 - touch * 100, 205 + touch * 10], elbowL: -18 - touch * 8,
-               lean: -touch * 0.045 } }; // tangan bulat di ujung lengan menyentuh tepi meja/halaman kanan
+               armL: [-42 - touch * 66, 205 - touch * 57], elbowL: -18 - touch * 8,
+               lean: -touch * 0.045 } }; // tangan bulat utuh di atas tepi meja/halaman kanan, tidak terpotong meja
   } else if (idx === 6) {
     // Bu Sari kecil di pintu warung memegang buku, diam
     sariSpec = { p: [5.05, -4.7], pose: 'idle', opts: { expr: 'sad' },

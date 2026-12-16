@@ -118,3 +118,16 @@ touchR) dihapus sepenuhnya; lengan Galih/Sari menjangkau dari bahu
 ke tepi meja/halaman dengan tangan bulat kecil khas v3 di ujung
 lengan, terhubung lengan-badan. Shot insert/loop diperiksa, tidak
 ada telapak lepas. Render GitHub Actions.
+
+## Poles tangan terpotong + semak (16 Des 2026 pagi)
+Bos: tangan tokoh detik 15 seperti terpotong; semak belukar menutupi
+rumah warga. Penyebab tangan: tangan bulat berhenti tepat di garis
+tepi jauh meja sehingga separuh bawahnya tertutup meja/buku, dan
+ujung lengan Galih dekat tepi kartu karakter. Perbaikan: ujung lengan
+two-shot diangkat ke atas permukaan meja dan ditarik masuk dari tepi
+kartu, tangan bulat utuh menyambung bahu-lengan-tangan di atas tepi
+halaman, tanpa telapak lepas. Semak: semak dinding rumah dikecilkan
+jadi aksen sudut saja (tidak menutupi pintu/jendela/dinding), semak
+pagar/pot/warung/standalone dikecilkan, pohon foreground digeser ke
+latar agar rumah tetangga dan seberang jalan terbaca. Render GitHub
+Actions.

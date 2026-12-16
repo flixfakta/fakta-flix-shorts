@@ -212,7 +212,7 @@ export function house({ w = 6.4, d = 5.2, h = 3.5, wall = '#f6e3bc', roof = '#d8
     // pot tanaman di teras
     for (const px of [-pw / 2 + 0.7, pw / 2 - 0.7]) {
       cyl(0.24, 0.17, 0.4, mat('#b85c38'), px, 0.44, d / 2 + pd - 0.5, g, 10);
-      const b = bush(0.42, seed + (px > 0 ? 5 : 2)); b.position.set(px, 0.62, d / 2 + pd - 0.5); g.add(b);
+      const b = bush(0.29, seed + (px > 0 ? 5 : 2)); b.position.set(px, 0.56, d / 2 + pd - 0.5); g.add(b);
     }
   }
   if (toren) {
@@ -228,10 +228,10 @@ export function house({ w = 6.4, d = 5.2, h = 3.5, wall = '#f6e3bc', roof = '#d8
     cyl(0.03, 0.03, 2.6, mat('#444'), 0, 1.3, 0, a, 6);
     for (let i = 0; i < 4; i++) box(1.15 - i * 0.16, 0.04, 0.04, mat('#555'), 0, 1.7 + i * 0.3, 0, a);
   }
-  // semak + bunga menempel dinding
-  for (let i = 0; i < 3; i++) {
-    const b = bush(0.5 + rnd() * 0.35, seed + i * 3);
-    b.position.set(-w / 2 + 0.7 + i * (w - 1.4) / 2 + (rnd() - .5) * .5, 0.32, d / 2 + (porch ? 1.95 : 0.55));
+  // semak aksen kecil di sudut dinding saja: tidak menutupi pintu/jendela/dinding
+  for (const sx of [-1, 1]) {
+    const b = bush(0.27 + rnd() * 0.08, seed + (sx > 0 ? 3 : 0));
+    b.position.set(sx * (w / 2 - 0.38), 0.18, d / 2 + (porch ? 1.82 : 0.42));
     g.add(b);
   }
   return g;
@@ -449,8 +449,8 @@ export function fence(len = 10, seed = 15) {
     box(0.13, 1.25 + rnd() * 0.16, 0.13, mat('#8a6a44'), -len / 2 + i * len / n, 0.62, 0, g);
   for (const y of [0.42, 0.95]) box(len, 0.1, 0.07, mat('#a07a4e'), 0, y, 0.05, g);
   for (let i = 0; i < Math.round(len / 2.4); i++) {
-    const b = bush(0.42 + rnd() * 0.25, seed + i * 4);
-    b.position.set(-len / 2 + 1 + i * 2.4 + rnd(), 0.3, 0.42); g.add(b);
+    const b = bush(0.25 + rnd() * 0.1, seed + i * 4);
+    b.position.set(-len / 2 + 1 + i * 2.4 + rnd(), 0.17, 0.46); g.add(b);
   }
   return g;
 }
@@ -743,7 +743,7 @@ export function warung(lines = ['WARUNG KOPI', 'KOPI HITAM • GORENGAN • TEH'
   sph(0.19, new THREE.MeshBasicMaterial({ color: '#ffe9a8' }), 0, 2.74, 2.35, g, 12).castShadow = false;
   cyl(0.03, 0.03, 0.55, mat('#333'), 0.6, 3.0, -0.7, g, 6);
   sph(0.16, new THREE.MeshBasicMaterial({ color: '#ffd98a' }), 0.6, 2.68, -0.7, g, 12).castShadow = false;
-  const b2 = bush(0.52, 37); b2.position.set(4.45, 0.32, 1.9); g.add(b2);
+  const b2 = bush(0.33, 37); b2.position.set(4.45, 0.2, 1.9); g.add(b2);
   return g;
 }
 
