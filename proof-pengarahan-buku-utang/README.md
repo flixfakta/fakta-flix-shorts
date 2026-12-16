@@ -131,3 +131,19 @@ jadi aksen sudut saja (tidak menutupi pintu/jendela/dinding), semak
 pagar/pot/warung/standalone dikecilkan, pohon foreground digeser ke
 latar agar rumah tetangga dan seberang jalan terbaca. Render GitHub
 Actions.
+
+## Perbaikan kotak pembatas karakter (16 Des 2026 pagi)
+Bos: kotak pembatas tidak terlihat, tapi saat animasi berjalan bagian
+tubuh terpotong melewati kotak, mis. tangan atau sanggul. Penyebab:
+ruang desain char4 lama 600x1000 terlalu sempit — sanggul Bu Lastri
+mulai y≈-41, lidah topi Mas Dedi menyentuh x=0, layangan Dimas
+mencapai x≈596, tangan terentang penuh keluar kanvas. Perbaikan:
+kanvas karakter diperbesar jadi 1000x1240 dengan padding aman
+200 kiri/kanan, 160 atas, 80 bawah (CHAR4_CANVAS di char4.js, gambar
+digeser padLeft/padTop); ukuran kartu 3D dikompensasi
+(lebar h*1000/1000, tinggi h*1240/1000, geometry digeser
+h*(0.5-80/1000)) sehingga skala tokoh di dunia, proporsi v3, dan
+kaki menapak bayangan kontak tetap sama. Berlaku juga di
+tes-warga-kampung (12 warga) dan tes-gaya-karakter-baru.
+Uji pose ekstrem 12 warga: margin alpha terkecil 45px (layangan
+Dimas), sanggul Bu Lastri margin atas 106px. Render GitHub Actions.

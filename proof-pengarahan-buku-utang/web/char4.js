@@ -5,6 +5,20 @@
 const INK = '#14110d';
 const SKIN = '#c98a5e';
 const OUT = 24;
+
+// Kanvas karakter dengan padding aman: ruang desain tokoh tetap 600x1000
+// (cx=300, sepatu y~970), tetapi gambar digeser ke dalam kanvas
+// 1000x1240 agar sanggul/caping/tangan terentang/prop terluar tidak
+// pernah menyentuh tepi dan terpotong saat animasi. Pemakai WAJIB membuat
+// kanvas CHAR4_CANVAS.width x height dan mengompensasi ukuran kartu:
+// plane lebar = h * width/designHeight, tinggi = h * height/designHeight,
+// geometry digeser y sebesar h*(0.5 - bottom/designHeight) dari pusat
+// agar garis tanah desain (y=1000) tetap di y dunia 0 dan skala tokoh sama.
+export const CHAR4_CANVAS = {
+  designWidth: 600, designHeight: 1000,
+  padLeft: 200, padRight: 200, padTop: 160, padBottom: 80,
+  width: 1000, height: 1240,
+};
 const line = (g, pts, w, col = INK) => {
   g.strokeStyle = col; g.lineWidth = w; g.lineCap = 'round'; g.lineJoin = 'round';
   g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke();
@@ -84,6 +98,8 @@ function face4(g, expr, cx, cy, o = {}) {
 }
 
 export function drawChar4(g, o = {}) {
+  g.save();
+  g.translate(CHAR4_CANVAS.padLeft, CHAR4_CANVAS.padTop);
   const who = o.who || 'galih';
   const cx = 300, bob = o.bob || 0;
   const outfit = {
@@ -236,6 +252,7 @@ export function drawChar4(g, o = {}) {
     }
     face4(g, o.expr || 'smile', cx, headCy + 44, o);
   }
+  g.restore();
   g.restore();
   g.restore();
   return { handL: hL, handR: hR, footL, footR };

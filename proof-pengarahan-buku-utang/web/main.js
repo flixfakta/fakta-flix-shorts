@@ -5,7 +5,7 @@
 // lambat pada insert buku (shot 2) dan close-up pengakuan (shot 5).
 // Semua animasi fungsi murni nomor frame (seek-idempotent).
 import * as THREE from './lib/three.module.js';
-import { drawChar4 } from './char4.js'; // gaya karakter v3 disetujui bos
+import { drawChar4, CHAR4_CANVAS } from './char4.js'; // gaya karakter v3 disetujui bos
 import { house, warung, leafyTree, fence, mountain, cloudGroup,
          groundSet, dirtRoad, makeSky, mat, contactShadow, sunDisc,
          banana, palm, bush, clothesline, powerPole, wire, bucket,
@@ -75,36 +75,40 @@ const ease = (x) => { x = clamp01(x); return x * x * (3 - 2 * x); };
 
 // ---------- karakter kartu ----------
 function makeChar(h = 3.8) {
-  const c = document.createElement('canvas'); c.width = 480; c.height = 800;
+  const c = document.createElement('canvas');
+  c.width = CHAR4_CANVAS.width * 0.8; c.height = CHAR4_CANVAS.height * 0.8;
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
-  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(h * 0.6, h),
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(
+      h * CHAR4_CANVAS.width / CHAR4_CANVAS.designHeight,
+      h * CHAR4_CANVAS.height / CHAR4_CANVAS.designHeight),
     new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.45,
       depthWrite: true, fog: false, toneMapped: false, side: THREE.DoubleSide }));
   mesh.renderOrder = 4; // badan opak menulis depth: kabut di belakang tidak menembus
-  mesh.geometry.translate(0, h / 2, 0); mesh.castShadow = true;
+  mesh.geometry.translate(0, h * (0.5 - CHAR4_CANVAS.padBottom / CHAR4_CANVAS.designHeight), 0);
+  mesh.castShadow = true;
   mesh.customDepthMaterial = new THREE.MeshDepthMaterial({
     depthPacking: THREE.RGBADepthPacking, map: tex, alphaTest: 0.5 });
   let key = '';
   mesh.userData.set = (opts) => {
     const k = JSON.stringify(opts, (n, v) => typeof v === 'number' ? Math.round(v * 20) / 20 : v);
     if (k === key) return; key = k;
-    const g = c.getContext('2d'); g.setTransform(0.8, 0, 0, 0.8, 0, 0); g.clearRect(0, 0, 600, 1000);
+    const g = c.getContext('2d'); g.setTransform(0.8, 0, 0, 0.8, 0, 0); g.clearRect(0, 0, CHAR4_CANVAS.width, CHAR4_CANVAS.height);
     drawChar4(g, opts);
     // integrasi cahaya: sisi lampu hangat, sisi lawan biru subuh (source-atop:
     // hanya menimpa piksel tokoh, badan tetap 100% opak, tidak tembus)
     const ls = opts.lightSide ?? 1, lw = opts.lightWarm ?? 0.5;
     if (lw > 0) {
       g.save(); g.globalCompositeOperation = 'source-atop';
-      const gr = g.createLinearGradient(ls > 0 ? 600 : 0, 0, ls > 0 ? 60 : 540, 0);
+      const gr = g.createLinearGradient(ls > 0 ? CHAR4_CANVAS.width : 0, 0, ls > 0 ? CHAR4_CANVAS.padLeft + 60 : CHAR4_CANVAS.width - CHAR4_CANVAS.padRight - 60, 0);
       gr.addColorStop(0, `rgba(255,166,77,${0.30 * lw})`);
       gr.addColorStop(0.45, 'rgba(255,166,77,0)');
       gr.addColorStop(0.72, 'rgba(64,88,138,0)');
       gr.addColorStop(1, `rgba(64,88,138,${0.34 * lw})`);
-      g.fillStyle = gr; g.fillRect(0, 0, 600, 1000);
+      g.fillStyle = gr; g.fillRect(0, 0, CHAR4_CANVAS.width, CHAR4_CANVAS.height);
       // redupkan bagian bawah badan ke tanah subuh
-      const gv = g.createLinearGradient(0, 620, 0, 1000);
+      const gv = g.createLinearGradient(0, CHAR4_CANVAS.padTop + 620, 0, CHAR4_CANVAS.padTop + 1000);
       gv.addColorStop(0, 'rgba(38,48,78,0)'); gv.addColorStop(1, `rgba(38,48,78,${0.20 * lw})`);
-      g.fillStyle = gv; g.fillRect(0, 620, 600, 380);
+      g.fillStyle = gv; g.fillRect(0, CHAR4_CANVAS.padTop + 620, CHAR4_CANVAS.width, 380);
       g.restore();
     }
     tex.needsUpdate = true;
