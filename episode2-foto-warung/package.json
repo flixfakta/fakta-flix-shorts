@@ -1,0 +1,3 @@
+{"name":"episode2-foto-warung","private":true,"type":"module",
+ "description":"Episode 2 Desa Kemang Foto di Dinding Warung (render GitHub Actions 6 shard)",
+ "dependencies":{"playwright":"^1.55.0","three":"0.187.0"}}
