@@ -1,0 +1,3 @@
+{"name":"proof-langkah-kaki","private":true,"type":"module",
+ "description":"Proof langkah kaki Desa Kemang fondasi Roamwright v5 (render GitHub Actions 6 shard)",
+ "dependencies":{"playwright":"^1.55.0","three":"0.187.0"}}

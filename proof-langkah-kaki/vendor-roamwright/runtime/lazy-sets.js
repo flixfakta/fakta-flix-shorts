@@ -1,0 +1,317 @@
+import { mulberry32 } from '../math/random.js';
+import { nextFrame } from './frame-yield.js';
+
+/**
+ * A breather for one long piece of building: `await breathe()` between its parts gives a frame back to the page whenever more
+ * than `budgetMs` of building has run since the last, so what is built while a world is being drawn is built over several
+ * frames, never in one long one. While `behindBar()` is true (nothing is drawn yet: a loading bar stands) it gives nothing
+ * back, so loading is no longer for it.
+ *
+ * @param {object} [options]
+ * @param {number} [options.budgetMs=6] Milliseconds of building between two frames.
+ * @param {() => boolean} [options.behindBar] Whether no world is drawn yet.
+ * @param {() => Promise<void>} [options.yieldFrame] Waits for the next frame.
+ * @param {() => number} [options.clock] Milliseconds.
+ * @returns {() => Promise<void>}
+ */
+export function createBreather({ budgetMs = 6, behindBar = () => false, yieldFrame = nextFrame, clock = () => performance.now() } = {}) {
+  let since = clock();
+  return async () => {
+    if (behindBar() || clock() - since < budgetMs) return;
+    await yieldFrame();
+    since = clock();
+  };
+}
+
+/**
+ * Keeps what a builder adds to `parent` from being drawn while it is built: `breathe` hides every child added to `parent` since
+ * the veil was made (and still shown) before it waits for the next frame, and `lift()` shows them again once the building is
+ * done, for the caller to warm and hand over. Between two breaths a builder may add a mesh before its programs are compiled; the
+ * frames it gives back would draw it in whichever pass meets it first (a water mirror's, often, at a distance the screen's own
+ * camera does not see it from) and link its programs in that frame. A child added hidden is left as it is. Once lifted, the
+ * veil's `breathe` only waits: a builder that goes on after its set stands (a camp raised when the reader reaches its chapter,
+ * parts kept to the book's time) keeps its breather, and what it adds then is drawn as it comes, never hidden for good.
+ *
+ * @param {{ children: { visible: boolean }[] }} parent The group a builder adds to.
+ * @param {() => Promise<void>} breathe The builder's breather ({@link createBreather}).
+ * @returns {{ breathe: () => Promise<void>, lift: () => void }}
+ */
+export function createBuildVeil(parent, breathe) {
+  const from = parent.children.length,
+    veiled = new Set();
+  let lifted = false;
+  const hide = () => {
+    for (let i = from; i < parent.children.length; i++) {
+      const child = parent.children[i];
+      if (child.visible) {
+        child.visible = false;
+        veiled.add(child);
+      }
+    }
+  };
+  return {
+    breathe: async () => {
+      if (!lifted) hide();
+      await breathe();
+    },
+    lift: () => {
+      lifted = true;
+      for (const child of veiled) child.visible = true;
+      veiled.clear();
+    },
+  };
+}
+
+/**
+ * Sets that are declared when a land is built and raised only when first needed: what a staged scene needs standing at its
+ * place (a camp, a ruin, a tower), or anything else too dear to build for a visitor who never goes there. A set is declared with
+ * its place and reach and a `load()` that fetches its builder; it is raised the first time someone asks for it (`raise`) or
+ * comes within its reach (`raiseNearest`, one at a time, nearest first: two builders in the same frames would each take their
+ * share of it). The sets it `needs` are raised before it, their builders fetched beside its own.
+ *
+ * @param {object} options
+ * @param {(id: string, builder: any) => Promise<void>} options.build Builds a fetched set where it stands and resolves when it
+ *   does; `builder` is what the set's `load()` resolved to.
+ * @param {(id: string) => void} [options.unfetched] Told when a set's builder, or a needed set's, could not be fetched (and the
+ *   asker was not another set): the set is asked for again the next time someone raises it.
+ * @returns {{ declare: Function, fetch: (id: string) => void, raise: (id: string, quiet?: boolean) => Promise<boolean>,
+ *   raiseWithin: (x: number, z: number) => Promise<boolean[]>, raiseNearest: (x: number, z: number) => void,
+ *   stands: (id: string) => boolean, declared: () => { id: string, x: number, z: number, range: number }[] }}
+ *   `declare(id, { x, z, range, load, needs })`; `fetch` starts a set's fetch (and its needs') without raising it, so that a
+ *   fetch and a fade overlap; `raise` resolves true once the set stands (at once if it stood already or was never declared), false
+ *   if it could not be fetched, and rejects if its builder failed; `raiseWithin` raises every set whose reach holds (x, z);
+ *   `stands(id)`: it stands, or is no set here; `declared()`: those not yet raised.
+ */
+export function createLazySets({ build, unfetched: tellUnfetched = () => {} }) {
+  const sets = new Map(), // id -> { x, z, range, load, needs, part }; a set leaves the map when it is raised
+    rising = new Map(), // id -> the promise of a set being raised, until it stands
+    unfetched = new Map(); // id -> a set whose builder could not be fetched: raised again only when someone asks
+
+  function declare(id, { x, z, range, load, needs = [] }) {
+    sets.set(id, { x, z, range, load, needs, part: null });
+  }
+  function fetch(id) {
+    const set = sets.get(id) ?? unfetched.get(id);
+    if (!set) return;
+    for (const need of set.needs) fetch(need);
+    if (!set.part) (set.part = set.load()).catch(() => {}); // a failure is raise's to tell
+  }
+  function raise(id, quiet = false) {
+    const set = sets.get(id) ?? unfetched.get(id);
+    if (set && !rising.has(id)) {
+      fetch(id);
+      unfetched.delete(id);
+      const notFetched = () => {
+        set.part = null; // asked again the next time
+        unfetched.set(id, set);
+        if (!quiet) tellUnfetched(id);
+        return false;
+      };
+      const raised = Promise.all(set.needs.map(need => raise(need, true))).then(stood =>
+        stood.every(Boolean) ? set.part.then(builder => build(id, builder).then(() => true), notFetched) : notFetched(),
+      );
+      rising.set(id, raised);
+      raised.then(
+        () => {
+          sets.delete(id); // a second asker waits for the same build until it stands
+          rising.delete(id);
+        },
+        () => {}, // a builder that fails is the caller's to report
+      );
+    }
+    return rising.get(id) ?? Promise.resolve(true);
+  }
+  const stands = id => !sets.has(id) && !rising.has(id) && !unfetched.has(id);
+  async function raiseWithin(x, z) {
+    const due = [...sets]
+      .map(([id, set]) => ({ id, d: Math.hypot(set.x - x, set.z - z), range: set.range }))
+      .filter(({ d, range }) => d < range)
+      .sort((a, b) => a.d - b.d)
+      .map(({ id }) => id);
+    // Prefetch every due module in parallel, then build one set at a time (nearest first) so frame budgets never stack.
+    for (const id of due) fetch(id);
+    const results = [];
+    for (const id of due) results.push(await raise(id));
+    return results;
+  }
+  function raiseNearest(x, z) {
+    if (rising.size) return;
+    let near = null,
+      least = Infinity;
+    for (const [id, set] of sets) {
+      const d = Math.hypot(set.x - x, set.z - z);
+      if (d < set.range && d < least) {
+        least = d;
+        near = id;
+      }
+    }
+    if (near) raise(near);
+  }
+  const declared = () => [...sets].map(([id, { x, z, range }]) => ({ id, x, z, range }));
+
+  return { declare, fetch, raise, raiseWithin, raiseNearest, stands, declared };
+}
+
+/**
+ * Creates a local-frame set builder helper anchored at `origin` in `space`: binds a seeded PRNG,
+ * kit and optional rock geometry builders, a local ground sampler `Y(x, z)`, collider recording via
+ * `block`, kit placement via `build`, and a `finish(group, enter)` finaliser that meshes static
+ * geometry and registers colliders. Worker-safe.
+ *
+ * @param {object} options
+ * @param {{ ground: (x: number, z: number) => number, group?: object }} options.space - Host space providing `ground(x, z)` and default `group`.
+ * @param {{ x: number, z: number }} options.origin - Local frame world origin in metres.
+ * @param {number} [options.seed=0] - Per-set seed offset added to `baseSeed`.
+ * @param {number} [options.baseSeed=0] - World seed offset added before seeding `mulberry32`.
+ * @param {() => number} [options.random] - Optional pre-seeded PRNG (defaults to `mulberry32(baseSeed + seed)`).
+ * @param {() => object} [options.createKit] - Factory for the set's kit builders.
+ * @param {(() => { ox?: number, oz?: number, p?: ArrayLike<number> }) | null} [options.createRock=null] - Optional factory for the set's rock geometry builder; receives `ox` and `oz` origin offsets.
+ * @param {(kit: object, x: number, y: number, z: number, yaw: number, plain: boolean, parts: Function, rng: () => number) => void} [options.placeKit] - Places `parts` into `kit` at `(x, y, z)`.
+ * @param {(kit: object, group: object) => void} [options.meshKit] - Meshes `kit` into `group` on `finish`.
+ * @param {(rock: object, group: object) => void} [options.meshRock] - Meshes `rock` into `group` on `finish` when `rock.p.length > 0`.
+ * @param {(space: object, solids: object[]) => void} [options.addSolids] - Registers collected colliders on `finish` when `enter` is true.
+ * @returns {{
+ *   O: { x: number, z: number },
+ *   B: object,
+ *   rock: object | null,
+ *   rng: () => number,
+ *   Y: (x: number, z: number) => number,
+ *   block: (s: object) => number,
+ *   build: (parts: Function) => void,
+ *   solid: object[],
+ *   finish: (group?: object, enter?: boolean) => void,
+ * }}
+ */
+export function createSetFrame({
+  space,
+  origin,
+  seed = 0,
+  baseSeed = 0,
+  random,
+  createKit = () => ({}),
+  createRock = null,
+  placeKit = (kit, _x, _y, _z, _yaw, _plain, parts, rng) => parts(kit, rng),
+  meshKit = () => {},
+  meshRock = () => {},
+  addSolids = () => {},
+}) {
+  const B = createKit();
+  const rock = createRock ? createRock() : null;
+  const rng = random ?? mulberry32(baseSeed + seed);
+  const solid = [];
+  if (rock) {
+    rock.ox = origin.x;
+    rock.oz = origin.z;
+  }
+  return {
+    O: origin,
+    B,
+    rock,
+    rng,
+    Y: (x, z) => space.ground(origin.x + x, origin.z + z),
+    block: s => solid.push({ ...s, x: origin.x + s.x, z: origin.z + s.z }),
+    build: parts => placeKit(B, origin.x, 0, origin.z, 0, false, parts, rng),
+    solid,
+    finish(group = space.group, enter = true) {
+      meshKit(B, group);
+      if (rock?.p?.length) meshRock(rock, group);
+      if (enter) addSolids(space, solid);
+    },
+  };
+}
+
+/**
+ * Create a lightweight local-coordinate spot frame anchored at `origin + offset`: returns the world
+ * origin `{ x0, z0 }`, a local ground sampler `Y(x, z)`, and a `make()` factory that allocates a
+ * geometry builder shifted to `(x0, z0)`. Worker-safe.
+ *
+ * @param {object} options
+ * @param {(x: number, z: number) => number} options.ground - World ground elevation sampler `(x, z) => y` in metres.
+ * @param {{ x: number, z: number }} options.origin - Reference place world origin `{ x, z }` in metres.
+ * @param {[number, number]} [options.offset=[0, 0]] - Local east/south offset `[dx, dz]` from `origin` in metres.
+ * @param {() => { ox: number, oz: number }} [options.createBuilder] - Builder factory called by `make()`.
+ * @returns {{ x0: number, z0: number, make: () => { ox: number, oz: number }, Y: (x: number, z: number) => number }}
+ */
+export function createSpotFrame({ ground, origin, offset = [0, 0], createBuilder = () => ({ ox: 0, oz: 0 }) }) {
+  const x0 = origin.x + offset[0];
+  const z0 = origin.z + offset[1];
+  const make = () => {
+    const b = createBuilder();
+    b.ox = x0;
+    b.oz = z0;
+    return b;
+  };
+  return { x0, z0, make, Y: (x, z) => ground(x0 + x, z0 + z) };
+}
+
+/**
+ * Binds a scene-only group so it becomes visible only when its scene emits `[t, 'cue', cueId, showAction]` and hides
+ * again on `[t, 'cue', cueId, hideAction]` or `'scene:end'`. By default only cues of exact length 4 toggle the set,
+ * leaving longer cues targeted at child troops or props untouched. Worker-safe (accepts any group object with a
+ * `visible` flag and an event subscription function).
+ *
+ * @param {object} options
+ * @param {string} options.cueId - Cue target name (`step[2]`) that controls this set's visibility.
+ * @param {{ visible: boolean }} options.group - Group or scene node whose `visible` flag is toggled.
+ * @param {(event: string, listener: (payload?: any) => void) => void} options.on - Event subscription function (e.g. global `on` or space-scoped `onFor`).
+ * @param {(step?: any) => void} [options.onShow] - Optional callback invoked after the set becomes visible.
+ * @param {(step?: any) => void} [options.onHide] - Optional callback invoked after the set is hidden or the scene ends.
+ * @param {string} [options.showAction='show'] - Cue verb (`step[3]`) that shows the set.
+ * @param {string} [options.hideAction='hide'] - Cue verb (`step[3]`) that hides the set.
+ * @param {number} [options.exactLength=4] - Required cue tuple length (0 disables the length check).
+ * @returns {{ show: (step?: any) => void, hide: (step?: any) => void, ready: () => void }}
+ */
+export function bindSceneOnlySet({ cueId, group, on, onShow, onHide, showAction = 'show', hideAction = 'hide', exactLength = 4 }) {
+  const show = step => {
+    group.visible = true;
+    onShow?.(step);
+  };
+  const hide = step => {
+    group.visible = false;
+    onHide?.(step);
+  };
+  on('scene:cue', step => {
+    if (!step || step[2] !== cueId) return;
+    if (exactLength && step.length !== exactLength) return;
+    if (step[3] === showAction) show(step);
+    else if (hideAction && step[3] === hideAction) hide(step);
+  });
+  on('scene:end', () => hide());
+  return {
+    show,
+    hide,
+    ready: () => {
+      group.visible = false;
+    },
+  };
+}
+
+/**
+ * Creates a hosted set descriptor `{ space, group, ready }` whose group is attached to `parent` (defaulting to
+ * `land.group`) and kept hidden except while its scene plays ({@link bindSceneOnlySet}). Worker-safe.
+ *
+ * @param {object} options
+ * @param {string} options.id - Set id and default cue id (`group.name` is set to this).
+ * @param {{ id: string, group?: { add: Function }, ground: (x: number, z: number) => number, ticks?: Array<Function> }} options.land - Host land providing `id`, `ground`, and optional `group` and `ticks`.
+ * @param {{ add: Function }} [options.parent=options.land.group] - Parent container to add the created group to.
+ * @param {(id: string) => { name?: string, visible: boolean }} options.createGroup - Factory that creates the set's group node.
+ * @param {(event: string, listener: (payload?: any) => void) => void} options.on - Event subscription function.
+ * @param {string} [options.cueId=options.id] - Cue target name (`step[2]`) if different from `id`.
+ * @param {(step?: any) => void} [options.onShow] - Optional callback invoked when the set is shown.
+ * @param {(step?: any) => void} [options.onHide] - Optional callback invoked when the set is hidden or the scene ends.
+ * @param {number} [options.exactLength=4] - Required cue tuple length (0 disables the length check).
+ * @returns {{ space: { id: string, group: object, ground: (x: number, z: number) => number, ticks?: Array<Function> }, group: object, ready: () => void }}
+ */
+export function createSceneOnlyHost({ id, land, parent = land.group, createGroup, on, cueId = id, onShow, onHide, exactLength = 4 }) {
+  const group = createGroup(id);
+  group.name = id;
+  parent.add(group);
+  const { ready } = bindSceneOnlySet({ cueId, group, on, onShow, onHide, exactLength });
+  const space = {
+    id: land.id,
+    group,
+    ground: (x, z) => land.ground(x, z),
+  };
+  if (land.ticks) space.ticks = land.ticks;
+  return { space, group, ready };
+}
