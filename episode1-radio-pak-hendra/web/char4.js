@@ -38,7 +38,7 @@ const rrect = (g, x, y, w, h, r, fill, ow = 0) => {
 
 function face4(g, expr, cx, cy, o = {}) {
   const ex = 78 * (1 - Math.abs(o.turn || 0) * 0.30), ey = cy - 4;
-  const gx = Math.max(-1, Math.min(1, (o.gazeX ?? (o.headDX || 0) / 34))) * 15;
+  const gx = Math.max(-1, Math.min(1, (o.gazeX ?? (o.headDX || 0) / 34))) * 24;
   const gy = Math.max(-1, Math.min(1, o.gazeY || 0)) * 11;
   const blink = Math.max(0, Math.min(1, o.blink || 0));
   const dot = (x) => {
@@ -350,22 +350,26 @@ export function drawChar4(g, o = {}) {
       rrect(g, -13, -118, 26, 24, 8, '#c63a2e', 7);
     } else if (kind === 'chalk') {
       g.rotate(-0.78);
-      rrect(g, -15, -92, 30, 118, 13, '#ffffff', 8);
-      ell(g, 0, 28, 14, 8, '#e8e2d4', 6);
+      rrect(g, -19, -118, 38, 152, 15, '#ffffff', 9);
+      ell(g, 0, 36, 18, 10, '#e8e2d4', 7);
     } else if (kind === 'battery') {
       g.rotate(-0.5);
-      rrect(g, -30, -86, 60, 132, 14, '#2e7a52', 10);
+      rrect(g, -30, -86, 60, 132, 14, '#2b2f36', 10);
       rrect(g, -30, -34, 60, 48, 6, '#f2c21b', 7);
       rrect(g, -13, -104, 26, 20, 5, '#c9cdd2', 7);
       g.fillStyle = INK; g.font = '900 34px Arial'; g.textAlign = 'center';
       g.fillText('+', 0, -48);
     } else if (kind === 'teapot') {
-      ell(g, 18, 6, 62, 48, '#5f7d94', 11);
-      ell(g, 18, -38, 24, 15, '#47617a', 8);
-      line(g, [[70, -8], [118, -42]], 24, INK);
-      line(g, [[70, -8], [118, -42]], 15, '#5f7d94');
-      g.beginPath(); g.arc(-38, -2, 34, Math.PI * 0.55, Math.PI * 1.55);
-      g.strokeStyle = INK; g.lineWidth = 17; g.lineCap = 'round'; g.stroke();
+      // teko besar miring menuang: gagang di tangan, corot turun ke kanan
+      g.save(); g.rotate(0.38);
+      ell(g, 88, 15, 135, 100, '#5f7d94', 15);
+      ell(g, 88, -78, 48, 27, '#47617a', 10);
+      ell(g, 88, -102, 17, 14, '#2c2118', 7);
+      line(g, [[190, -28], [288, -90]], 46, INK);
+      line(g, [[190, -28], [288, -90]], 30, '#5f7d94');
+      g.beginPath(); g.arc(-42, 2, 58, Math.PI * 0.48, Math.PI * 1.56);
+      g.strokeStyle = INK; g.lineWidth = 26; g.lineCap = 'round'; g.stroke();
+      g.restore();
     } else if (kind === 'glass') {
       g.beginPath();
       g.moveTo(-34, -52); g.lineTo(34, -52); g.lineTo(27, 42); g.lineTo(-27, 42); g.closePath();

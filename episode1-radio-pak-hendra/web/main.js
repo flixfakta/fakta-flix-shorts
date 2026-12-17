@@ -249,7 +249,10 @@ function signBoard(lines, w, h, bg = '#f4ead2', fg = '#3a2c1c') {
   g.strokeStyle = fg; g.lineWidth = 8; g.strokeRect(12, 12, c.width - 24, c.height - 24);
   g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle';
   lines.forEach((ln, i) => {
-    g.font = `${i === 0 ? 900 : 700} ${i === 0 ? 54 : 44}px Arial`;
+    let fs = i === 0 ? 54 : 44;
+    g.font = `${i === 0 ? 900 : 700} ${fs}px Arial`;
+    const tw = g.measureText(ln).width;
+    if (tw > c.width - 44) { fs = Math.floor(fs * (c.width - 44) / tw); g.font = `${i === 0 ? 900 : 700} ${fs}px Arial`; }
     g.fillText(ln, c.width / 2, c.height * (i + 0.62) / (lines.length + 0.25));
   });
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h),
@@ -3967,6 +3970,7 @@ const EP = {};
   clock.position.set(-9.42, 2.72, -6.55); clock.rotation.y = Math.PI / 2; scene.add(clock);
   const rim = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.05, 8, 28), mat('#5d4326'));
   rim.position.copy(clock.position); rim.rotation.y = Math.PI / 2; scene.add(rim);
+  EP.clock = clock; EP.clockRim = rim; EP.clockBase = clock.position.clone();
   // dial radio menyala hangat di muka timur radio
   const dc = document.createElement('canvas'); dc.width = 512; dc.height = 256;
   const dg = dc.getContext('2d');
@@ -3990,7 +3994,7 @@ const EP = {};
   practicalLight(-7.15, 1.55, -7.55, 7, 6); // cahaya dial radio
   EP.dial = dial; EP.dialGlow = glow;
   // baterai tercabut tergeletak di meja radio + tanda kapur di tombol
-  const bat = cyl(0.075, 0.075, 0.34, mat('#2e7a52'), -7.72, 0.89, -7.05, scene, 10);
+  const bat = cyl(0.075, 0.075, 0.34, mat('#2b2f36'), -7.72, 0.89, -7.05, scene, 10);
   bat.rotation.z = Math.PI / 2; bat.rotation.y = 0.4;
   EP.chalkMark = box(0.035, 0.07, 0.2, mat('#ffffff'), -7.64, 1.02, -7.28, scene);
   EP.chalkMark.castShadow = false;
@@ -4030,11 +4034,11 @@ const EP = {};
   ng.strokeStyle = 'rgba(90,120,180,.45)'; ng.lineWidth = 2;
   for (let y = 70; y < 512; y += 46) { ng.beginPath(); ng.moveTo(24, y); ng.lineTo(360, y); ng.stroke(); }
   ng.strokeStyle = 'rgba(200,80,80,.6)'; ng.beginPath(); ng.moveTo(56, 0); ng.lineTo(56, 512); ng.stroke();
-  ng.fillStyle = '#2c3a5e'; ng.font = '700 34px Arial'; ng.textAlign = 'left';
-  ng.fillText('RADIO PAK HENDRA', 72, 52);
+  ng.fillStyle = '#2c3a5e'; ng.font = '700 27px Arial'; ng.textAlign = 'left';
+  ng.fillText('RADIO PAK HENDRA', 64, 52);
   ng.font = '700 40px Arial';
-  ['malam 1  21.17', 'malam 2  21.17', 'malam 3  lagu sama', 'malam 4  21.17',
-   'malam 5  lagu sama', 'malam 6  21.17', 'malam 7  lagu sama']
+  ['malam 1 21.17', 'malam 2 21.17', 'malam 3 lagu', 'malam 4 21.17',
+   'malam 5 lagu', 'malam 6 21.17', 'malam 7 lagu']
     .forEach((ln, i) => ng.fillText(ln, 72, 118 + i * 46));
   ng.strokeStyle = '#b23c1e'; ng.lineWidth = 6;
   ng.beginPath(); ng.ellipse(192, 400, 150, 52, -0.04, 0, 7); ng.stroke();
@@ -4158,6 +4162,17 @@ const EP = {};
     if (c.x > -8.6 && c.x < -7.2 && c.z > -8.3 && c.z < -6.6 && c.y > 1.55 && c.y < 2.6) m.visible = false;
   });
 }
+// koleksi reframing 17 Des: segmen pagar depan teras, penghalang pos ronda, gumpalan warna jalan
+const RF_FENCE = [], RF_POS = [], RF_CLUMP = [];
+scene.updateMatrixWorld(true);
+scene.traverse((m) => {
+  if (!m.isMesh) return;
+  const bb = new THREE.Box3().setFromObject(m);
+  const c = bb.getCenter(new THREE.Vector3()), sz = bb.getSize(new THREE.Vector3());
+  if (c.x > -6.45 && c.x < -5.85 && c.y < 1.45 && c.z > -13.5 && c.z < -2.5) RF_FENCE.push(m);
+  if (c.x > 0.5 && c.x < 2.3 && c.y > 0.42 && c.z > -22.2 && c.z < -16.8) RF_POS.push(m);
+  if (c.x > -7.0 && c.x < 1.0 && c.y < 0.42 && c.z > -15 && c.z < 2 && sz.x < 0.55 && sz.y < 0.5 && sz.z < 0.55) RF_CLUMP.push(m);
+});
 const sitPose = { bob: 165, legSpread: 88, armL: [-34, 148], elbowL: -24, armR: [34, 148], elbowR: 24 };
 const EP_STILLS = [
   { // 1 wide kosong teras radio dari jalan
@@ -4177,7 +4192,7 @@ const EP_STILLS = [
       armL: [-58, 150], elbowL: -62, armR: [58, 150], elbowR: 62, lightWarm: 0.9 }); },
   },
   { // 4 wide pos ronda: Pak Hendra tidur di bale
-    cam: [-5.4, 3.9, -12.6], look: [1.4, 1.0, -19.9], fov: 54,
+    cam: [-1.35, 2.12, -19.6], look: [4.1, 1.48, -20.18], fov: 56,
     sub: [['Tapi semalam, dia tidur'], ['di pos ronda.', '#ffd21f']],
     draw() { placeStill(EXTRA.hendra, 'hendra', 2.95, -20.35, { y: 0.28, expr: 'worried', blink: 0.95,
       headTilt: 0.42, lean: 0.1, ...sitPose, armL: [-70, 110], elbowL: -48, armR: [70, 110], elbowR: 48, lightWarm: 0.95 }); },
@@ -4204,13 +4219,13 @@ const EP_STILLS = [
     },
   },
   { // 7 insert buku catatan 21.17
-    cam: [-5.6, 3.0, -7.7], look: [1.3, 1.35, -7.9], fov: 52,
+    cam: [-2.05, 2.65, -6.3], look: [1.25, 1.12, -8.3], fov: 50,
     sub: [['Saya catat jamnya'], ['di buku saya:'], ['21.17.', '#ffd21f']],
     draw() { placeStill(galih, 'galih', 0.85, -7.35, { expr: 'worried', turn: -0.7, gazeX: -0.8, gazeY: 0.9, headTilt: 0.12,
       armR: [108, 148], elbowR: 10, lightWarm: 0.85 }); },
   },
   { // 8 Kang Galih menyeberang ke rumah Pak Hendra
-    cam: [-1.7, 3.3, 2.2], look: [-4.7, 1.2, -5.9], fov: 54,
+    cam: [0.75, 1.85, -2.1], look: [-5.7, 1.35, -6.95], fov: 56,
     sub: [['Malam berikutnya, saya'], ['menyeberang', '#ffd21f'], ['ke rumah Pak Hendra.']],
     draw() {
       placeStill(galih, 'galih', -3.3, -5.3, { expr: 'worried', pose: 'walk', gazeX: -0.6, lightWarm: 0.7 });
@@ -4219,7 +4234,7 @@ const EP_STILLS = [
     },
   },
   { // 9 two-shot teras: cabut baterai, tandai kapur
-    cam: [-1.25, 3.7, -7.85], look: [-7.8, 1.35, -7.85], fov: 52,
+    cam: [-0.95, 2.05, -7.7], look: [-7.8, 1.55, -7.5], fov: 58,
     sub: [['Saya cabut baterainya,'], ['lalu saya tandai tombolnya'], ['dengan kapur.', '#ffd21f']],
     draw() {
       placeStill(galih, 'galih', -7.3, -6.7, { expr: 'worried', gazeX: 0.8, gazeY: 0.8, headTilt: 0.1, lean: 0.06,
@@ -4229,12 +4244,12 @@ const EP_STILLS = [
     },
   },
   { // 10 insert radio menyala lagi tanpa baterai
-    cam: [-4.1, 2.15, -6.85], look: [-7.82, 1.25, -7.55], fov: 46,
+    cam: [-4.0, 2.45, -6.8], look: [-7.82, 1.6, -7.5], fov: 46,
     sub: [['Jam'], ['21.17,', '#ffd21f'], ['radio itu menyala lagi.']],
     draw() {},
   },
   { // 11 reaksi: Kang Galih melompat, Pak Hendra diam
-    cam: [-1.25, 3.7, -7.85], look: [-7.8, 1.35, -7.85], fov: 52,
+    cam: [-0.95, 2.05, -7.7], look: [-7.8, 1.55, -7.5], fov: 58,
     sub: [['Saya yang melompat kaget,'], ['Pak Hendra diam saja.']],
     draw() {
       placeStill(galih, 'galih', -7.05, -6.85, { y: 0.38, expr: 'surprised', gazeX: 0.7, gazeY: 0.5,
@@ -4245,12 +4260,12 @@ const EP_STILLS = [
     },
   },
   { // 12 two-shot warung: Bu Sari cerita dua gelas teh
-    cam: [-6.4, 3.2, -8.45], look: [1.2, 1.45, -8.45], fov: 54,
+    cam: [-3.05, 2.3, -8.2], look: [1.6, 1.42, -8.3], fov: 50,
     sub: [['Di depannya selalu ada'], ['dua gelas teh.', '#ffd21f']],
     draw() {
-      placeStill(sari, 'sari', 1.9, -9.55, { expr: 'worried', gazeX: -0.5, gazeY: 0.45, headTilt: -0.06,
+      placeStill(sari, 'sari', 1.78, -8.92, { expr: 'worried', gazeX: -0.5, gazeY: 0.45, headTilt: -0.06,
         armL: [-92, 120], elbowL: -22, lightWarm: 0.95 });
-      placeStill(galih, 'galih', 0.75, -7.3, { expr: 'worried', gazeX: 0.75, gazeY: 0.3, headTilt: 0.1,
+      placeStill(galih, 'galih', 1.42, -7.68, { expr: 'worried', gazeX: 0.75, gazeY: 0.3, headTilt: 0.1,
         armR: [104, 140], elbowR: 12, lightWarm: 0.85 });
     },
   },
@@ -4260,7 +4275,7 @@ const EP_STILLS = [
     draw() {},
   },
   { // 14 wide teras: Kang Galih datang, Pak Hendra duduk sendiri
-    cam: [-0.7, 3.7, -9.0], look: [-7.8, 1.35, -9.0], fov: 52,
+    cam: [-2.05, 2.05, -8.9], look: [-7.7, 1.5, -8.95], fov: 56,
     sub: [['Malam itu, saya'], ['berani bertanya.', '#ffd21f']],
     draw() {
       placeStill(EXTRA.hendra, 'hendra', -7.72, -9.7, { expr: 'worried', gazeX: 0.5, gazeY: 0.6,
@@ -4275,7 +4290,7 @@ const EP_STILLS = [
       headTilt: -0.08, ...sitPose, lightWarm: 1.0 }); },
   },
   { // 16 two-shot diam berdua menatap radio
-    cam: [-0.85, 3.8, -9.25], look: [-7.8, 1.35, -9.25], fov: 52,
+    cam: [-1.22, 2.0, -8.52], look: [-7.7, 1.62, -8.52], fov: 56,
     sub: [['"Lagu itu yang selalu'], ['dia nyanyikan."', '#ffd21f']],
     draw() {
       placeStill(EXTRA.hendra, 'hendra', -7.72, -9.7, { expr: 'worried', gazeX: 0.6, gazeY: 0.5,
@@ -4285,7 +4300,7 @@ const EP_STILLS = [
     },
   },
   { // 17 Pak Hendra menuang dua gelas teh, Kang Galih duduk
-    cam: [-0.85, 3.8, -9.25], look: [-7.8, 1.35, -9.25], fov: 52,
+    cam: [-1.45, 2.05, -9.0], look: [-7.6, 1.52, -9.05], fov: 60,
     sub: [['Malam berikutnya, dia'], ['menyeduh dua gelas teh', '#ffd21f'], ['lagi.']],
     draw() {
       placeStill(EXTRA.hendra, 'hendra', -7.9, -8.5, { expr: 'worried', gazeX: 0.6, gazeY: 0.75, lean: 0.07,
@@ -4295,7 +4310,7 @@ const EP_STILLS = [
     },
   },
   { // 18 wide loop = komposisi shot 1, dua orang duduk mendengarkan
-    cam: [-0.1, 3.8, -9.05], look: [-7.85, 1.35, -9.05], fov: 54,
+    cam: [-1.22, 2.0, -8.52], look: [-7.7, 1.62, -8.52], fov: 56,
     sub: [['Itu jam Pak Hendra'], ['ditunggu seseorang.', '#ffd21f']],
     draw() {
       placeStill(EXTRA.hendra, 'hendra', -7.72, -10.35, { expr: 'smile', gazeX: 0.55, gazeY: 0.5,
@@ -4313,7 +4328,7 @@ function renderEpStill(i) {
   if (camera.fov !== shot.fov) { camera.fov = shot.fov; camera.updateProjectionMatrix(); }
   for (const cl of CLOTHESLINES) cl.userData.update(45);
   book.visible = false; pencil.visible = false;
-  EP.notebook.visible = (i === 4 || i === 6 || i === 11);
+  EP.notebook.visible = (i === 4 || i === 6);
   EP.battery.visible = (i >= 8);
   for (const m of [galih, sari, ...Object.values(EXTRA)]) {
     m.visible = false; m.userData.shadow.visible = false;
@@ -4353,11 +4368,14 @@ function renderEpFrame(f) {
   EP_LIP_T = t;
   const shot = EP_STILLS[idx];
   og.clearRect(0, 0, W, H);
-  // insert bukti: paruh akhir kalimat cabut baterai/kapur kamera dekat radio
-  if (idx === 8 && si === 11 && sentK > 0.08) {
-    // INSERT AKSI BUKTI sesungguhnya: radio + tangan besar, pagar di belakang kamera
-    shot.cam = [-1.9, 3.4, -7.8]; shot.look = [-7.8, 1.3, -7.8]; shot.fov = 50;
-  } else if (idx === 8) { shot.cam = [-1.25, 3.7, -7.85]; shot.look = [-7.8, 1.35, -7.85]; shot.fov = 52; }
+  // reframing 17 Des (disetujui bos): jam di atas radio + pagar teras keluar
+  // frame untuk shot teras sesudah hook; hook idx 0-2 tidak diubah sama sekali.
+  for (const m of [galih, sari, ...Object.values(EXTRA)]) m.scale.setScalar(1);
+  if (idx >= 8) { EP.clock.position.set(-9.42, 2.72, -7.3); } else { EP.clock.position.copy(EP.clockBase); }
+  EP.clockRim.position.copy(EP.clock.position);
+  for (const m of RF_FENCE) m.visible = idx < 8;
+  for (const m of RF_POS) m.visible = idx !== 3;
+  if (idx >= 3) for (const m of RF_CLUMP) m.visible = false;
   // kamera diam; push-in sangat lambat hanya shot 15 (idx 14) pengakuan
   const push = idx === 14 ? 1 - 0.13 * ease(k) : 1;
   camera.position.set(
@@ -4368,13 +4386,15 @@ function renderEpFrame(f) {
   if (camera.fov !== shot.fov) { camera.fov = shot.fov; camera.updateProjectionMatrix(); }
   for (const cl of CLOTHESLINES) cl.userData.update(f);
   book.visible = false; pencil.visible = false;
-  EP.notebook.visible = (idx === 4 || idx === 6 || idx === 11);
+  EP.notebook.visible = (idx === 4 || idx === 6);
   // baterai: belum tercabut sebelum shot 9; muncul saat dicabut; sesudahnya di meja
-  EP.battery.visible = idx > 8 || (idx === 8 && si === 11 && sentK > 0.12);
+  // baterai 3D arang+kuning hanya di insert shot 10-11; di tangan Galih digambar (holdL)
+  EP.battery.visible = idx === 9 || idx === 10;
   EP.batBand.visible = EP.battery.visible;
-  EP.chalkStick.visible = idx === 8 && si === 11 && sentK > 0.5 && sentK < 0.98;
-  EP.chalkX.visible = idx > 8; EP.chalkX.scale.setScalar(1);
-  // baterai di tangan Galih saat dicabut (holdL), lalu berbaring di meja
+  EP.chalkStick.visible = false; // kapur digambar di tangan (holdR)
+  EP.chalkX.visible = idx > 8; EP.chalkX.scale.setScalar(1.45);
+  EP.chalkX.position.set(-7.44, 1.0, -7.34);
+  EP.battery.scale.set(0.82, 0.8, 0.82); EP.batBand.scale.set(0.8, 0.8, 0.8);
   EP.battery.position.set(-7.7, 1.02, -8.25); EP.battery.rotation.set(0, 0, 0);
   EP.batBand.position.copy(EP.battery.position); EP.batBand.rotation.set(0, 0, 0);
   // dial radio: menyala, mati sesudah baterai dicabut (shot 9 kalimat 2 -> shot 10 awal), menyala lagi
@@ -4386,7 +4406,7 @@ function renderEpFrame(f) {
   const pulse = 0.9 + Math.sin(t * 2.4) * 0.1;
   EP.dial.material.color.set(dialOn > 0.5 ? '#ffd9a0' : '#6a563e');
   EP.dialGlow.material.opacity = 0.5 * dialOn * pulse;
-  EP.teapot.rotation.z = 0; EP.teapot.visible = true; EP.teapot.position.set(-7.88, 0.82, -8.3);
+  EP.teapot.rotation.z = 0; EP.teapot.visible = !(idx === 8 || idx === 15 || idx === 17); EP.teapot.position.set(-7.88, 0.82, -8.3); EP.teapot.scale.setScalar(1.12);
   for (const m of [galih, sari, ...Object.values(EXTRA)]) {
     m.visible = false; m.userData.shadow.visible = false;
   }
@@ -4412,12 +4432,17 @@ function renderEpFrame(f) {
   EP.teaStream.visible = false; EP.pencilEp.visible = false; EP.zzz.visible = false;
   for (const wg of EP.warungGlasses) wg.visible = false;
   for (const st of EP.steam) st.material.opacity = 0;
-  EP.glasses.forEach((g, i) => g.position.copy(EP.glassBase[i]));
+  EP.glasses.forEach((g, i) => { g.visible = idx !== 8; g.position.copy(EP.glassBase[i]); g.scale.setScalar(0.95); });
+  if (idx === 15 || idx === 17) { EP.glasses[0].position.set(-7.42, 0.82, -8.35); EP.glasses[1].position.set(-7.5, 0.82, -9.3); }
+  if (idx === 16) { EP.glasses[0].position.set(-7.08, 0.82, -9.66); EP.glasses[0].scale.setScalar(1.35);
+    EP.glasses[1].position.set(-7.15, 0.82, -10.68); EP.glasses[1].scale.setScalar(1.15); }
+  if (idx === 6) { EP.notebook.position.set(1.38, TABLE.topY + 0.04, -8.15); EP.notebook.scale.setScalar(1.38); }
+  else { EP.notebook.position.set(TABLE.x, TABLE.topY + 0.03, TABLE.z); EP.notebook.scale.setScalar(1.28); }
   const setRadioLift = (dx, dy) => { // radio utuh satu grup, dial/kapur ikut
     EP.radioBig.position.set(EP.radioBigBase.x + dx, EP.radioBigBase.y + dy, EP.radioBigBase.z);
     EP.dial.position.set(EP.dialBase.x + dx, EP.dialBase.y + dy, EP.dialBase.z);
     EP.dialGlow.position.set(EP.glowBase.x + dx, EP.glowBase.y + dy, EP.glowBase.z);
-    EP.chalkX.position.set(-7.5 + dx, 1.0 + dy, -7.04);
+    EP.chalkX.position.set(-7.44 + dx, 1.0 + dy, -7.34);
   };
   setRadioLift(0, 0);
   // cincin bunyi + getar radio saat menyala sendiri
@@ -4436,18 +4461,16 @@ function renderEpFrame(f) {
       bob: br - puff * 10, lean: -0.06 - puff * 0.05, headTilt: shake,
       stepR: [26, -Math.abs(Math.sin(t * 6)) * 34], legSpread: 84,
       armL: [-118, 118], elbowL: -96, armR: [118, 118], elbowR: 96, lightWarm: 0.9 });
-  } else if (idx === 3) { // tidur di pos ronda: BERBARING di bale, Zzz naik, napas dalam
-    const settle = seg(0, 0.3);
-    placeStill(EXTRA.hendra, 'hendra', 0.2, -19.0, { y: 0.85, expr: 'worried', blink: 1,
-      bob: Math.sin(t * 1.6) * 5, headTilt: 0.08, legSpread: 42,
-      armL: [-96, 120], elbowL: -58, armR: [54, 168], elbowR: 34, lightWarm: 0.95 });
-    EXTRA.hendra.rotation.z = -1.48 * settle;          // berbaring sejajar bale timur, kepala ke utara
-    EXTRA.hendra.userData.shadow.visible = false;
+  } else if (idx === 3) { // tidur DUDUK bersandar di pos ronda (still disetujui), Zzz naik, napas dalam
+    placeStill(EXTRA.hendra, 'hendra', 3.62, -20.05, { y: 0.34, expr: 'worried', blink: 1,
+      bob: 132 + Math.sin(t * 1.6) * 5, headTilt: 0.3, lean: 0.13, legSpread: 82,
+      stepL: [-46, 4], stepR: [46, 4],
+      armL: [-52, 168], elbowL: -30, armR: [52, 168], elbowR: 30, lightWarm: 0.95 });
     const zp = (t * 0.45) % 1;
     EP.zzz.visible = true;
-    EP.zzz.position.set(2.5 + zp * 0.3, 2.0 + zp * 1.0, -19.0);
-    EP.zzz.scale.setScalar(0.4 + zp * 0.55);
-    EP.zzz.material.opacity = 0.95 * (1 - zp * 0.75);
+    EP.zzz.position.set(3.1 + zp * 0.25, 2.62 + zp * 0.55, -19.5);
+    EP.zzz.scale.setScalar(0.62 + zp * 0.3);
+    EP.zzz.material.opacity = 0.95 * (1 - zp * 0.6);
   } else if (idx === 4) { // three-shot warung: larangan disentuh / Bu Sari cerita / tujuh malam
     if (si === 4) { // Hendra: telapak "STOP, jangan sentuh" + geleng keras
       placeStill(EXTRA.hendra, 'hendra', 0.35, -10.2, { expr: 'annoyed', turn: 0.7, gazeX: 0.8, bob: br,
@@ -4490,86 +4513,77 @@ function renderEpFrame(f) {
       lean: -0.06, armL: [-100, -16], elbowL: -26, armR: [100, -16], elbowR: 26, lightWarm: 0.8 });
   } else if (idx === 6) { // mencatat: tangan menulis BESAR di buku, kepala tunduk-dongak, pensil bergerak
     const wr = Math.sin(t * 8.5), look = pulseSeg(0.62, 0.98);
-    placeStill(galih, 'galih', 1.55, -6.7, { expr: 'worried', gazeX: 0.8, gazeY: 0.9 - look * 0.7,
-      bob: br, lean: 0.14 - look * 0.1, headTilt: 0.2 - look * 0.26 + wr * 0.02,
-      armL: [-96, 150], elbowL: -24,
-      armL: [-150 - wr * 30, 152 + Math.cos(t * 8.5) * 18], elbowL: -12, holdL: 'pen', armR: [42, 205], lightWarm: 0.85 });
+    placeStill(galih, 'galih', 1.45, -8.55, { expr: 'worried', turn: 0.55, gazeX: 0.75, gazeY: 0.92 - look * 0.65,
+      bob: br, lean: 0.15 - look * 0.08, headTilt: 0.16 - look * 0.2 + wr * 0.015,
+      armL: [-58, 198], elbowL: -20,
+      armR: [20 + wr * 9, 170 + Math.cos(t * 8.5) * 7], elbowR: 14, holdR: 'pen', lightWarm: 0.9 });
     EP.pencilEp.visible = false; // pulpen menempel tangan (char4 holdR), tidak melayang
   } else if (idx === 7) { // menyeberang jalan: langkah BESAR bergantian, lengan berayun, sampai gerbang
     const wk = ease(clamp01(lt / (dur * 0.96)));
     // jalur: jalan -> gerbang z=-4,74 -> dalam halaman -> teras (tidak tembus pagar)
-    const path = [[0.9, -4.2], [-3.0, -4.55], [-5.9, -4.74], [-7.25, -5.15], [-7.15, -6.55]];
+    const path = [[0.9, -4.2], [-3.0, -4.55], [-5.9, -4.74], [-7.25, -5.45], [-7.15, -6.85]];
     const segF = wk * (path.length - 1), segI = Math.min(path.length - 2, Math.floor(segF)), segK = segF - segI;
     const px = lerp(path[segI][0], path[segI + 1][0], segK), pz = lerp(path[segI][1], path[segI + 1][1], segK);
     if (wk < 0.99) bigWalk(galih, 'galih', px, pz, { expr: 'worried', turn: -0.45, gazeX: -0.65, lightWarm: 0.72 });
-    else placeStill(galih, 'galih', -7.15, -6.55, { expr: 'worried', turn: 0.55, gazeX: 0.65, bob: br,
+    else placeStill(galih, 'galih', -7.15, -6.85, { expr: 'worried', turn: 0.55, gazeX: 0.65, bob: br,
       armR: [138, -30], elbowR: 20, armL: [-52, 195], elbowL: -18, lightWarm: 0.75 });
-    placeStill(EXTRA.hendra, 'hendra', -7.8, -8.75, { expr: 'annoyed', turn: -0.55, gazeX: -0.75, bob: br,
-      headTilt: shake * 0.5, stepR: [24, -Math.abs(Math.sin(t * 5.5)) * 30], ...akimbo, lightWarm: 0.85 });
+    placeStill(EXTRA.hendra, 'hendra', -5.9, -9.55, { expr: 'annoyed', turn: 0.55, gazeX: 0.7, gazeY: 0.3, bob: br,
+      headTilt: shake * 0.5, stepR: [24, -Math.abs(Math.sin(t * 5.5)) * 30], ...akimbo, lightWarm: 0.9 });
   } else if (idx === 8) {
     if (si === 10) { // dugaan timer: Galih menunjuk radio, mengangkat bahu dua tangan; Hendra menjaga
       const shrug = pulseSeg(0.15, 0.85);
-      placeStill(galih, 'galih', -7.15, -7.0, { expr: 'worried', turn: 0.6, gazeX: 0.8, gazeY: 0.6, bob: br - shrug * 8,
+      placeStill(galih, 'galih', -6.85, -6.58, { expr: 'worried', turn: 0.62, gazeX: 0.82, gazeY: 0.7, bob: br - shrug * 8,
         lean: 0.08, headTilt: 0.1 + nod,
         armL: [-120 - shrug * 30, 40 - shrug * 60], elbowL: -30,
-        armR: [150, -20 - shrug * 40], elbowR: 10, lightWarm: 0.9 });
-      placeStill(EXTRA.hendra, 'hendra', -7.75, -8.85, { expr: 'annoyed', turn: -0.65, gazeX: -0.65, gazeY: 0.5, bob: br,
+        armR: [150, -20 - shrug * 40], elbowR: 10, lightWarm: 0.92 });
+      placeStill(EXTRA.hendra, 'hendra', -6.75, -8.72, { expr: 'annoyed', turn: -0.6, gazeX: -0.7, gazeY: 0.55, bob: br,
         headTilt: shake * 0.7, ...akimbo, lightWarm: 0.9 });
-    } else { // cabut baterai TERANGKAT terlihat -> dial mati; lalu gosok kapur, tanda putih muncul
+    } else { // cabut baterai TERANGKAT di tangan kiri -> dial mati; kapur di tangan kanan menandai X
       const pull = seg(0.08, 0.42), chalkPh = seg(0.52, 0.95);
       const scrub = chalkPh > 0 && chalkPh < 1 ? Math.sin(t * 11) : 0;
-      placeStill(galih, 'galih', -7.1, -6.95, { expr: 'worried', turn: 0.65, gazeX: 0.85, gazeY: 0.8, bob: br,
-        lean: 0.12 + pull * 0.06, headTilt: 0.12,
-        armL: [-70 - pull * 66, 170 - pull * 330], elbowL: -24,
-        armR: [70 + chalkPh * 72 + scrub * 34, 110 - chalkPh * 95 + Math.cos(t * 11) * 16 * (chalkPh > 0 ? 1 : 0)],
-        elbowR: 18, lightWarm: 0.9 });
-      // baterai 3D: keluar dari slot radio -> terangkat -> berbaring di bangku
-      const bp = seg(0.12, 0.44);
-      EP.battery.position.set(
-        lerp(-7.5, -7.7, bp), lerp(1.02, 1.02, bp) + Math.sin(bp * Math.PI) * 0.42,
-        lerp(-7.82, -8.25, bp));
-      EP.battery.rotation.set(0, 0, lerp(0.25, 0, bp));
-      EP.batBand.position.copy(EP.battery.position);
-      EP.batBand.rotation.copy(EP.battery.rotation);
-      // kapur 3D menggores silang di tombol, tanda putih muncul mengikuti goresan
-      EP.chalkStick.position.set(-7.38, 1.0 + scrub * 0.09, -7.04 + Math.cos(t * 11) * 0.07 * (chalkPh > 0 ? 1 : 0));
-      placeStill(EXTRA.hendra, 'hendra', -7.75, -8.85, { expr: 'annoyed', turn: -0.7, gazeX: -0.7, gazeY: 0.65, bob: br,
-        lean: 0.1, headTilt: shake * 0.4, armL: [-110, 60], elbowL: -50, armR: [96, 128], elbowR: 88, lightWarm: 0.9 });
-      EP.chalkX.scale.setScalar(Math.max(0.01, chalkPh));
+      placeStill(galih, 'galih', -6.85, -6.58, { expr: 'worried', turn: 0.62, gazeX: 0.82, gazeY: 0.85, bob: br,
+        lean: 0.08 + pull * 0.04, headTilt: 0.1,
+        armL: [lerp(-96, -78, pull), lerp(120, -138, pull)], elbowL: -24,
+        holdL: pull > 0.25 ? 'battery' : undefined,
+        armR: [lerp(96, 138, chalkPh) + scrub * 16, lerp(120, 62, chalkPh) + Math.cos(t * 11) * 8 * (chalkPh > 0 ? 1 : 0)],
+        elbowR: 12, holdR: chalkPh > 0.05 ? 'chalk' : undefined, lightWarm: 0.92 });
+      placeStill(EXTRA.hendra, 'hendra', -6.75, -8.72, { expr: 'annoyed', turn: -0.6, gazeX: -0.7, gazeY: 0.65, bob: br,
+        lean: 0.08, headTilt: shake * 0.4, armL: [-80, 136], elbowL: -64, armR: [80, 136], elbowR: 64, lightWarm: 0.9 });
+      EP.chalkX.scale.setScalar(Math.max(0.01, chalkPh * 1.45));
       EP.chalkX.visible = chalkPh > 0.03;
     }
   } else if (idx === 10) { // melompat mundur kaget BESAR; Hendra membeku kontras
     const jk = clamp01(lt / 0.95), jump = Math.sin(jk * Math.PI);
     if (jk < 1) {
-      placeStill(galih, 'galih', -7.1 + jump * 0.2, -7.0, { y: jump * 0.72, expr: 'surprised',
+      placeStill(galih, 'galih', -6.85 + jump * 0.2, -6.88, { y: jump * 0.72, expr: 'surprised',
         gazeX: 0.7, gazeY: 0.5, bob: 0, lean: -0.16,
         armL: [-158, -128], elbowL: -24, armR: [158, -128], elbowR: 24,
         stepL: [-78, -96], stepR: [78, -52], legSpread: 66, lightWarm: 0.9 });
     } else { // mendarat jongkok, tangan di dada, napas cepat
       const crouch = Math.exp(-(lt - 0.95) * 2.2);
-      placeStill(galih, 'galih', -6.95, -7.0, { expr: 'surprised', gazeX: 0.7, gazeY: 0.55,
+      placeStill(galih, 'galih', -6.7, -6.88, { expr: 'surprised', gazeX: 0.7, gazeY: 0.55,
         bob: 34 * crouch + Math.sin(t * 9) * 4, lean: 0.12,
         armL: [-58, 92], elbowL: -64, armR: [58, 92], elbowR: 64,
         stepL: [-40, 0], stepR: [40, 0], legSpread: 92, lightWarm: 0.9 });
     }
-    placeStill(EXTRA.hendra, 'hendra', -7.75, -8.85, { expr: 'worried', turn: -0.65, gazeX: -0.65, gazeY: 0.55,
+    placeStill(EXTRA.hendra, 'hendra', -6.75, -8.72, { expr: 'worried', turn: -0.6, gazeX: -0.7, gazeY: 0.55,
       bob: 0, blink: 0, headTilt: -0.05, armL: [-44, 208], elbowL: -10, armR: [44, 208], elbowR: 10, lightWarm: 0.9 });
   } else if (idx === 11) { // Bu Sari cerita pelan: berbisik, menunjuk teras, menirukan meletakkan dua gelas
     if (si === 14) {
-      placeStill(sari, 'sari', 1.9, -9.55, { expr: 'worried', turn: 0.9, gazeX: 0.9, gazeY: 0.3, bob: br,
-        lean: 0.07, headTilt: 0.08, armL: [-126, -58], elbowL: -72, armR: [66, 160], elbowR: 36, lightWarm: 0.95 });
-      placeStill(galih, 'galih', 0.75, -7.3, { expr: 'worried', turn: -0.9, gazeX: -0.9, gazeY: 0.3, bob: br,
-        lean: -0.07, headTilt: -0.08, armR: [128, -64], elbowR: 66, lightWarm: 0.85 });
+      placeStill(sari, 'sari', 1.78, -8.92, { expr: 'worried', turn: 0.9, gazeX: 0.9, gazeY: 0.25, bob: br,
+        lean: 0.1, headTilt: 0.1, armL: [-56, 196], elbowL: -20, armR: [72, -98], elbowR: 104, lightWarm: 0.97 });
+      placeStill(galih, 'galih', 1.42, -7.68, { expr: 'worried', turn: -0.9, gazeX: -0.9, gazeY: 0.25, bob: br,
+        lean: -0.09, headTilt: -0.1, armR: [56, 196], elbowR: 20, armL: [-98, -88], elbowL: -86, lightWarm: 0.88 });
     } else if (si === 15) { // menunjuk ke barat lalu menirukan duduk di teras
       const sit = pulseSeg(0.35, 0.95);
-      placeStill(sari, 'sari', 1.9, -9.55, { expr: 'worried', gazeX: -0.85, gazeY: 0.3, bob: br + sit * 46,
+      placeStill(sari, 'sari', 1.78, -8.92, { expr: 'worried', gazeX: -0.85, gazeY: 0.3, bob: br + sit * 46,
         lean: -0.08, headTilt: nod, armL: [-168, -10], elbowL: -6,
         armR: [86, 140], elbowR: 30, legSpread: 88, lightWarm: 0.95 });
-      placeStill(galih, 'galih', 0.75, -7.3, { expr: 'worried', gazeX: -0.7, gazeY: 0.35, bob: br,
+      placeStill(galih, 'galih', 1.42, -7.68, { expr: 'worried', gazeX: -0.7, gazeY: 0.35, bob: br,
         headTilt: 0.08 + nod, armR: [104, 140], elbowR: 14, lightWarm: 0.85 });
     } else { // dua gelas teh: tangan meletakkan satu-satu, gelas muncul di meja
       const p1 = seg(0.1, 0.45), p2 = seg(0.55, 0.9);
-      placeStill(sari, 'sari', 1.9, -9.55, { expr: 'worried', gazeX: -0.4, gazeY: 0.7, bob: br,
+      placeStill(sari, 'sari', 1.78, -8.92, { expr: 'worried', gazeX: -0.4, gazeY: 0.7, bob: br,
         lean: -0.1, headTilt: -0.06 + nod * 0.6,
         armL: [-118, 60 + Math.sin(p1 * Math.PI) * 74], elbowL: -26,
         armR: [118, 60 + Math.sin(p2 * Math.PI) * 74], elbowR: 26, lightWarm: 0.95 });
@@ -4577,7 +4591,7 @@ function renderEpFrame(f) {
       EP.warungGlasses[1].visible = p2 > 0.55;
       if (EP.warungGlasses[0].visible) EP.warungGlasses[0].position.y = TABLE.topY + 0.02 + Math.abs(Math.sin(p1 * Math.PI)) * 0.12;
       if (EP.warungGlasses[1].visible) EP.warungGlasses[1].position.y = TABLE.topY + 0.02 + Math.abs(Math.sin(p2 * Math.PI)) * 0.12;
-      placeStill(galih, 'galih', 0.75, -7.3, { expr: 'worried', gazeX: 0.6, gazeY: 0.8, bob: br,
+      placeStill(galih, 'galih', 1.42, -7.68, { expr: 'worried', gazeX: 0.6, gazeY: 0.8, bob: br,
         lean: 0.1, headTilt: 0.12 + nod, armL: [-84, 110], elbowL: -34, armR: [84, 110], elbowR: 34, lightWarm: 0.85 });
     }
   } else if (idx === 12) { // insert dua gelas: satu beruap, satu dingin tak disentuh
@@ -4591,102 +4605,109 @@ function renderEpFrame(f) {
     });
   } else if (idx === 13) { // berani bertanya: Galih jalan masuk lalu condong bertanya; Hendra duduk menunduk
     const wk = ease(clamp01(lt / (dur * 0.62)));
-    const ap = [[-3.4, -4.45], [-5.9, -4.74], [-7.2, -6.4], [-7.35, -8.15]];
+    const ap = [[-3.4, -4.45], [-5.9, -4.74], [-7.2, -6.4], [-6.88, -8.32]];
     const af = wk * 3, ai = Math.min(2, Math.floor(af)), ak = af - ai;
     if (wk < 0.99) bigWalk(galih, 'galih', lerp(ap[ai][0], ap[ai + 1][0], ak), lerp(ap[ai][1], ap[ai + 1][1], ak),
       { expr: 'worried', turn: 0.5, gazeX: 0.6, lightWarm: 0.75 });
     else {
       const ask = pulseSeg(0.55, 1);
-      placeStill(galih, 'galih', -7.35, -8.15, { expr: 'worried', turn: 0.6, gazeX: 0.7, gazeY: 0.35, bob: br,
-        lean: 0.16, headTilt: 0.14, armR: [142, -52 - ask * 30], elbowR: 24,
-        armL: [-64, 180], elbowL: -22, lightWarm: 0.75 });
+      placeStill(galih, 'galih', -6.88, -8.32, { expr: 'worried', turn: 0.62, gazeX: 0.75, gazeY: 0.4, bob: br,
+        lean: 0.15, headTilt: 0.13, armR: [140, -36 - ask * 26], elbowR: 22,
+        armL: [-60, 188], elbowL: -22, lightWarm: 0.85 });
     }
-    placeStill(EXTRA.hendra, 'hendra', -7.72, -9.7, { y: 0, expr: 'worried', turn: -0.45, gazeX: -0.55, gazeY: 0.7,
-      bob: 165 + br, headTilt: -0.16, lean: 0.1, legSpread: 88,
-      armL: [-40, 150], elbowL: -26, armR: [40, 150], elbowR: 26, lightWarm: 0.9 });
+    placeStill(EXTRA.hendra, 'hendra', -6.85, -9.62, { y: 0.16, expr: 'worried', turn: -0.5, gazeX: -0.6, gazeY: 0.62,
+      bob: 124 + br, headTilt: -0.14, lean: 0.08, legSpread: 88, stepL: [-48, 4], stepR: [48, 4],
+      armL: [-40, 150], elbowL: -26, armR: [40, 150], elbowR: 26, lightWarm: 0.93 });
   } else if (idx === 14) { // pengakuan: lama diam menunduk -> dongak, tangan ke dada, menoleh kursi kosong
     if (si === 19) {
       const bow = seg(0.05, 0.7);
-      placeStill(EXTRA.hendra, 'hendra', -7.72, -9.7, { y: 0, expr: 'worried', gazeX: 0.3, gazeY: 0.95,
-        bob: 165 + bow * 30 + br * 0.5, headTilt: -0.05 - bow * 0.24, lean: 0.06 + bow * 0.14, legSpread: 88,
+      placeStill(EXTRA.hendra, 'hendra', -6.85, -9.62, { y: 0.16, expr: 'worried', gazeX: 0.3, gazeY: 0.95,
+        bob: 124 + bow * 30 + br * 0.5, headTilt: -0.05 - bow * 0.24, lean: 0.06 + bow * 0.14, legSpread: 88,
         armL: [-38, 152], elbowL: -24, armR: [38, 152], elbowR: 24, lightWarm: 1.0 });
     } else {
       const lift = seg(0.08, 0.5), turn = seg(0.55, 0.95);
-      placeStill(EXTRA.hendra, 'hendra', -7.72, -9.7, { y: 0, expr: 'sad',
+      placeStill(EXTRA.hendra, 'hendra', -6.85, -9.62, { y: 0.16, expr: 'sad',
         turn: lerp(0.15, 0.5, turn), gazeX: lerp(0.2, 0.55, turn), gazeY: lerp(0.7, 0.35, lift),
-        bob: 195 - lift * 30 + br * 0.6, headTilt: lerp(-0.28, 0.16, turn), lean: lerp(0.18, 0.04, lift),
+        bob: 154 - lift * 30 + br * 0.6, headTilt: lerp(-0.28, 0.16, turn), lean: lerp(0.18, 0.04, lift),
         legSpread: 88, armL: [-52, 96], elbowL: -58,                       // tangan kiri di dada
         armR: [60 + turn * 74, 150 - turn * 66], elbowR: 30, lightWarm: 1.0 }); // tangan kanan ke kursi kosong
     }
   } else if (idx === 15) { // lagu dia nyanyikan / istri tiada: Hendra pegang dada menoleh kosong; Galih tepuk bahu
     const pat = Math.sin(t * 2.2) * 12;
-    placeStill(EXTRA.hendra, 'hendra', -7.72, -10.35, { y: 0, expr: 'sad', turn: 0.8, gazeX: 0.8, gazeY: 0.4,
-      bob: 165 + br * 0.7, headTilt: 0.15 + nod * 0.5, lean: 0.06, legSpread: 88,
-      armL: [-52, 96], elbowL: -58, armR: [128, 92 + pat * 0.4], elbowR: 26, lightWarm: 0.95 });
-    placeStill(galih, 'galih', -7.68, -8.15, { y: 0, expr: 'worried', turn: 0.75, gazeX: 0.75, gazeY: 0.4,
-      bob: 165 + br * 0.7, headTilt: 0.1, lean: 0.12, legSpread: 88,
-      armL: [-148, 66 + pat], elbowL: -18, armR: [40, 150], elbowR: 24, lightWarm: 0.9 }); // tangan menepuk bahu Hendra
+    placeStill(EXTRA.hendra, 'hendra', -6.88, -9.55, { y: 0.16, expr: 'sad', turn: -0.72, gazeX: -0.8, gazeY: 0.48,
+      bob: 124 + br * 0.7, headTilt: 0.12 + nod * 0.5, lean: 0.05, legSpread: 88, stepL: [-48, 4], stepR: [48, 4],
+      armL: [-52, 98], elbowL: -58, armR: [46, 152], elbowR: 26, lightWarm: 0.95 });
+    placeStill(galih, 'galih', -6.85, -8.48, { y: 0.16, expr: 'worried', turn: -0.72, gazeX: -0.8, gazeY: 0.5,
+      bob: 124 + br * 0.7, headTilt: 0.08, lean: 0.1, legSpread: 88, stepL: [-48, 4], stepR: [48, 4],
+      armL: [-132, 84 + pat], elbowL: -20, armR: [40, 150], elbowR: 24, lightWarm: 0.9 }); // tangan ke arah bahu Hendra
   } else if (idx === 16) {
     if (si === 23) { // tidak jadi membuang: radio DIANGKAT, geleng, diletakkan kembali pelan, diusap
       const lift = pulseSeg(0.05, 0.8), stroke = seg(0.78, 1);
       setRadioLift(lift * 0.45, lift * 0.52);
-      placeStill(EXTRA.hendra, 'hendra', -7.5, -8.05, { expr: 'worried', gazeX: 0.7, gazeY: 0.55,
+      placeStill(EXTRA.hendra, 'hendra', -7.0, -8.35, { expr: 'worried', gazeX: 0.7, gazeY: 0.55,
         bob: br - lift * 8, lean: 0.1, headTilt: shake * lift,
         armL: [-96 - lift * 30, 96 - lift * 118 + Math.sin(t * 6) * 20 * stroke], elbowL: -30,
         armR: [96 + lift * 30, 96 - lift * 118 + Math.cos(t * 6) * 20 * stroke], elbowR: 30, lightWarm: 0.95 });
-      placeStill(galih, 'galih', -7.68, -9.9, { y: 0, expr: 'worried', gazeX: 0.6, gazeY: 0.45,
-        bob: 165 + br * 0.7, headTilt: 0.06 + nod * 0.6, legSpread: 88,
+      placeStill(galih, 'galih', -6.85, -10.18, { y: 0.16, expr: 'worried', gazeX: 0.6, gazeY: 0.45,
+        bob: 124 + br * 0.7, headTilt: 0.06 + nod * 0.6, legSpread: 88, stepL: [-48, 4], stepR: [48, 4],
         armL: [-40, 150], elbowL: -24, armR: [40, 150], elbowR: 24, lightWarm: 0.9 });
-    } else if (si === 24 || si === 25) { // menyeduh: teko terangkat miring BESAR, aliran teh + uap; gelas digeser
-      const gz = si === 24 ? -8.85 : -9.35;
+    } else if (si === 24 || si === 25) { // menyeduh: teko BESAR digambar di tangan Hendra (holdR), aliran teh + uap
+      const gz = -9.66;
       const pk = Math.sin(clamp01(sentK * 1.15) * Math.PI);
-      EP.teapot.rotation.z = -0.8 * pk;
-      EP.teapot.visible = true;
-      EP.teapot.position.set(lerp(-7.88, -7.92, pk), 0.82 + pk * 0.55, lerp(-8.3, gz + 0.02, pk));
+      EP.teapot.visible = false;
       EP.teaStream.visible = pk > 0.35;
-      EP.teaStream.position.set(-7.68, 1.22, gz);
-      EP.teaStream.scale.set(0.85, pk * 1.1, 0.85);
+      EP.teaStream.material.opacity = pk; EP.teaStream.material.color.set('#d9822b');
+      EP.teaStream.position.set(-7.02, 1.16, gz);
+      EP.teaStream.scale.set(1.25, 0.55 * pk, 1.25);
       EP.steam.forEach((st, i) => {
         const sp = ((t * 0.7 + i / 3) % 1);
-        st.position.set(-7.68 + Math.sin(t * 2.4 + i * 2.1) * 0.06, 1.18 + sp * 0.6, gz);
+        st.position.set(-7.08 + Math.sin(t * 2.4 + i * 2.1) * 0.06, 1.18 + sp * 0.6, gz);
         st.material.opacity = 0.4 * pk * (1 - sp);
         st.scale.set(0.3 + sp * 0.45, 0.45 + sp * 0.65, 1);
       });
-      if (si === 25) EP.glasses[0].position.x += seg(0.55, 0.95) * 0.42; // gelas Galih digeser mendekat
-      placeStill(EXTRA.hendra, 'hendra', -7.9, -8.5, { expr: 'worried', gazeX: 0.65, gazeY: 0.8,
-        bob: br, lean: 0.12 + pk * 0.06, headTilt: 0.1,
-        armL: [-104, 118 - pk * 74], elbowL: -26,
-        armR: [104, 118 - pk * 96], elbowR: 26, lightWarm: 0.95 });
-      placeStill(galih, 'galih', -7.68, -9.9, { y: 0, expr: 'worried', gazeX: 0.6, gazeY: 0.7,
-        bob: 165 + br * 0.7, headTilt: 0.08 + nod * 0.8, lean: 0.08, legSpread: 88,
+      placeStill(EXTRA.hendra, 'hendra', -7.0, -8.35, { expr: 'worried', turn: 0.45, gazeX: 0.55, gazeY: 0.82,
+        bob: br, lean: 0.14, headTilt: 0.1,
+        armL: [-72, 168], elbowL: -26,
+        armR: [lerp(70, 120, pk), lerp(150, -45, pk)], elbowR: 18, holdR: 'teapot', lightWarm: 0.95 });
+      placeStill(galih, 'galih', -6.85, -10.18, { y: 0.16, expr: si === 25 ? 'smile' : 'worried', turn: -0.55, gazeX: -0.62, gazeY: 0.6,
+        bob: 124 + br * 0.7, headTilt: 0.05 + nod * 0.8, legSpread: 88, stepL: [-48, 4], stepR: [48, 4],
         armL: si === 25 ? [-128, 96] : [-40, 150], elbowL: -24, armR: [40, 150], elbowR: 24, lightWarm: 0.9 });
     } else { // duduk di sebelahnya: Hendra ikut duduk, keduanya menoleh ke radio
       const sitK = seg(0.05, 0.5), turn = seg(0.5, 0.9);
-      placeStill(EXTRA.hendra, 'hendra', lerp(-7.45, -7.72, sitK), lerp(-8.55, -10.35, sitK),
-        { y: 0 * sitK, expr: 'smile', turn: lerp(0.3, -0.8, turn), gazeX: lerp(0.3, -0.85, turn), gazeY: 0.5,
-          bob: br + sitK * 165, headTilt: -0.04 + nod * 0.4, legSpread: 88,
+      EP.teapot.visible = true; // teko kembali di bangku sesudah menuang
+      placeStill(EXTRA.hendra, 'hendra', lerp(-7.0, -6.88, sitK), lerp(-8.35, -9.55, sitK),
+        { y: 0.16 * sitK, expr: 'smile', turn: lerp(0.3, -0.78, turn), gazeX: lerp(0.3, -0.85, turn), gazeY: 0.5,
+          bob: br + sitK * 124, headTilt: -0.03 + nod * 0.4, legSpread: 88, stepL: [-48, 4], stepR: [48, 4],
           armL: [-40, 150], elbowL: -24, armR: [40, 150], elbowR: 24, lightWarm: 0.95 });
-      placeStill(galih, 'galih', -7.68, -8.15, { y: 0, expr: 'smile', turn: lerp(0.3, -0.8, turn), gazeX: lerp(0.3, -0.85, turn), gazeY: 0.5,
-        bob: 165 + br * 0.7, headTilt: 0.04 + nod * 0.4, legSpread: 88,
-        armL: [-40, 150], elbowL: -24, armR: [40, 150], elbowR: 24, lightWarm: 0.9 });
+      placeStill(galih, 'galih', lerp(-6.85, -6.85, sitK), lerp(-10.18, -8.48, sitK),
+        { y: 0.16, expr: 'smile', turn: lerp(0.3, -0.78, turn), gazeX: lerp(0.3, -0.85, turn), gazeY: 0.5,
+          bob: 124 + br * 0.7, headTilt: 0.04 + nod * 0.4, legSpread: 88, stepL: [-48, 4], stepR: [48, 4],
+          armL: [-40, 150], elbowL: -24, armR: [40, 150], elbowR: 24, lightWarm: 0.9 });
     }
   } else if (idx === 17) { // loop: duduk berdampingan, kepala menoleh radio saat lagu datang, sapa penonton di akhir
     const turn = si === 27 ? seg(0.25, 0.8) : 1;
     const sway = Math.sin(t * 1.7) * 0.035;
-    placeStill(EXTRA.hendra, 'hendra', -7.72, -10.35, { y: 0, expr: 'smile',
-      turn: lerp(0, -0.8, turn), gazeX: lerp(0, -0.85, turn), gazeY: 0.5, bob: 165 + br * 0.7, headTilt: -0.04 + sway, lean: sway,
-      legSpread: 88, armL: [-40, 150], elbowL: -24, armR: [40, 150], elbowR: 24, lightWarm: 0.95 });
+    placeStill(EXTRA.hendra, 'hendra', -6.88, -9.55, { y: 0.16, expr: 'smile',
+      turn: lerp(0, -0.78, turn), gazeX: lerp(0, -0.85, turn), gazeY: 0.5, bob: 124 + br * 0.7, headTilt: -0.03 + sway, lean: sway,
+      legSpread: 88, stepL: [-48, 4], stepR: [48, 4], armL: [-40, 150], elbowL: -24, armR: [40, 150], elbowR: 24, lightWarm: 0.95 });
     if (si === 30) { // pertanyaan ke penonton: Galih menunjuk kamera, Hendra mengangguk
       const pt = pulseSeg(0.1, 0.85);
-      placeStill(galih, 'galih', -7.68, -8.15, { y: 0, expr: 'smile', gazeX: 0, gazeY: 0.1,
-        bob: 165 + br * 0.7, headTilt: 0.06 + nod, legSpread: 88,
+      placeStill(galih, 'galih', -6.85, -8.48, { y: 0.16, expr: 'smile', gazeX: 0, gazeY: 0.1,
+        bob: 124 + br * 0.7, headTilt: 0.06 + nod, legSpread: 88,
         armR: [128, 30 - pt * 40], elbowR: 14, armL: [-40, 150], elbowL: -24, lightWarm: 0.9 });
     } else {
-      placeStill(galih, 'galih', -7.68, -8.15, { y: 0, expr: 'smile',
-        turn: lerp(0, -0.8, turn), gazeX: lerp(0, -0.85, turn), gazeY: 0.5, bob: 165 + br * 0.7, headTilt: 0.04 - sway, lean: -sway,
-        legSpread: 88, armL: [-40, 150], elbowL: -24, armR: [40, 150], elbowR: 24, lightWarm: 0.9 });
+      placeStill(galih, 'galih', -6.85, -8.48, { y: 0.16, expr: 'smile',
+        turn: lerp(0, -0.78, turn), gazeX: lerp(0, -0.85, turn), gazeY: 0.5, bob: 124 + br * 0.7, headTilt: 0.04 - sway, lean: -sway,
+        legSpread: 88, stepL: [-48, 4], stepR: [48, 4], armL: [-40, 150], elbowL: -24, armR: [40, 150], elbowR: 24, lightWarm: 0.9 });
     }
   }
+  // skala tokoh reframing (still disetujui): diterapkan sesudah pose, kaki tetap di titik tanah
+  const EP_SCALE = { 3: [[EXTRA.hendra, 0.84]], 6: [[galih, 0.88]], 7: [[galih, 0.85], [EXTRA.hendra, 0.9]],
+    8: [[galih, 0.86], [EXTRA.hendra, 0.88]], 10: [[galih, 0.86], [EXTRA.hendra, 0.88]],
+    11: [[sari, 0.86], [galih, 0.86]], 13: [[galih, 0.9], [EXTRA.hendra, 0.9]], 14: [[EXTRA.hendra, 0.9]],
+    15: [[galih, 0.94], [EXTRA.hendra, 0.94]], 16: [[EXTRA.hendra, 0.9], [galih, 0.9]],
+    17: [[galih, 0.94], [EXTRA.hendra, 0.94]] };
+  for (const [m, sc] of EP_SCALE[idx] || []) { m.scale.setScalar(sc); m.userData.shadow.scale.multiplyScalar(sc); }
   sky.position.copy(camera.position);
   renderer.shadowMap.needsUpdate = (f % 15 === 0);
   renderer.render(scene, camera);
