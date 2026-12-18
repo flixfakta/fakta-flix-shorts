@@ -54,16 +54,16 @@ k=int(0.18*SR); duck=np.convolve(duck,np.ones(k)/k,mode='same').astype(np.float3
 bgm=loop_to(load(EP1/'bgm/bgm-gitar-lembut-loop.wav'),N)
 g=(10**(-16/20))*rms_v/gated_rms(bgm)
 # BGM masuk pelan sesudah horor pembuka, hening di pengakuan bel, naik penutup
-benv=envelope([(0,-60),(20,-60),(24,-8),(30,0),(70,0),(73,-8),(77,-8),(80,0),(93,0),(95.94,-14)])
+benv=envelope([(0,-60),(28,-60),(32,-8),(36,0),(72,0),(75,-8),(79,-8),(83,0),(93,0),(95.94,-14)])
 mix+=bgm*g*benv*duck
 print(f"BGM gated {20*np.log10(gated_rms(bgm*g)/rms_v):.1f} dB vs VO, ducking -4 saat bicara")
 def bed(path,db,points):
     a=loop_to(load(path),N); gg=(10**(db/20))*rms_v/max(gated_rms(a),1e-9)
     mix[:]+=a*gg*envelope(points)
 # malam jangkrik+angin; pagi/siang burung; sore burung pelan
-bed(EP1/'ambience/jangkrik-malam-desa.wav',-32,[(0,0),(23,0),(25,-26),(54,-26),(56,0),(73,0),(75,-26),(80,-26),(82,0),(DUR,0)])
-bed(EP1/'ambience/angin-malam.wav',-38,[(0,0),(23,0),(25,-20),(80,-20),(82,0),(DUR,0)])
-bed(CC0/'bird-chirp-1.wav',-36,[(0,-60),(24,-60),(26,0),(53,0),(55,-60),(74,-60),(76,-6),(80,-6),(82,-60),(DUR,-60)])
+bed(EP1/'ambience/jangkrik-malam-desa.wav',-32,[(0,0),(29,0),(31,-26),(53,-26),(55,0),(74,0),(76,-26),(82,-26),(84,0),(DUR,0)])
+bed(EP1/'ambience/angin-malam.wav',-38,[(0,0),(29,0),(31,-20),(82,-20),(84,0),(DUR,0)])
+bed(CC0/'bird-chirp-1.wav',-36,[(0,-60),(30,-60),(32,0),(52,0),(54,-60),(75,-60),(77,-6),(82,-6),(84,-60),(DUR,-60)])
 def sfx(path,t,db,dur=None,rate=1.0):
     sig=load(path)
     if rate!=1.0:
@@ -74,19 +74,19 @@ def sfx(path,t,db,dur=None,rate=1.0):
     peak=np.max(np.abs(sig)) or 1
     place(mix,sig/peak*rms_v,t,db,fade=0.008,dur=dur)
 # palu: ketukan kayu asli pitch turun + denting rantai pelan, sinkron siklus 0,95
-for t0,t1,db in [(2.0,10.3,-17),(17.9,23.2,-20),(54.6,61.0,-18),(64.2,73.4,-22),(84.0,95.6,-23)]:
+for t0,t1,db in [(5.2,14.2,-17),(22.9,29.0,-20),(53.8,60.8,-18),(64.6,75.0,-22),(85.5,95.6,-23)]:
     t=t0
     while t<t1:
         sfx(CC0/'step-wood-1.wav',t,db,rate=0.72)
         sfx(CC0/'chains-rattle-1.wav',t+0.03,db-13,dur=0.35)
         t+=0.95
-sfx(CC0/'door-creak.wav',10.6,-24,dur=2.2)      # celah pintu
-sfx(CC0/'heartbeat-1.wav',19.0,-22,dur=3.6)    # jantung Galih
-sfx(CC0/'bright-bell-chime.wav',34.2,-20,dur=1.6)  # bel sepeda
-sfx(CC0/'bright-bell-chime.wav',75.6,-19,dur=1.8)
-for i in range(10): sfx(EP1/f'sfx/langkah-tanah-{i%4+1}.wav',36.4+i*1.75,-27)  # kilas balik
-sfx(CC0/'door-creak.wav',66.5,-27,dur=1.8)      # pintu belakang
-sfx(EP1/'sfx/klik-saklar-radio.wav',62.6,-22)   # timer klik
+sfx(CC0/'door-creak.wav',14.7,-24,dur=2.2)      # celah pintu
+sfx(CC0/'heartbeat-1.wav',25.6,-22,dur=3.6)    # jantung Galih
+sfx(CC0/'bright-bell-chime.wav',41.3,-20,dur=1.6)  # bel sepeda
+sfx(CC0/'bright-bell-chime.wav',77.2,-19,dur=1.8)
+for i in range(10): sfx(EP1/f'sfx/langkah-tanah-{i%4+1}.wav',44.4+i*0.92,-27)  # kilas balik
+sfx(CC0/'door-creak.wav',72.3,-27,dur=1.8)      # pintu belakang
+sfx(EP1/'sfx/klik-saklar-radio.wav',62.8,-22)   # timer klik
 peak=np.max(np.abs(mix))
 if peak>0.98: mix*=0.98/peak
 stereo=np.stack([mix,mix],axis=1)
