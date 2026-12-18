@@ -170,7 +170,10 @@ export function createPolish(refs) {
     });
     fogBanks.forEach((b, i) => {
       b.position.x = b.userData.x0 + 0.9 * Math.sin(t * 0.085 + i * 2.2);
-      b.material.opacity = b.userData.o0 * (1 + 0.14 * Math.sin(t * 0.10 + i * 1.4));
+      // fog hanya latar utara: fade-out di shot reaksi (kamera menghadap
+      // selatan) supaya sprite besar tidak menyusup depan tokoh.
+      b.material.opacity = b.userData.o0 * (1 + 0.14 * Math.sin(t * 0.10 + i * 1.4))
+        * (1 - ss((t - 14.4) / 0.8));
     });
     clothes.forEach((c, i) => {
       c.rotation.x = gust * (0.11 * Math.sin(t * 0.88 + i * 1.3)
@@ -299,7 +302,7 @@ export function createPolish(refs) {
       cardOff = 0; fgOp = 0.1; hh = 0.55;
     } else {
       const k = ss((t - 14.4) / 2.8);
-      eye = lerp3([4.6, 1.92, 15.15], [4.35, 1.85, 14.7], k); // selatan cap gerbang: tidak menyusup bawah frame
+      eye = lerp3([4.95, 1.92, 15.15], [4.7, 1.85, 14.7], k); // selatan cap gerbang + jendela tidak sejajar kepala
       tgt = [STOP.x + 0.05, 1.34, STOP.z];
       cardOff = 0.55; fgOp = 0.16; hh = 0.7;
     }
