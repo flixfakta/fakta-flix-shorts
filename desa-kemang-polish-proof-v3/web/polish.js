@@ -294,12 +294,12 @@ export function createPolish(refs) {
       cardOff = 0; fgOp = 0.2; hh = 0.8;
     } else if (t < 14.4) {
       const k = camGlide((t - 10.8) / 3.6);
-      eye = lerp3([0.32, 1.92, 12.5], [1.52, 1.83, 14.72], k);
+      eye = lerp3([1.02, 1.90, 13.95], [1.62, 1.83, 14.88], k); // mulai sesudah Galih: kepalanya tidak menyusup frame
       tgt = [KENT[0], KENT[1] + 0.02 * Math.sin(t * 0.5), KENT[2]];
       cardOff = 0; fgOp = 0.1; hh = 0.55;
     } else {
       const k = ss((t - 14.4) / 2.8);
-      eye = lerp3([4.45, 1.92, 16.1], [4.15, 1.84, 15.5], k);
+      eye = lerp3([4.6, 1.92, 15.15], [4.35, 1.85, 14.7], k); // selatan cap gerbang: tidak menyusup bawah frame
       tgt = [STOP.x + 0.05, 1.34, STOP.z];
       cardOff = 0.55; fgOp = 0.16; hh = 0.7;
     }
