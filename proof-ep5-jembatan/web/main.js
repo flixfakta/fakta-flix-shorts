@@ -654,7 +654,7 @@ const SUBSHOTS = [
   [4.96, SHOTS[6], [7.05, 7.75]],    // B tampak belakang, push pelan "memanggil"
   [9.22, SHOTS[7], [9.22, 9.69]],    // C close-up membeku "Galih"
   [16.67, SHOTS[8], null],           // D insert gelap bawah jembatan, TANPA anak
-  [20.30, SHOTS[9], null],           // E berlari sandal hampir lepas
+  [20.30, { cam:[17.4,2.0,7.8], look:[17.4,1.1,13.9] }, null], // E berlari menyamping melintasi frame, sandal tertinggal terbaca
 ];
 const CUTS = SUBSHOTS.slice(1).map(s => s[0]);
 let lastSubKey = '';
