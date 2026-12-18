@@ -1,0 +1,10 @@
+{
+ "name": "fondasi-animasi-baru",
+ "private": true,
+ "type": "module",
+ "description": "Fondasi animasi baru Desa Kemang (render GitHub Actions)",
+ "dependencies": {
+  "playwright": "^1.55.0",
+  "three": "0.187.0"
+ }
+}
