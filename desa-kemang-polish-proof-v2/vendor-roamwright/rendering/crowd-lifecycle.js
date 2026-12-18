@@ -1,0 +1,207 @@
+/**
+ * Crowd prepare-and-batch lifecycle around `createCrowdBatches`: registers crowd groups,
+ * caches shared distant/remote walk geometries, bakes their walk textures when the walker rig is
+ * ready, and rebuilds instanced batches whenever the registered crowd count changes.
+ * @module
+ */
+
+import { geometryView } from '../geometry/builder.js';
+import { farCrowdFigure } from '../geometry/crowd-far.js';
+import { registerCrowd, registerCrowdPaced } from './crowd-update.js';
+
+/**
+ * Create a page-scoped crowd prepare-and-batch lifecycle bound to a crowd batch manager and list.
+ *
+ * @param {object} config
+ * @param {ReturnType<import('./crowd-batches.js').createCrowdBatches>} config.batchManager - Crowd batch manager holding pose and walk textures.
+ * @param {object[]} [config.crowds=[]] - Mutable crowd registry populated by `addCrowd` and batched by `batchCrowds`.
+ * @param {object} [config.head] - Optional head profile passed to `farCrowdFigure('distant'|'remote', { head })`.
+ * @param {(spaceId: string, x: number, z: number) => number} [config.groundAt] - Ground elevation sampler by space id.
+ * @param {(x: number, y: number, salt?: number) => number} [config.hash] - Seeded 2D hash forwarded to `registerCrowd`.
+ * @param {string} [config.defaultSpace='world'] - Default space id for `addCrowd`.
+ * @returns {{
+ *   addCrowd: (list: object[], tones: number[], cx: number, cz: number, range: number, kind: string, beasts?: object | null, space?: string, options?: object) => object,
+ *   addCrowdPaced: (list: object[], tones: number[], cx: number, cz: number, range: number, kind: string, beasts?: object | null, space?: string, options?: object, breathe?: () => Promise<unknown>, slice?: number) => Promise<object>,
+ *   prepareCrowds: () => import('three').BufferGeometry[],
+ *   prepareWhenReady: (walkerOrdered?: () => Promise<unknown> | null | undefined) => Promise<import('three').BufferGeometry[]> | null,
+ *   batchCrowds: () => object,
+ *   batchCrowdsPaced: (breathe?: () => Promise<unknown>, slice?: number) => Promise<object>,
+ *   releaseSpace: (space: string) => number,
+ *   clearFarFigures: () => void,
+ * }}
+ */
+export function createCrowdLifecycle({
+  batchManager,
+  crowds = [],
+  head = undefined,
+  groundAt = () => 0,
+  hash = undefined,
+  defaultSpace = 'world',
+  yieldUpload = null,
+}) {
+  let farFigures = null;
+
+  function addCrowd(list, tones, cx, cz, range, kind, beasts = null, space = defaultSpace, options = undefined) {
+    return registerCrowd(crowds, list, tones, cx, cz, range, kind, {
+      beasts,
+      space,
+      groundAt,
+      ...(hash ? { hash } : {}),
+      ...options,
+    });
+  }
+
+  function addCrowdPaced(
+    list,
+    tones,
+    cx,
+    cz,
+    range,
+    kind,
+    beasts = null,
+    space = defaultSpace,
+    options = undefined,
+    breathe = async () => {},
+    slice = 1000,
+  ) {
+    return registerCrowdPaced(
+      crowds,
+      list,
+      tones,
+      cx,
+      cz,
+      range,
+      kind,
+      {
+        beasts,
+        space,
+        groundAt,
+        ...(hash ? { hash } : {}),
+        ...options,
+      },
+      breathe,
+      slice,
+    );
+  }
+
+  function hasPressCrowd() {
+    for (let i = 0; i < crowds.length; i++) {
+      const c = crowds[i];
+      if (c.press > 0) return true;
+      for (let j = 0; j < c.list.length; j++) if (c.list[j].press > 0) return true;
+    }
+    return false;
+  }
+
+  function prepareCrowds() {
+    const farOptions = head ? { head } : undefined;
+    farFigures ??= [farCrowdFigure('distant', farOptions), farCrowdFigure('remote', farOptions)];
+    batchManager.bakeWalksOnce(farFigures.slice(0, 2));
+    return farFigures;
+  }
+
+  function prepareWhenReady(walkerOrdered = () => batchManager.walkerOrdered?.()) {
+    const ordered = walkerOrdered();
+    if (ordered) return ordered.then(prepareCrowds);
+    prepareCrowds();
+    return null;
+  }
+
+  // the press and distant mass forms, where a crowd presses or where far figures may be drawn in them
+  function ensurePressFigure() {
+    const farOptions = head ? { head } : undefined;
+    if (farFigures.length < 3 && (batchManager.farPress || batchManager.farMass || hasPressCrowd()))
+      farFigures.push(farCrowdFigure('press', farOptions));
+    if (farFigures.length < 4 && batchManager.farMass) farFigures.push(farCrowdFigure('mass', farOptions));
+  }
+
+  function hasPeople() {
+    for (let i = 0; i < crowds.length; i++) if (!crowds[i].beasts && crowds[i].list.length > 0) return true;
+    return false;
+  }
+
+  function batchCrowds() {
+    if (batchManager.batches?.groupCount === crowds.length) return batchManager.batches;
+    if (!hasPeople()) {
+      const built = batchManager.buildCrowdBatches([], crowds);
+      batchManager.setBatches(built);
+      return built;
+    }
+    prepareCrowds();
+    ensurePressFigure();
+    const views = farFigures.map(geometryView),
+      built =
+        batchManager.canAppend?.(crowds) && batchManager.appendCrowdBatches
+          ? batchManager.appendCrowdBatches(views, crowds)
+          : batchManager.buildCrowdBatches(views, crowds);
+    batchManager.setBatches(built);
+    return built;
+  }
+
+  // The same, the members' rows planned `slice` at a time with a breath between (a land's tens of thousands planned at once held
+  // a frame 33-50 ms), then swapped or appended in place; a crowd added meanwhile is batched with the rest by planning again.
+  async function batchCrowdsPaced(breathe = async () => {}, slice = 1000) {
+    const pauseUpload = yieldUpload ?? breathe;
+    while (batchManager.batches?.groupCount !== crowds.length) {
+      if (!hasPeople()) {
+        batchManager.setBatches(batchManager.buildCrowdBatches([], crowds));
+        continue;
+      }
+      prepareCrowds();
+      const groups = crowds.slice();
+      if (batchManager.canAppend?.(groups) && batchManager.crowdRowsAppend && batchManager.appendCrowdBatches) {
+        const added = groups.slice(batchManager.batches.groupCount),
+          steps = batchManager.crowdRowsAppend(added, slice);
+        let r = steps.next();
+        for (; !r.done; r = steps.next()) await breathe();
+        if (groups.length !== crowds.length || groups.some((c, i) => c !== crowds[i])) continue;
+        const sent = batchManager.sendPoseAppend?.(r.value);
+        if (sent) for (let band = sent.next(); !band.done; band = sent.next()) await pauseUpload();
+        if (groups.length !== crowds.length || groups.some((c, i) => c !== crowds[i])) {
+          r.value.texture?.dispose();
+          continue;
+        }
+        await breathe();
+        ensurePressFigure();
+        batchManager.setBatches(batchManager.appendCrowdBatches(farFigures.map(geometryView), crowds, r.value));
+        continue;
+      }
+      const steps = batchManager.crowdRows(groups, slice);
+      let r = steps.next();
+      for (; !r.done; r = steps.next()) await breathe();
+      // its pose texture sent to the card a band at a time, while the batches standing still draw
+      const sent = batchManager.sendPoses?.(r.value);
+      if (sent) for (let band = sent.next(); !band.done; band = sent.next()) await pauseUpload();
+      if (groups.length !== crowds.length || groups.some((c, i) => c !== crowds[i])) {
+        r.value.texture?.dispose();
+        continue;
+      }
+      await breathe();
+      ensurePressFigure();
+      batchManager.setBatches(batchManager.buildCrowdBatches(farFigures.map(geometryView), crowds, r.value));
+    }
+    return batchManager.batches;
+  }
+
+  function releaseSpace(space) {
+    let removed = 0;
+    for (let i = crowds.length - 1; i >= 0; i--)
+      if (crowds[i].space === space) {
+        crowds.splice(i, 1);
+        removed++;
+      }
+    if (!removed) return 0;
+    // Rebuilding compacts every remaining member's row, so the old pose texture and its released rows are both freed.
+    if (crowds.length) batchCrowds();
+    else batchManager.dropCrowdBatches();
+    return removed;
+  }
+
+  function clearFarFigures() {
+    if (!farFigures) return;
+    for (const geo of farFigures) geo.dispose();
+    farFigures = null;
+  }
+
+  return { addCrowd, addCrowdPaced, batchCrowds, batchCrowdsPaced, clearFarFigures, prepareCrowds, prepareWhenReady, releaseSpace };
+}
