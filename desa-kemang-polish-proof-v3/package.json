@@ -1,0 +1,10 @@
+{
+ "name": "desa-kemang-polish-proof-v3",
+ "private": true,
+ "type": "module",
+ "description": "Proof polesan Desa Kemang v3 kentongan pos ronda senja, fokus kamera+gerakan (render GitHub Actions)",
+ "dependencies": {
+  "playwright": "^1.55.0",
+  "three": "0.187.0"
+ }
+}
