@@ -1,0 +1,10 @@
+{
+ "name": "episode4-sebelas-langkah",
+ "private": true,
+ "type": "module",
+ "description": "Episode 4 Desa Kemang Sebelas Langkah (render GitHub Actions)",
+ "dependencies": {
+  "playwright": "^1.55.0",
+  "three": "0.187.0"
+ }
+}
