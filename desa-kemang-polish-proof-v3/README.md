@@ -34,3 +34,27 @@ S3 insert kentongan push-in 10,8-14,4 -> S4 reaksi ditahan
 14,4-17,2 (tok terakhir 15,6, tanpa subtitle di akhir).
 
 Audio tok masih ketukan kayu CC0, bukan kentongan asli (proof saja).
+
+## Hasil render GitHub + penilaian jujur
+
+Run final 50283609425 (12 shard + combine, ~6,5 menit; dua run
+sebelumnya 50281101778/50282261631 dibuang sesudah QA menemukan kepala
+Galih menyusup frame insert dan bank kabut menyusup depan frame reaksi
+— keduanya diperbaiki, bukan diabaikan). MP4 17,2 dtk 1080x1920 30fps
+H.264+AAC 27,0 MB, blackdetect bersih, deterministik (seek frame 300
+dua kali hash sama).
+
+Bukti gerak lebih halus (beda antar-frame, di luar potongan shot):
+v3 mean 1,87 / p95 3,67 / maks 6,2 vs v2 mean 2,65 / p95 5,93 /
+maks 10,36 — tidak ada lagi lompatan pose bucket.
+
+Skor jujur kamera+gerakan: v2 ~6/10 -> v3 ~7,5/10. Keseluruhan proof
+~7,3/10 (v2 7/10), kira-kira 72-77% rasa visual Lorong Sebelas pada
+adegan ini, belum parity. Naik nyata: kamera bernafas tidak terkunci
+tokoh, parallax pagar, hold lama, deselerasi antisipasi, secondary
+motion, potongan pada tok. Masih kurang: kartu tokoh tetap frontal/
+belakang 2D (tidak ada putaran tubuh 3D sungguhan), kepala belakang
+masih kotak gelap besar, set low-poly, jendela kuning sejajar kepala
+di shot reaksi, audio tok bukan kentongan asli, handheld mikro sangat
+halus mungkin nyaris tak terbaca di HP (sengaja: grammar mereka kamera
+hampir diam).
