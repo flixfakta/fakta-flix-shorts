@@ -1,0 +1,731 @@
+// EPISODE 5 Desa Kemang 'Pulang Lewat Jembatan' — STILLS gerbang bos.
+// Satu suara narasi. Cerita berpindah lokasi wajar, lingkungan
+// Lorong Sebelas, kamera terkunci, kata penting dianimasikan.
+// Salinan proyek episode4-sebelas-langkah (set/kit resmi ep4 persis,
+// proyek asli tidak diubah). Satu adegan dialog Galih-Bu Painem gang
+// barat, kal 6-12 (t asli 21,35-42,87 dtk -> proof 0-22,00 dtk,
+// 660 frame @30fps). Teknik Lorong Sebelas yang diterapkan di kit kita:
+// kamera TERKUNCI (tokoh bergerak di dalam frame), potong per FRASA,
+// tiap kata penting dianimasikan tepat saat diucapkan, subtitle kalimat
+// utuh 2 baris + kata aktif highlight kuning membesar, keheningan
+// ditahan sebelum dialog, dissolve dip halus antar potongan frasa.
+// Atribusi Roamwright (MIT): Enes TAYLAN.
+import * as THREE from 'three';
+import { drawChar4, CHAR4_CANVAS } from './char4.js';
+import { drawGalihBack } from './backview.js';
+import { buildWarung } from './warung.js';
+import { buildPosRonda } from './pos-ronda.js';
+import { buildMusala } from './musala.js';
+import { buildJembatan, deckYAt } from './jembatan.js';
+import { buildRumahWarga, buildPagarWarga } from './rumah-warga.js';
+import { brickTexture, pavingTexture } from './textures.js';
+import { yardTexture } from './textures.js';
+
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(1080, 1920, false);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.NoToneMapping;
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0a1620);
+scene.fog = new THREE.FogExp2(0x0d1c26, 0.014);
+const camera = new THREE.PerspectiveCamera(42, 1080 / 1920, 0.1, 240);
+scene.add(camera);
+const mat = (c, r = 0.95) => new THREE.MeshStandardMaterial({ color: c, roughness: r });
+
+// langit malam teal gelap + bulan kecil (tanpa partikel titik)
+const skyMat = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false,
+  uniforms: { top: { value: new THREE.Color(0x06121e) }, hor: { value: new THREE.Color(0x16303c) } },
+  vertexShader: 'varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+  fragmentShader: `varying vec3 vP; uniform vec3 top; uniform vec3 hor;
+    void main(){ float k = smoothstep(-0.05, 0.55, normalize(vP).y);
+      gl_FragColor = vec4(mix(hor, top, k), 1.0); }` });
+scene.add(new THREE.Mesh(new THREE.SphereGeometry(160, 24, 16), skyMat));
+const moon = new THREE.Mesh(new THREE.CircleGeometry(2.6, 32),
+  new THREE.MeshBasicMaterial({ color: 0xe8e4d2, fog: false, toneMapped: false }));
+moon.position.set(-70, 42, -60); moon.lookAt(0, 2, 0); scene.add(moon);
+const moonGlow = new THREE.Mesh(new THREE.CircleGeometry(5.2, 32),
+  new THREE.MeshBasicMaterial({ color: 0x9fb6c4, transparent: true, opacity: 0.13, fog: false, toneMapped: false }));
+moonGlow.position.copy(moon.position); moonGlow.lookAt(0, 2, 0); scene.add(moonGlow);
+
+const hemi = new THREE.HemisphereLight(0x5e7d94, 0x1c1a16, 0.42); scene.add(hemi);
+const sun = new THREE.DirectionalLight(0x8fb4cc, 0.5);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.camera.left = -24; sun.shadow.camera.right = 24;
+sun.shadow.camera.top = 24; sun.shadow.camera.bottom = -24;
+sun.shadow.camera.far = 110; sun.shadow.bias = -0.0006;
+scene.add(sun, sun.target);
+
+// tanah dasar luas (di bawah set gang resmi)
+{
+  const tex = yardTexture(31); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(10, 10);
+  const g = new THREE.Mesh(new THREE.PlaneGeometry(180, 180),
+    new THREE.MeshStandardMaterial({ map: tex, color: 0x44504a, roughness: 0.98 }));
+  g.rotation.x = -Math.PI / 2; g.position.set(-20, -0.03, 0); g.receiveShadow = true; scene.add(g);
+}
+
+// ===== SET RESMI v5, lingkungan Lorong Sebelas di semua lokasi =====
+// Denah tidak berubah: warung timur z=-1,5, jalan N-S x=0, pos ronda
+// x=3,88 z=18,5 mulut gang timur, musala x=16,2 z=18,5, jembatan
+// dek x=27,6..38,4 sumbu z=13,3, rumah Pak Karto barat z=10,5.
+// Permukaan/cahaya mengikuti referensi: bata bertekstur, jendela
+// berjeruji menyala, paving basah berkilau + pool cahaya, teal malam.
+const warung = buildWarung(true); scene.add(warung.group);
+const pos = buildPosRonda(true); scene.add(pos.group);
+const musala = buildMusala(true); scene.add(musala.group);
+const jembatan = buildJembatan(true); scene.add(jembatan.group);
+// rumah warga resmi pengisi jalan (denah asli) + rumah Pak Karto barat
+const rumahSpecs = [
+  { x: 7.6, z: 6.5, rot: -Math.PI / 2, wall: 0xdfe6da, roof: 0x8a4430, i: 2 },
+  { x: 7.6, z: 14.5, rot: -Math.PI / 2, wall: 0xe9d8e8, roof: 0x6e4a3a, i: 3 },
+  { x: -7.6, z: 2.5, rot: Math.PI / 2, wall: 0xf2e4bc, roof: 0x9c4a32, i: 5 },
+  { x: -7.6, z: 10.5, rot: Math.PI / 2, wall: 0xe6dcc8, roof: 0x7a4a34, i: 6 }, // rumah Pak Karto
+  { x: -7.6, z: 18.5, rot: Math.PI / 2, wall: 0xdce4d2, roof: 0x6e4a3a, i: 8 },
+  { x: 7.6, z: -9.5, rot: -Math.PI / 2, wall: 0xf0e2c4, roof: 0x9c4a32, i: 0 }, // rumah Galih
+];
+for (const s of rumahSpecs) scene.add(buildRumahWarga(s));
+scene.add(buildPagarWarga(3.4, -14, 24, [-9.5, -1.5, 6.5, 14.5, { z: 18.5, hw: 2.35 }]));
+scene.add(buildPagarWarga(-3.4, -14, 24, [-5.5, 2.5, 10.5, 18.5]));
+
+// paving basah berkilau: jalan utama, gang timur ke musala/jembatan,
+// halaman warung/pos/musala/rumah Karto
+function paving(w, d, x, z, rx = 8, rz = 8) {
+  const tex = pavingTexture(137).clone();
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(rx, rz); tex.needsUpdate = true;
+  const bump = pavingTexture(137).userData.bump.clone();
+  bump.wrapS = bump.wrapT = THREE.RepeatWrapping; bump.repeat.set(rx, rz); bump.needsUpdate = true;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d),
+    new THREE.MeshStandardMaterial({ map: tex, bumpMap: bump, bumpScale: 0.35,
+      color: 0x8d99a2, roughness: 0.32, metalness: 0.08 }));
+  m.rotation.x = -Math.PI / 2; m.position.set(x, 0.02, z); m.receiveShadow = true;
+  scene.add(m); return m;
+}
+paving(4.6, 46, 0, 4, 3, 30);            // jalan utama N-S
+paving(24, 3.4, 15.5, 15.2, 16, 2.4);    // gang timur pos->musala
+paving(6, 3.2, 24.5, 13.3, 4, 2.2);      // koridor ke jembatan
+paving(3.4, 7.5, 3.6, -1.5, 2.4, 5);     // depan warung
+paving(4.5, 6, -4.6, 10.5, 3, 4);        // halaman rumah Karto
+
+// dinding bata bawah + jendela berjeruji menyala pada rumah jalan
+function brickSkirt(x, z, len, ry) {
+  const tex = brickTexture(131).clone();
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(len / 1.6, 0.8); tex.needsUpdate = true;
+  const m = new THREE.Mesh(new THREE.BoxGeometry(len, 1.05, 0.1),
+    new THREE.MeshStandardMaterial({ map: tex, bumpMap: brickTexture(131).userData.bump,
+      bumpScale: 0.5, color: 0xb98a72, roughness: 0.9 }));
+  m.position.set(x, 0.52, z); m.rotation.y = ry; m.castShadow = m.receiveShadow = true;
+  scene.add(m);
+}
+brickSkirt(5.02, 6.5, 6.2, Math.PI / 2); brickSkirt(5.02, 14.5, 6.2, Math.PI / 2);
+brickSkirt(-5.02, 2.5, 6.2, Math.PI / 2); brickSkirt(-5.02, 10.5, 6.2, Math.PI / 2);
+brickSkirt(-5.02, 18.5, 6.2, Math.PI / 2);
+function barredWindow(x, y, z, ry, lit = true) {
+  const g = new THREE.Group();
+  const glow = new THREE.Mesh(new THREE.PlaneGeometry(0.85, 1.15),
+    new THREE.MeshBasicMaterial({ color: lit ? 0xffc478 : 0x14202c, fog: false, toneMapped: false }));
+  g.add(glow);
+  const barMat = new THREE.MeshStandardMaterial({ color: 0x2c2620, roughness: 0.6, metalness: 0.4 });
+  for (let i = -1; i <= 1; i++) {
+    const b = new THREE.Mesh(new THREE.BoxGeometry(0.045, 1.15, 0.045), barMat);
+    b.position.set(i * 0.28, 0, 0.03); g.add(b);
+  }
+  const frame = new THREE.Mesh(new THREE.BoxGeometry(0.98, 0.08, 0.06), barMat);
+  frame.position.y = 0.6; g.add(frame);
+  const frame2 = frame.clone(); frame2.position.y = -0.6; g.add(frame2);
+  g.position.set(x, y, z); g.rotation.y = ry; scene.add(g); return g;
+}
+barredWindow(4.98, 1.75, 5.0, -Math.PI / 2, true);
+barredWindow(4.98, 1.75, 16.0, -Math.PI / 2, false);
+barredWindow(-4.98, 1.75, 1.0, Math.PI / 2, true);
+barredWindow(-4.98, 1.75, 9.0, Math.PI / 2, true);   // rumah Karto menyala
+barredWindow(-4.98, 1.75, 12.0, Math.PI / 2, true);
+barredWindow(-4.98, 1.75, 17.0, Math.PI / 2, false);
+
+// pool cahaya + streak pantulan di paving basah tiap lokasi
+{
+  const poolC = document.createElement('canvas'); poolC.width = poolC.height = 128;
+  const pg = poolC.getContext('2d');
+  const grad = pg.createRadialGradient(64, 64, 2, 64, 64, 64);
+  grad.addColorStop(0, 'rgba(255,196,120,1)');
+  grad.addColorStop(0.35, 'rgba(255,170,92,0.42)');
+  grad.addColorStop(1, 'rgba(255,160,80,0)');
+  pg.fillStyle = grad; pg.fillRect(0, 0, 128, 128);
+  const poolTex2 = new THREE.CanvasTexture(poolC);
+  const pools = [
+    [3.2, -1.5, 2.8, 0.30], [1.8, 18.5, 2.9, 0.30], [0.5, 8, 2.6, 0.22],
+    [10, 15.2, 2.6, 0.24], [16, 14.6, 2.9, 0.30], [24.5, 13.3, 2.5, 0.24],
+    [-4.2, 10.5, 2.7, 0.30], [0.5, 2.5, 2.4, 0.18],
+  ];
+  for (const [x, z, r, o] of pools) {
+    const pool = new THREE.Mesh(new THREE.CircleGeometry(r, 28),
+      new THREE.MeshBasicMaterial({ map: poolTex2, transparent: true, opacity: o,
+        blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+    pool.rotation.x = -Math.PI / 2; pool.position.set(x, 0.045, z);
+    pool.renderOrder = 3; scene.add(pool);
+  }
+}
+// lampu jalan praktis di titik perjalanan
+function streetLamp(x, z) {
+  const g = new THREE.Group();
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 3.1, 8), mat(0x3a3f42, 0.6));
+  pole.position.y = 1.55; pole.castShadow = true; g.add(pole);
+  const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 10),
+    new THREE.MeshBasicMaterial({ color: 0xffd9a0, fog: false, toneMapped: false }));
+  bulb.position.y = 3.15; g.add(bulb);
+  const light = new THREE.PointLight(0xffb45e, 14, 11, 1.8);
+  light.position.y = 3.1; g.add(light);
+  g.position.set(x, 0, z); scene.add(g);
+}
+streetLamp(2.6, -1.5); streetLamp(2.6, 18.5); streetLamp(-2.6, 8);
+streetLamp(10, 13.8); streetLamp(16, 13.8); streetLamp(-3.2, 10.5);
+
+// prop: senter Pak Wiryo (kerucut cahaya), sandal sebelah, nampan teh
+const senter = new THREE.Group(); scene.add(senter);
+{
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.045, 0.22, 10),
+    new THREE.MeshStandardMaterial({ color: 0x8a2f28, roughness: 0.45, metalness: 0.4 }));
+  body.rotation.z = Math.PI / 2; senter.add(body);
+  const cone = new THREE.Mesh(new THREE.ConeGeometry(0.52, 2.7, 20, 1, true),
+    new THREE.MeshBasicMaterial({ color: 0xffe2ae, transparent: true, opacity: 0.09,
+      blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }));
+  cone.rotation.z = Math.PI / 2; cone.position.x = 1.45; senter.add(cone);
+  const spot = new THREE.SpotLight(0xffd9a0, 60, 14, 0.42, 0.55, 1.4);
+  spot.position.set(0, 0, 0); spot.target.position.set(6, -1.2, 0);
+  senter.add(spot, spot.target);
+}
+const sandal = new THREE.Group(); scene.add(sandal);
+{
+  const sole = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.025, 0.3), mat(0x2e6b8a, 0.8));
+  sole.position.y = 0.02; sandal.add(sole);
+  const strap = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.012, 6, 12, Math.PI), mat(0x2e6b8a, 0.8));
+  strap.position.set(0, 0.03, 0.04); sandal.add(strap);
+}
+const nampan = new THREE.Group(); scene.add(nampan);
+{
+  const tray = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.025, 18),
+    new THREE.MeshStandardMaterial({ color: 0x9aa4a8, roughness: 0.4, metalness: 0.6 }));
+  nampan.add(tray);
+  for (const dx of [-0.1, 0.1]) {
+    const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.035, 0.09, 12), mat(0xf2ead8, 0.5));
+    cup.position.set(dx, 0.06, 0); nampan.add(cup);
+    const tea = new THREE.Mesh(new THREE.CircleGeometry(0.04, 12), mat(0x8a4a1e, 0.3));
+    tea.rotation.x = -Math.PI / 2; tea.position.set(dx, 0.105, 0); nampan.add(tea);
+  }
+}
+// ---- kartu karakter v3 ----
+const poolTex = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const g = c.getContext('2d');
+  const grad = g.createRadialGradient(64, 64, 2, 64, 64, 64);
+  grad.addColorStop(0, 'rgba(255,255,255,1)'); grad.addColorStop(0.5, 'rgba(255,255,255,.38)');
+  grad.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = grad; g.fillRect(0, 0, 128, 128);
+  return new THREE.CanvasTexture(c);
+})();
+function charCanvas(o) {
+  const c = document.createElement('canvas');
+  c.width = CHAR4_CANVAS.width * 0.8; c.height = CHAR4_CANVAS.height * 0.8;
+  const g = c.getContext('2d'); g.setTransform(0.8, 0, 0, 0.8, 0, 0);
+  if (o.view === 'back') drawGalihBack(g, o);
+  else drawChar4(g, { who: o.who || 'galih', expr: o.expr || 'smile', blink: o.blink || 0,
+    gazeX: o.gazeX || 0, gazeY: o.gazeY || 0, turn: o.turn || 0, headTilt: o.headTilt || 0,
+    walk: o.walk || null, bob: o.bob || 0, armL: o.armL, armR: o.armR,
+    elbowL: o.elbowL, elbowR: o.elbowR, tear: o.tear,
+    mouth: o.mouthOpen !== undefined ? o.mouthOpen : null, mouthShape: o.mouthShape || 'a', noProp: o.noProp });
+    if (o.tearFall > 0) { // tetes air mata JATUH dari mata kanan (adaptasi: kata "berkaca-kaca")
+      const k = Math.min(1, o.tearFall);
+      const ex = 200 + 300 + 78, ey = 160 + 238 + 42 + 40 + k * k * 150;
+      g.strokeStyle = `rgba(121,196,236,${0.85 * (1 - k * 0.4)})`; g.lineWidth = 9; g.lineCap = 'round';
+      g.beginPath(); g.moveTo(ex, ey - 46); g.lineTo(ex + 3, ey - 8); g.stroke();
+      g.fillStyle = 'rgba(150,215,245,0.95)';
+      g.beginPath(); g.ellipse(ex + 4, ey + 8, 11, 17, 0, 0, Math.PI * 2); g.fill();
+      g.fillStyle = 'rgba(255,255,255,0.9)';
+      g.beginPath(); g.ellipse(ex, ey + 2, 3.5, 6, 0, 0, Math.PI * 2); g.fill();
+    }
+    if (o.tear > 0 && o.expr === 'smile') { // tersenyum sambil menangis
+      g.strokeStyle = 'rgba(121,196,236,0.9)'; g.lineWidth = 11; g.lineCap = 'round';
+      for (const sx of [-1, 1]) {
+        const ex = 200 + 300 + sx * 78, ey = 160 + 238 + 42 + 34;
+        g.beginPath(); g.moveTo(ex, ey); g.lineTo(ex + sx * 6, ey + 52); g.stroke();
+        g.fillStyle = 'rgba(121,196,236,0.95)';
+        g.beginPath(); g.ellipse(ex + sx * 7, ey + 66, 9, 14, 0, 0, Math.PI * 2); g.fill();
+      }
+    }
+  return c;
+}
+function makeChar(who, h) {
+  const tex = new THREE.CanvasTexture(charCanvas({ who }));
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(
+    h * CHAR4_CANVAS.width / CHAR4_CANVAS.designHeight,
+    h * CHAR4_CANVAS.height / CHAR4_CANVAS.designHeight),
+    new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.45,
+      color: 0xe8d8c8, depthWrite: true, fog: false, toneMapped: false, side: THREE.DoubleSide }));
+  m.geometry.translate(0, h * ((CHAR4_CANVAS.height / 2 - CHAR4_CANVAS.padBottom)
+    / CHAR4_CANVAS.designHeight), 0);
+  m.castShadow = true;
+  const grp = new THREE.Group(); grp.add(m); grp.userData.card = m;
+  grp.userData.setPose = o => {
+    const t = new THREE.CanvasTexture(charCanvas({ who, ...o }));
+    t.colorSpace = THREE.SRGBColorSpace;
+    m.material.map.dispose(); m.material.map = t;
+  };
+  const soft = new THREE.Mesh(new THREE.PlaneGeometry(1.05, 0.66),
+    new THREE.MeshBasicMaterial({ map: poolTex, color: 0x03070c, transparent: true,
+      opacity: 0.55, depthWrite: false, fog: false }));
+  soft.rotation.x = -Math.PI / 2; soft.position.y = 0.018; soft.renderOrder = 2;
+  grp.add(soft); scene.add(grp); return grp;
+}
+// daun foreground blur di tepi frame (kedalaman)
+const fgLeaf = (() => {
+  const c = document.createElement('canvas'); c.width = 1080; c.height = 1920;
+  const g = c.getContext('2d');
+  let seed = 777; const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+  const cluster = (cx, cy, spread, n, baseA) => {
+    for (let i = 0; i < n; i++) {
+      const x = cx + (rnd() - 0.5) * spread, y = cy + (rnd() - 0.5) * spread * 1.4;
+      const a = baseA + (rnd() - 0.5) * 1.2, l = 90 + rnd() * 150, w = 26 + rnd() * 34;
+      g.save(); g.translate(x, y); g.rotate(a);
+      g.fillStyle = `rgba(${10 + rnd() * 14},${26 + rnd() * 22},${20 + rnd() * 14},${0.8 + rnd() * 0.2})`;
+      g.beginPath(); g.ellipse(l / 2, 0, l / 2, w / 2, 0, 0, Math.PI * 2); g.fill(); g.restore();
+    }
+  };
+  cluster(-110, 30, 260, 20, 0.7); cluster(1190, 120, 240, 14, 2.5);
+  cluster(-140, 1840, 300, 16, -0.5); cluster(1210, 1900, 280, 12, 3.6);
+  const blurred = document.createElement('canvas');
+  blurred.width = 1080; blurred.height = 1920;
+  const bg = blurred.getContext('2d');
+  bg.filter = 'blur(18px)'; bg.drawImage(c, 0, 0); bg.filter = 'none';
+  const tex = new THREE.CanvasTexture(blurred); tex.colorSpace = THREE.SRGBColorSpace;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(0.51, 0.905),
+    new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0.8,
+      depthTest: false, depthWrite: false, fog: false, toneMapped: false }));
+  m.position.set(0, 0, -1.16); m.renderOrder = 40; camera.add(m); return m;
+})();
+
+// subtitle kalimat utuh 2 baris seimbang
+const subCanvas = document.createElement('canvas');
+subCanvas.width = 1080; subCanvas.height = 1920;
+const subTex = new THREE.CanvasTexture(subCanvas); subTex.colorSpace = THREE.SRGBColorSpace;
+const subPlane = new THREE.Mesh(new THREE.PlaneGeometry(0.51, 0.905),
+  new THREE.MeshBasicMaterial({ map: subTex, transparent: true, depthTest: false,
+    depthWrite: false, fog: false, toneMapped: false }));
+subPlane.position.set(0, 0, -1.18); subPlane.renderOrder = 50; camera.add(subPlane);
+// Subtitle kalimat utuh 2 baris (aturan bos) + kata penting AKTIF
+// di-highlight kuning dan sedikit membesar tepat saat diucapkan
+// (adaptasi Lorong Sebelas, tanpa caption 1-3 kata raksasa).
+function drawSubtitle(lines, activeWord = null) {
+  const g = subCanvas.getContext('2d');
+  g.clearRect(0, 0, 1080, 1920);
+  if (!lines.length) { subTex.needsUpdate = true; return; }
+  let fs = 46; g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+  const setFont = (scale = 1) => { g.font = `600 ${Math.round(fs * scale)}px system-ui, sans-serif`; };
+  setFont();
+  while (fs > 30 && Math.max(...lines.map(l => g.measureText(l).width)) > 860) { fs -= 2; setFont(); }
+  const norm = w => w.toLowerCase().replace(/[^a-z-]/g, '');
+  const y0 = 1920 - 168 - (lines.length - 1) * 58;
+  lines.forEach((ln, i) => {
+    const tokens = ln.split(' ');
+    setFont();
+    const widths = tokens.map(tk => g.measureText(tk).width);
+    const spaceW = fs * 0.62; // measureText(' ') = 0 di font ini
+    const total = widths.reduce((a, b) => a + b, 0) + spaceW * (tokens.length - 1);
+    const y = y0 + i * 58;
+    g.fillStyle = 'rgba(8,12,16,0.72)';
+    g.beginPath(); g.roundRect(540 - total / 2 - 30, y - 47, total + 60, 64, 15); g.fill();
+    let x = 540 - total / 2;
+    tokens.forEach((tk, j) => {
+      const active = activeWord && norm(tk) === activeWord;
+      if (active) {
+        setFont(1.10); g.fillStyle = '#ffd94e';
+        const w2 = g.measureText(tk).width;
+        g.fillText(tk, x - (w2 - widths[j]) / 2, y + 2);
+        setFont();
+      } else {
+        g.fillStyle = '#fff6e6'; g.fillText(tk, x, y);
+      }
+      x += widths[j] + spaceW;
+    });
+  });
+  subTex.needsUpdate = true;
+}
+
+// grade filmic: bloom + ACES + split-tone teal malam + vignette
+const rtScene = new THREE.WebGLRenderTarget(1080, 1920, { type: THREE.HalfFloatType, samples: 2 });
+const rtA = new THREE.WebGLRenderTarget(270, 480, { type: THREE.HalfFloatType });
+const rtB = new THREE.WebGLRenderTarget(270, 480, { type: THREE.HalfFloatType });
+const quadCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+const quadScene = new THREE.Scene();
+const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), null);
+quad.frustumCulled = false; quadScene.add(quad);
+const VERT = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
+const brightMat = new THREE.ShaderMaterial({ vertexShader: VERT, depthTest: false, depthWrite: false,
+  uniforms: { tSrc: { value: null } },
+  fragmentShader: `varying vec2 vUv; uniform sampler2D tSrc;
+    void main(){ vec3 c = texture2D(tSrc, vUv).rgb;
+      float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
+      gl_FragColor = vec4(c * smoothstep(0.72, 1.25, l), 1.0); }` });
+const blurMat = new THREE.ShaderMaterial({ vertexShader: VERT, depthTest: false, depthWrite: false,
+  uniforms: { tSrc: { value: null }, uDir: { value: new THREE.Vector2(1, 0) },
+    uTexel: { value: new THREE.Vector2(1 / 270, 1 / 480) }, uRadius: { value: 1 } },
+  fragmentShader: `varying vec2 vUv; uniform sampler2D tSrc;
+    uniform vec2 uDir; uniform vec2 uTexel; uniform float uRadius;
+    void main(){ vec2 step = uDir * uTexel * uRadius;
+      vec3 c = texture2D(tSrc, vUv).rgb * 0.227;
+      c += (texture2D(tSrc, vUv + step).rgb + texture2D(tSrc, vUv - step).rgb) * 0.194;
+      c += (texture2D(tSrc, vUv + step * 2.0).rgb + texture2D(tSrc, vUv - step * 2.0).rgb) * 0.121;
+      c += (texture2D(tSrc, vUv + step * 3.0).rgb + texture2D(tSrc, vUv - step * 3.0).rgb) * 0.054;
+      c += (texture2D(tSrc, vUv + step * 4.0).rgb + texture2D(tSrc, vUv - step * 4.0).rgb) * 0.016;
+      gl_FragColor = vec4(c, 1.0); }` });
+const compMat = new THREE.ShaderMaterial({ vertexShader: VERT, depthTest: false, depthWrite: false,
+  uniforms: { tScene: { value: null }, tBloom: { value: null },
+    uExposure: { value: 0.98 }, uWarm: { value: 0 } },
+  fragmentShader: `varying vec2 vUv;
+    uniform sampler2D tScene; uniform sampler2D tBloom;
+    uniform float uExposure; uniform float uWarm;
+    vec3 aces(vec3 x){ return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0); }
+    void main(){
+      vec3 c = texture2D(tScene, vUv).rgb;
+      c += texture2D(tBloom, vUv).rgb * 0.34;
+      c = aces(c * uExposure); c = pow(c, vec3(0.4545));
+      float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
+      c = mix(c, c * c * (3.0 - 2.0 * c), 0.18);
+      // bayangan teal gelap konsisten; kenangan digeser hangat
+      c += mix(vec3(-0.004, 0.010, 0.030), vec3(0.030, 0.012, -0.012), uWarm) * pow(1.0 - l, 2.0);
+      c *= mix(vec3(1.0), vec3(1.05, 0.99, 0.93), smoothstep(0.45, 0.95, l));
+      float d = distance(vUv, vec2(0.5, 0.46));
+      c *= 1.0 - 0.44 * smoothstep(0.40, 0.95, d);
+      gl_FragColor = vec4(c, 1.0); }` });
+const pass = (m, target) => { quad.material = m; renderer.setRenderTarget(target);
+  renderer.render(quadScene, quadCam); };
+function gradePass() {
+  renderer.setRenderTarget(rtScene); renderer.render(scene, camera);
+  brightMat.uniforms.tSrc.value = rtScene.texture; pass(brightMat, rtA);
+  let src = rtA, dst = rtB;
+  for (const radius of [1.0, 2.3]) {
+    blurMat.uniforms.uRadius.value = radius;
+    blurMat.uniforms.tSrc.value = src.texture; blurMat.uniforms.uDir.value.set(1, 0);
+    pass(blurMat, dst); [src, dst] = [dst, src];
+    blurMat.uniforms.tSrc.value = src.texture; blurMat.uniforms.uDir.value.set(0, 1);
+    pass(blurMat, dst); [src, dst] = [dst, src];
+  }
+  compMat.uniforms.tScene.value = rtScene.texture;
+  compMat.uniforms.tBloom.value = src.texture;
+  pass(compMat, null);
+}
+
+// preset: malam teal konsisten; kenangan lebih hangat (flashback)
+const PRESETS = {
+  malam: { bg: 0x0a1620, fog: 0x0d1c26, fogD: 0.014, top: 0x06121e, hor: 0x16303c,
+    hemi: 0.42, sun: 0.5, expo: 0.98, warm: 0, tint: 0xe8d8c8 },
+  kenangan: { bg: 0x1c1a24, fog: 0x2a2430, fogD: 0.011, top: 0x141428, hor: 0x4a3644,
+    hemi: 0.55, sun: 0.62, expo: 1.0, warm: 1, tint: 0xf2ddc4 },
+};
+function applyPreset(name) {
+  const p = PRESETS[name];
+  scene.background.set(p.bg); scene.fog.color.set(p.fog); scene.fog.density = p.fogD;
+  skyMat.uniforms.top.value.set(p.top); skyMat.uniforms.hor.value.set(p.hor);
+  hemi.intensity = p.hemi; sun.intensity = p.sun;
+  compMat.uniforms.uExposure.value = p.expo;
+  compMat.uniforms.uWarm.value = p.warm;
+  [galih, sari, hendra, wiryo, anak, ibuKarto, karto].forEach(ch => ch.userData.card.material.color.set(p.tint));
+}
+
+const galih = makeChar('galih', 1.75);
+const sari = makeChar('sari', 1.62);
+const hendra = makeChar('hendra', 1.72);
+const wiryo = makeChar('wiryo', 1.66);
+const anak = makeChar('dimas', 1.18); // anak Pak Karto (kartu anak kit)
+const ibuKarto = makeChar('tini', 1.6);
+const karto = makeChar('karto', 1.7);
+
+// storyboard 20 shot, perjalanan wajar antar lokasi, kamera terkunci.
+// kata: kata penting yang dianimasikan tepat saat diucapkan (highlight)
+const SHOTS = [
+ { n:1, kal:'1', lokasi:'Warung Bu Sari', kata:'pulang',
+   isi:'Galih keluar warung Bu Sari hampir tengah malam, Bu Sari di etalase melambai menutup warung. Paving basah berkilau.',
+   sub:['Malam itu aku pulang dari warung Bu Sari,','sudah hampir tengah malam.'],
+   cam:[-1.6,2.2,-6.8], look:[4.6,1.2,-1.2],
+   chars:{ galih:{pos:[2.9,0,-2.6],pose:{expr:'smile',gazeX:0.6,walk:{phase:0.3,amp:0.7}}},
+           sari:{pos:[4.55,0,0.75],pose:{expr:'smile',gazeX:-0.6,armR:[150,40],elbowR:35}} } },
+ { n:2, kal:'2', lokasi:'Pos ronda', kata:'menghentikanku',
+   isi:'Di pos ronda Pak Hendra berdiri, tangan terangkat menghentikan Galih yang datang dari selatan jalan.',
+   sub:['Di pos ronda, Pak Hendra','menghentikanku.'],
+   cam:[-2.2,2.3,12.6], look:[3.4,1.25,18.4],
+   chars:{ hendra:{pos:[3.1,0.55,18.2],pose:{expr:'worried',gazeX:-0.6,armR:[92,-165],elbowR:85}},
+           galih:{pos:[0.7,0,16.4],pose:{expr:'surprised',gazeX:0.7,turn:0.3,walk:{phase:0.15,amp:0.4}}} } },
+ { n:3, kal:'3', lokasi:'Pos ronda', kata:'jembatan',
+   isi:'CLOSE-UP Pak Hendra memperingatkan, wajah memenuhi frame, kentongan dan papan jadwal di belakang.',
+   sub:['Ia bilang, jangan lewat jembatan','malam ini, Kang.'],
+   cam:[1.15,1.95,16.7], look:[3.1,1.62,18.2],
+   chars:{ hendra:{pos:[3.1,0.55,18.2],pose:{expr:'worried',gazeX:-0.55,mouthOpen:0.45,mouthShape:'a',headTilt:0.08,armR:[120,60],elbowR:40}} } },
+ { n:4, kal:'4', lokasi:'Pos ronda', kata:'tertawa',
+   isi:'Galih tertawa kecil, menunjuk jalan memutar yang jauh, tetap memilih gang timur.',
+   sub:['Aku tertawa, jalan lain memutar','tiga kilometer.'],
+   cam:[-0.6,1.95,14.6], look:[1.5,1.3,17.6],
+   chars:{ galih:{pos:[1.3,0,17.0],pose:{expr:'laugh',gazeX:0.55,headTilt:-0.12,armR:[140,45],elbowR:25}},
+           hendra:{pos:[3.1,0.55,18.6],pose:{expr:'worried',gazeX:-0.6,tear:0.15}} } },
+ { n:5, kal:'5-6', lokasi:'Gang timur', kata:'sepi',
+   isi:'Galih berjalan sendiri di gang timur, rumah bata jendela berjeruji satu-satu padam, paving basah memantulkan lampu. Kekosongan ditahan.',
+   sub:['Aku tetap berjalan, gang kampung','sudah sepi.'],
+   cam:[-1.9,2.5,5.8], look:[1.2,1.0,14.5],
+   chars:{ galih:{pos:[0.8,0,11.2],pose:{view:'back',shoulder:0.35,headTurn:0.25,walk:{phase:0.4,amp:0.8}}} } },
+ { n:6, kal:'7', lokasi:'Jembatan', kata:'jembatan',
+   isi:'Galih sampai di ujung jembatan kayu, sungai gelap di bawah, lampu jembatan menyala, ia melangkah masuk dek.',
+   sub:['Sampai di jembatan, air sungai terdengar','lebih keras dari biasanya.'],
+   cam:[24.2,2.7,7.6], look:[30.8,1.1,13.3],
+   chars:{ galih:{pos:[29.6,1.02,13.1],pose:{expr:'worried',gazeX:0.5,gazeY:0.35,walk:{phase:0.25,amp:0.6}}} } },
+ { n:7, kal:'8', lokasi:'Tengah jembatan', kata:'memanggil',
+   isi:'Tampak belakang Galih di tengah jembatan, berhenti, sungai dan gelap di depan. Horor ditahan.',
+   sub:['Di tengah jembatan, seseorang memanggil','namaku dari bawah.'],
+   cam:[28.6,2.7,10.2], look:[33.8,1.15,13.6],
+   chars:{ galih:{pos:[32.6,1.14,13.3],pose:{view:'back',shoulder:0.75,armRaise:0.25,headTurn:-0.3}} } },
+ { n:8, kal:'9-10', lokasi:'Tengah jembatan', kata:'Galih',
+   isi:'CLOSE-UP Galih membeku, mata melebar, tidak berani menunduk. Bisikan namanya.',
+   sub:['Galih, pelan, seperti berbisik','di telingaku.'],
+   cam:[31.0,2.35,11.35], look:[32.6,2.05,13.3],
+   chars:{ galih:{pos:[32.6,1.14,13.3],pose:{expr:'surprised',gazeX:-0.75,gazeY:0.15,tear:0.25,headTilt:0.14}} } },
+ { n:9, kal:'11', lokasi:'Bawah jembatan', kata:'kedua',
+   isi:'Insert gelap bawah jembatan: hanya air sungai, tiang dek, dan kegelapan. Anak Pak Karto TIDAK terlihat sama sekali; panggilan kedua hanya terdengar, sosoknya baru terungkap saat senter menyorot pada kal 18.',
+   sub:['Panggilan kedua datang, lebih jelas,','lebih dekat.'],
+   cam:[30.4,1.05,8.2], look:[33.6,0.35,12.4],
+   chars:{} },
+ { n:10, kal:'12', lokasi:'Gang timur', kata:'berlari',
+   isi:'Galih berlari kembali di gang, sandal jepit hampir lepas tertinggal di paving basah.',
+   sub:['Aku berlari, sandal jepitku','hampir lepas.'],
+   cam:[21.2,2.3,10.2], look:[16.8,1.05,14.8],
+   chars:{ galih:{pos:[17.6,0,13.8],pose:{expr:'surprised',gazeX:-0.7,turn:-0.35,walk:{phase:0.7,amp:1},bob:0.06}} },
+   show:{sandal:[18.7,0.02,14.05]} },
+ { n:11, kal:'13', lokasi:'Musala', kata:'musala',
+   isi:'Galih sampai halaman musala, Pak Wiryo masih terjaga di serambi berlampu hangat.',
+   sub:['Sampai di musala, Pak Wiryo','masih terjaga.'],
+   cam:[9.8,2.5,8.9], look:[14.8,1.3,14.2],
+   chars:{ wiryo:{pos:[14.6,0,13.9],pose:{expr:'worried',gazeX:-0.65,headTilt:0.08}},
+           galih:{pos:[12.8,0,13.2],pose:{expr:'surprised',gazeX:0.7,turn:0.3,walk:{phase:0.2,amp:0.5},bob:0.04}} } },
+ { n:12, kal:'14', lokasi:'Musala', kata:'terengah',
+   isi:'CLOSE-UP Galih bercerita napas terengah, tangan menunjuk arah jembatan.',
+   sub:['Aku ceritakan semuanya dengan','napas terengah.'],
+   cam:[11.2,1.95,11.2], look:[12.9,1.5,13.4],
+   chars:{ galih:{pos:[12.9,0,13.4],pose:{expr:'worried',gazeX:0.65,mouthOpen:0.55,mouthShape:'a',armR:[155,35],elbowR:15,tear:0.2}} } },
+ { n:13, kal:'15', lokasi:'Musala', kata:'senter',
+   isi:'Pak Wiryo diam, mengambil senter menyala dan merapikan sarungnya, siap berangkat.',
+   sub:['Pak Wiryo diam, lalu mengambil senter','dan sarungnya.'],
+   cam:[12.0,2.0,11.0], look:[14.7,1.3,14.0],
+   chars:{ wiryo:{pos:[14.7,0,14.0],pose:{expr:'sad',gazeX:-0.4,gazeY:0.3,armR:[105,80],elbowR:55}},
+           galih:{pos:[13.2,0,13.1],pose:{view:'back',shoulder:0.4,headTurn:0.2}} },
+   show:{senter:[14.25,1.05,13.65,2.6]} },
+ { n:14, kal:'16', lokasi:'Musala', kata:'kembali',
+   isi:'CLOSE-UP Pak Wiryo menenangkan, senter di tangan, wajah teduh memenuhi frame.',
+   sub:['Ia bilang, ayo kembali, mungkin bukan','hantu yang memanggilmu.'],
+   cam:[13.1,1.95,12.0], look:[14.7,1.55,14.0],
+   chars:{ wiryo:{pos:[14.7,0,14.0],pose:{expr:'smile',gazeX:-0.55,mouthOpen:0.42,mouthShape:'e',armR:[105,80],elbowR:55}} },
+   show:{senter:[14.25,1.05,13.65,2.6]} },
+ { n:15, kal:'17', lokasi:'Gang timur', kata:'berdua',
+   isi:'Galih dan Pak Wiryo berjalan berdua di gang menuju jembatan, senter menyorot paving basah.',
+   sub:['Kami berjalan lagi ke jembatan,','kali ini berdua.'],
+   cam:[16.8,2.5,9.6], look:[22.6,1.0,13.9],
+   chars:{ wiryo:{pos:[22.6,0,13.9],pose:{expr:'worried',gazeX:0.6,gazeY:0.3,walk:{phase:0.35,amp:0.7},armR:[100,75],elbowR:50}},
+           galih:{pos:[21.7,0,14.7],pose:{expr:'worried',gazeX:0.65,turn:0.3,walk:{phase:0.6,amp:0.75}}} },
+   show:{senter:[23.05,1.0,13.75,0.15]} },
+ { n:16, kal:'18', lokasi:'Bawah jembatan', kata:'menyorot',
+   isi:'Senter menyorot bawah jembatan, sesuatu kecil bergerak di antara tiang dan air.',
+   sub:['Di bawah jembatan, senter menyorot','sesuatu yang bergerak.'],
+   cam:[29.6,2.2,8.9], look:[33.8,0.35,12.9],
+   chars:{ wiryo:{pos:[30.9,0.95,12.6],pose:{expr:'surprised',gazeX:0.7,gazeY:0.55,armR:[100,75],elbowR:50}},
+           anak:{pos:[33.7,0.05,12.1],pose:{expr:'sad',tear:0.85,gazeX:-0.65,noProp:true}} },
+   show:{senter:[31.35,1.85,12.55,-0.25]} },
+ { n:17, kal:'19-21', lokasi:'Bawah jembatan', kata:'meringkuk',
+   isi:'Anak Pak Karto meringkuk basah menggigil ketakutan di bawah jembatan, senter hangat menyinarinya.',
+   sub:['Anak Pak Karto meringkuk basah,','menggigil ketakutan.'],
+   cam:[31.4,1.35,9.4], look:[33.7,0.62,12.2],
+   chars:{ anak:{pos:[33.7,0.05,12.1],pose:{expr:'sad',tear:1,gazeX:-0.55,gazeY:-0.2,headTilt:0.16,noProp:true}} },
+   show:{senter:[31.9,1.5,11.6,-0.3]} },
+ { n:18, kal:'22', lokasi:'Gang timur', kata:'menggendongnya',
+   isi:'Pak Wiryo menggendong anak itu pulang, Galih membawakan sandal sebelahnya, berjalan di gang basah.',
+   sub:['Pak Wiryo menggendongnya,','aku membawakan sandalnya.'],
+   cam:[16.8,2.4,9.6], look:[12.8,1.1,14.2],
+   chars:{ wiryo:{pos:[13.4,0,14.0],pose:{expr:'smile',gazeX:-0.55,walk:{phase:0.3,amp:0.6},armR:[95,110],elbowR:80,armL:[95,110],elbowL:80}},
+           anak:{pos:[13.35,0.78,13.78],pose:{expr:'sad',tear:0.7,gazeX:-0.4,headTilt:0.18,noProp:true}},
+           galih:{pos:[12.2,0,14.8],pose:{expr:'smile',gazeX:-0.5,turn:-0.3,walk:{phase:0.55,amp:0.7},armR:[80,95],elbowR:65}} },
+   show:{sandal:[11.75,0.78,14.55]} },
+ { n:19, kal:'23', lokasi:'Rumah Pak Karto', kata:'menangis',
+   isi:'Di halaman rumah Pak Karto, ibunya menangis memeluk anaknya, Pak Karto di pintu, jendela berjeruji menyala.',
+   sub:['Di rumah Pak Karto, ibunya menangis','memeluknya.'],
+   cam:[0.6,2.3,6.0], look:[-4.2,1.15,10.5],
+   chars:{ ibuKarto:{pos:[-3.95,0,10.2],pose:{expr:'sad',tear:1,gazeX:0.45,armR:[95,115],elbowR:85,armL:[95,115],elbowL:85}},
+           anak:{pos:[-3.75,0.35,10.75],pose:{expr:'sad',tear:0.8,gazeX:-0.4,headTilt:0.14,noProp:true}},
+           karto:{pos:[-4.4,0,12.2],pose:{expr:'worried',tear:0.6,gazeX:0.5}},
+           wiryo:{pos:[-2.9,0,11.7],pose:{expr:'smile',gazeX:-0.55}} } },
+ { n:20, kal:'24-25', lokasi:'Rumah Pak Karto', kata:'untung',
+   isi:'Pak Hendra datang membawa nampan teh hangat, tersenyum ke Galih. Penutup hangat ditahan di halaman rumah Karto.',
+   sub:['Ia bilang, untung kamu tidak mendengarkan','saya malam ini, Kang.'],
+   cam:[0.9,2.3,15.6], look:[-3.9,1.2,11.0],
+   chars:{ hendra:{pos:[-2.5,0,12.7],pose:{expr:'smile',gazeX:-0.5,mouthOpen:0.4,mouthShape:'a',armR:[85,100],elbowR:75,armL:[85,100],elbowL:75}},
+           galih:{pos:[-3.7,0,11.2],pose:{expr:'smile',gazeX:0.6,turn:0.3,headTilt:-0.08}},
+           ibuKarto:{pos:[-4.7,0,10.1],pose:{expr:'smile',tear:0.8,gazeX:0.55}},
+           anak:{pos:[-4.1,0.2,10.65],pose:{expr:'smile',tear:0.5,gazeX:0.45,noProp:true}} },
+   show:{nampan:[-2.45,1.02,13.15]} },
+];
+
+const CHARS = { galih, sari, hendra, wiryo, anak, ibuKarto, karto };
+function applyShot(shot) {
+  applyPreset('malam');
+  camera.position.set(...shot.cam);
+  camera.lookAt(...shot.look);
+  sun.position.set(shot.look[0] - 18, 26, shot.look[2] - 10);
+  sun.target.position.set(shot.look[0], 0, shot.look[2]);
+  for (const [name, ch] of Object.entries(CHARS)) {
+    const spec = shot.chars[name];
+    ch.visible = !!spec;
+    if (spec) {
+      ch.position.set(...spec.pos);
+      ch.userData.setPose(spec.pose || {});
+      ch.userData.card.rotation.y = Math.atan2(
+        camera.position.x - ch.position.x, camera.position.z - ch.position.z);
+    }
+  }
+  senter.visible = !!shot.show?.senter;
+  if (shot.show?.senter) {
+    const [x, y, z, ry] = shot.show.senter;
+    senter.position.set(x, y, z); senter.rotation.y = ry;
+  }
+  sandal.visible = !!shot.show?.sandal;
+  if (shot.show?.sandal) sandal.position.set(...shot.show.sandal);
+  nampan.visible = !!shot.show?.nampan;
+  if (shot.show?.nampan) nampan.position.set(...shot.show.nampan);
+  drawSubtitle(shot.sub.filter(Boolean), shot.kata);
+  jembatan.update(1.3);
+  gradePass();
+}
+window.SHOTS = SHOTS.map(s => ({ n: s.n, kal: s.kal, lokasi: s.lokasi, kata: s.kata, isi: s.isi, sub: s.sub }));
+window.renderShot = n => {
+  const t0 = performance.now();
+  applyShot(SHOTS[n - 1]);
+  return { ms: performance.now() - t0, shot: n };
+};
+applyShot(SHOTS[0]);
+window.ready = true;
+
+// ---- PROOF SATU ADEGAN ep5 kal 7-12 (tengah jembatan) ----
+// Timing DIUKUR deteksi jeda VO asli bos: kal7 22,72 / kal8 27,36 /
+// kal9 31,62 / kal10 36,00 / kal11 39,07 / kal12 42,70, akhir 45,20.
+// Proof t = t VO - 22,40, durasi 23,8 dtk (714 frame). Kamera
+// TERKUNCI tiap sub-shot, potong per frasa, kata penting dianimasikan
+// tepat saat diucapkan. Anak TIDAK terlihat (insert gelap kal 11).
+const SUBS = {
+  7:['Sampai di jembatan, air sungai terdengar','lebih keras dari biasanya.'],
+  8:['Di tengah jembatan, seseorang memanggil','namaku dari bawah.'],
+  9:['Galih, pelan, seperti berbisik','di telingaku.'],
+  10:['Aku berhenti, tidak berani','menunduk.'],
+  11:['Panggilan kedua datang, lebih jelas,','lebih dekat.'],
+  12:['Aku berlari, sandal jepitku','hampir lepas.']};
+const KAL_T = [[0.32,3.93,7],[4.96,8.37,8],[9.22,12.52,9],
+  [13.60,15.49,10],[16.67,19.45,11],[20.30,22.80,12]];
+// kata aktif: awal frasa terukur, kata di dalam frasa proporsional
+const WORDS = [
+  [0.32,0.85,'sampai'],[0.85,1.05,'di'],[1.05,1.75,'jembatan'],
+  [1.93,2.25,'air'],[2.25,2.75,'sungai'],[2.75,3.35,'terdengar'],
+  [4.96,5.35,'di'],[5.35,5.95,'tengah'],[5.95,6.43,'jembatan'],
+  [6.43,7.05,'seseorang'],[7.05,7.75,'memanggil'],[7.75,8.37,'namaku'],
+  [9.22,9.69,'galih'],[10.29,10.75,'pelan'],[11.15,11.60,'seperti'],
+  [11.60,12.05,'berbisik'],[12.05,12.52,'telingaku'],
+  [13.60,13.95,'aku'],[13.95,14.71,'berhenti'],[14.71,15.00,'tidak'],
+  [15.00,15.25,'berani'],[15.25,15.49,'menunduk'],
+  [16.67,17.45,'panggilan'],[17.45,18.05,'kedua'],[18.05,18.65,'datang'],
+  [18.65,19.05,'jelas'],[19.05,19.45,'dekat'],
+  [20.30,20.70,'aku'],[20.70,21.42,'berlari'],[21.42,21.95,'sandal'],
+  [21.95,22.40,'jepitku'],[22.40,22.65,'hampir'],[22.65,22.80,'lepas']];
+window.TOTAL_FRAMES = 714; // 23,8 dtk @30fps
+const smoother = x => { x = Math.min(1, Math.max(0, x)); return x*x*x*(x*(x*6-15)+10); };
+const seg = (t, a, b) => smoother((t - a) / (b - a));
+const lerp = (a, b, k) => a + (b - a) * k;
+for (const ch of Object.values(CHARS)) {
+  const orig = ch.userData.setPose; let lastKey = '';
+  ch.userData.setPose = o => {
+    const key = JSON.stringify(o, (k, v) => typeof v === 'number' ? Math.round(v*24)/24 : v);
+    if (key !== lastKey) { lastKey = key; orig(o); }
+  };
+}
+// sub-shot per frasa: [mulai, shot still acuan, pushWin]
+const SUBSHOTS = [
+  [0.00, SHOTS[5], null],            // A naik dek jembatan kal 7
+  [4.96, SHOTS[6], [7.05, 7.75]],    // B tampak belakang, push pelan "memanggil"
+  [9.22, SHOTS[7], [9.22, 9.69]],    // C close-up membeku "Galih"
+  [16.67, SHOTS[8], null],           // D insert gelap bawah jembatan, TANPA anak
+  [20.30, SHOTS[9], null],           // E berlari sandal hampir lepas
+];
+const CUTS = SUBSHOTS.slice(1).map(s => s[0]);
+let lastSubKey = '';
+window.renderFrame = frame => {
+  const t0 = performance.now();
+  const t = Math.min(frame / 30, 23.79);
+  let si = 0;
+  while (si < SUBSHOTS.length - 1 && t >= SUBSHOTS[si + 1][0]) si++;
+  const [, shot, pushWin] = SUBSHOTS[si];
+  applyPreset('malam');
+  const push = pushWin ? 0.02 * seg(t, pushWin[0], pushWin[1]) : 0;
+  camera.position.set(
+    lerp(shot.cam[0], shot.look[0], push), lerp(shot.cam[1], shot.look[1], push),
+    lerp(shot.cam[2], shot.look[2], push));
+  camera.lookAt(...shot.look);
+  sun.position.set(shot.look[0] - 18, 26, shot.look[2] - 10);
+  sun.target.position.set(shot.look[0], 0, shot.look[2]);
+  for (const ch of Object.values(CHARS)) ch.visible = false;
+  senter.visible = false; nampan.visible = false; sandal.visible = false;
+  const blink = (t % 3.9) < 0.13 && si !== 2 ? 1 : 0; // close-up: mata tak berkedip
+  galih.visible = si !== 3;
+  if (si === 0) {
+    // "jembatan" 1,05: langkah pertama naik dek; jalan menapak ke tengah
+    const k = seg(t, 0.32, 4.60);
+    const x = lerp(28.1, 31.4, k);
+    galih.position.set(x, deckYAt(x), 13.15);
+    galih.userData.setPose({ expr:'worried', gazeX:0.5, gazeY:0.35, blink,
+      walk:{ phase:(x - 28.1) / 0.72, amp:0.65 * (1 - seg(t, 4.2, 4.9)) } });
+  } else if (si === 1) {
+    // jalan pelan lalu MEMBEKU tepat "memanggil" 7,05; bahu naik
+    const k = seg(t, 4.96, 7.05);
+    const x = lerp(31.4, 32.6, k);
+    const freeze = seg(t, 7.05, 7.35);
+    galih.position.set(x, deckYAt(x), 13.3);
+    galih.userData.setPose({ view:'back',
+      shoulder: lerp(0.35, 0.85, freeze), armRaise: 0.3 * freeze,
+      headTurn: lerp(0.1, -0.35, freeze),
+      walk: freeze < 1 ? { phase:(x - 28.1) / 0.72, amp:0.55 * (1 - freeze) } : null });
+  } else if (si === 2) {
+    // close-up: mata melebar "Galih" 9,22, tremor halus, gaze coba
+    // turun saat "menunduk" 15,25 lalu kembali naik (tidak berani)
+    const widen = seg(t, 9.22, 9.55);
+    const tryDown = seg(t, 14.71, 15.25) * (1 - seg(t, 15.49, 16.10));
+    galih.position.set(32.6, deckYAt(32.6), 13.3);
+    galih.userData.setPose({ expr:'surprised', blink:0,
+      gazeX: lerp(-0.75, -0.45, tryDown), gazeY: lerp(0.05, 0.75, tryDown),
+      tear: 0.25 + 0.3 * widen,
+      headTilt: 0.14 + 0.012 * Math.sin(t * 23) * widen + 0.10 * tryDown,
+      mouthOpen: 0.12 * widen, mouthShape:'a' });
+  } else if (si === 4) {
+    // "berlari" 20,70: lari ke barat, bob, sandal tertinggal "sandal" 21,42
+    const k = seg(t, 20.30, 23.60);
+    const x = lerp(19.6, 15.2, k);
+    galih.position.set(x, Math.abs(Math.sin((19.6 - x) / 0.85 * Math.PI)) * 0.07, 13.9);
+    galih.userData.setPose({ expr:'surprised', gazeX:-0.7, turn:-0.35, blink,
+      walk:{ phase:(19.6 - x) / 0.85, amp:1 }, bob:0.06 });
+    if (t >= 21.42) { sandal.visible = true; sandal.position.set(18.35, 0.02, 14.05); }
+  }
+  if (galih.visible) galih.userData.card.rotation.y = Math.atan2(
+    camera.position.x - galih.position.x, camera.position.z - galih.position.z);
+  const kalEntry = KAL_T.find(([a, b]) => t >= a && t < b);
+  const active = WORDS.find(([a, b]) => t >= a && t < b);
+  const subKey = `${kalEntry ? kalEntry[2] : 0}|${active ? active[2] : ''}`;
+  if (subKey !== lastSubKey) {
+    lastSubKey = subKey;
+    drawSubtitle(kalEntry ? SUBS[kalEntry[2]] : [], active ? active[2] : null);
+  }
+  let dip = 0;
+  for (const ct of CUTS) dip = Math.max(dip, 1 - Math.abs(t - ct) / 0.13);
+  if (dip > 0) compMat.uniforms.uExposure.value *= (1 - 0.38 * Math.max(0, dip));
+  jembatan.update(t * 0.7); // air sungai mengalir pelan
+  gradePass();
+  return { ms: performance.now() - t0, t, shot: si + 1 };
+};
