@@ -1030,36 +1030,41 @@ window.ready = true;
 // smootherstep, aksi per beat narasi, lip-sync hanya dialog Dedi.
 const FPS = 30, DUR = 95.94; // VO 94,44 + tahan penutup 1,5 dtk
 window.TOTAL_FRAMES = Math.round(DUR * FPS); // 2833
-const SHOT_T = [[0,6.6],[6.6,10.3],[10.3,17.9],[17.9,23.4],[23.4,26.4],
-  [26.4,29.5],[29.5,36.0],[36.0,40.6],[40.6,45.2],[45.2,49.8],[49.8,54.4],
-  [54.4,61.0],[61.0,64.0],[64.0,73.6],[73.6,77.0],[77.0,80.1],[80.1,95.94]];
-// subtitle per kalimat: [shot, fraksi mulai dlm shot, baris1, baris2]
+// Timing diukur dari VO ASLI (deteksi jeda 45 segmen frasa -> 25 kalimat):
+// kal mulai: 0, 5.10, 9.94, 14.52, 18.22, 22.82, 25.46, 29.36, 33.04,
+// 36.92, 41.02, 43.98, 50.14, 53.76, 57.44, 61.12, 64.48, 68.10, 72.10,
+// 75.40, 79.46, 83.02, 85.38, 87.30, 91.62 (akhir 94.36). Potongan shot
+// 0,2 dtk sebelum kalimatnya di jeda, aksi mulai bersama suara.
+const SHOT_T = [[0,9.74],[9.74,14.32],[14.32,22.62],[22.62,29.16],[29.16,32.84],
+  [32.84,36.72],[36.72,43.78],[43.78,49.94],[49.94,51.20],[51.20,52.40],[52.40,53.56],
+  [53.56,60.92],[60.92,64.28],[64.28,75.20],[75.20,79.26],[79.26,82.82],[82.82,95.94]];
+// subtitle per kalimat: [detik mulai VO asli, baris1, baris2]
 const SUBS = [
-  [1,0,'Tengah malam, lampu bengkel Mas Dedi','menyala sendiri.'],
-  [1,0.55,'Dari dalam terdengar bunyi palu,','pelan, teratur.'],
-  [2,0,'Di dinding, bayangan seorang laki-laki','sedang memalu.'],
-  [3,0,'Aku mengintip dari celah pintu,','bengkelnya kosong.'],
-  [3,0.45,'Palunya tergeletak di lantai, tidak ada','tangan yang memegangnya.'],
-  [4,0,'Tapi bayangan di dinding','masih bergerak.'],
-  [4,0.5,'Aku mundur, jantungku','berdebar keras.'],
-  [5,0,'Besok paginya, aku ceritakan','ke Mas Dedi.'],
-  [6,0,'Mas Dedi diam lama, lalu','mengajakku masuk.'],
-  [7,0,'Di meja kerja, ada sepeda kecil','yang sudah diperbaiki.'],
-  [7,0.55,'Rantai baru, ban baru, belnya','berbunyi nyaring.'],
-  [8,0,'Itu sepeda Dimas, anak yang ayahnya','meninggal tahun lalu.'],
-  [9,0,'Selama ini Dimas jalan kaki','tiga kilometer ke sekolah.'],
-  [12,0,'Mas Dedi memperbaikinya diam-diam','setiap tengah malam.'],
-  [12,0.55,'Ia malu ketahuan, takut dikira','pamer kebaikan.'],
-  [13,0,'Lampu menyala karena timer','yang ia pasang sendiri.'],
-  [14,0,'Bunyi palu memang dari tangannya,','sebelum aku datang.'],
-  [14,0.35,'Bayangan yang kulihat, bayangannya sendiri','dari jendela belakang.'],
-  [14,0.7,'Ia sudah pulang lewat pintu belakang','saat aku mengintip.'],
-  [15,0,'Sore itu, Dimas menerima sepedanya','sambil menangis.'],
-  [16,0,'Mas Dedi hanya bilang,','"Hati-hati di jalan."'],
-  [17,0,'Malam ini lampu bengkel','menyala lagi.'],
-  [17,0.28,'Kali ini aku tidak takut.',''],
-  [17,0.52,'Karena di Desa Kemang, yang bekerja','tengah malam bukan hantu.'],
-  [17,0.78,'Melainkan orang baik yang tidak','mau disebut namanya.'],
+  [0.00,'Tengah malam, lampu bengkel Mas Dedi','menyala sendiri.'],
+  [5.10,'Dari dalam terdengar bunyi palu,','pelan, teratur.'],
+  [9.94,'Di dinding, bayangan seorang laki-laki','sedang memalu.'],
+  [14.52,'Aku mengintip dari celah pintu,','bengkelnya kosong.'],
+  [18.22,'Palunya tergeletak di lantai, tidak ada','tangan yang memegangnya.'],
+  [22.82,'Tapi bayangan di dinding','masih bergerak.'],
+  [25.46,'Aku mundur, jantungku','berdebar keras.'],
+  [29.36,'Besok paginya, aku ceritakan','ke Mas Dedi.'],
+  [33.04,'Mas Dedi diam lama, lalu','mengajakku masuk.'],
+  [36.92,'Di meja kerja, ada sepeda kecil','yang sudah diperbaiki.'],
+  [41.02,'Rantai baru, ban baru, belnya','berbunyi nyaring.'],
+  [43.98,'Itu sepeda Dimas, anak yang ayahnya','meninggal tahun lalu.'],
+  [50.14,'Selama ini Dimas jalan kaki','tiga kilometer ke sekolah.'],
+  [53.76,'Mas Dedi memperbaikinya diam-diam','setiap tengah malam.'],
+  [57.44,'Ia malu ketahuan, takut dikira','pamer kebaikan.'],
+  [61.12,'Lampu menyala karena timer','yang ia pasang sendiri.'],
+  [64.48,'Bunyi palu memang dari tangannya,','sebelum aku datang.'],
+  [68.10,'Bayangan yang kulihat, bayangannya sendiri','dari jendela belakang.'],
+  [72.10,'Ia sudah pulang lewat pintu belakang','saat aku mengintip.'],
+  [75.40,'Sore itu, Dimas menerima sepedanya','sambil menangis.'],
+  [79.46,'Mas Dedi hanya bilang,','"Hati-hati di jalan."'],
+  [83.02,'Malam ini lampu bengkel','menyala lagi.'],
+  [85.38,'Kali ini aku tidak takut.',''],
+  [87.30,'Karena di Desa Kemang, yang bekerja','tengah malam bukan hantu.'],
+  [91.62,'Melainkan orang baik yang tidak','mau disebut namanya.'],
 ];
 const clamp01 = v => Math.max(0, Math.min(1, v));
 const sstep = v => { v = clamp01(v); return v * v * v * (v * (v * 6 - 15) + 10); };
@@ -1171,25 +1176,25 @@ window.renderFrame = f => {
     P.dimas.gazeY = 0.35 - 0.15 * e;
   } else if (n === 9) { // Dimas menyeberang jembatan resmi
     const k = seg(u, 0.02, 0.98);
-    dimas.position.x = lerp(29.6, 36.6, k);
+    dimas.position.x = lerp(31.4, 34.8, k);
     dimas.position.y = 1.14 + Math.sin(k * Math.PI) * 0.22;
     dimas.position.z = 13.3;
-    P.dimas.walk = { phase: k * 5.2, amp: 0.85 };
+    P.dimas.walk = { phase: k * 2.6, amp: 0.85 };
   } else if (n === 10) { // Dimas di pematang sawah, langkah lelah
     const k = seg(u, 0.02, 0.98);
-    dimas.position.z = lerp(27.5, 20.2, k);
+    dimas.position.z = lerp(25.2, 22.4, k);
     dimas.position.x = lerp(47.9, 47.1, k);
-    P.dimas.walk = { phase: k * 4.6, amp: 0.62 };
+    P.dimas.walk = { phase: k * 2.4, amp: 0.62 };
     P.dimas.headTilt = 0.08 + Math.sin(t * 1.3) * 0.05;
     P.dimas.bob = Math.sin(k * Math.PI * 9.2) * 0.02;
   } else if (n === 11) { // gerbang SDN: teman bersepeda melintas, Dimas jalan
     const k = seg(u, 0.02, 0.98);
-    dimas.position.z = lerp(-26.2, -28.8, k);
+    dimas.position.z = lerp(-26.9, -28.5, k);
     dimas.position.x = lerp(-20.6, -20.3, k);
-    P.dimas.walk = { phase: k * 4.2, amp: 0.78 };
+    P.dimas.walk = { phase: k * 2.2, amp: 0.78 };
     const k1 = seg(u, 0.0, 0.9), k2 = seg(u, 0.12, 1.0);
-    murid1.position.z = lerp(-25.8, -29.8, k1); bike2.position.z = murid1.position.z + 0.25;
-    murid2.position.z = lerp(-23.8, -28.6, k2); bike3.position.z = murid2.position.z + 0.25;
+    murid1.position.z = lerp(-26.6, -29.4, k1); bike2.position.z = murid1.position.z + 0.25;
+    murid2.position.z = lerp(-25.4, -28.4, k2); bike3.position.z = murid2.position.z + 0.25;
     P.murid1.walk = { phase: k1 * 7, amp: 0.9 };
     P.murid2.walk = { phase: k2 * 7, amp: 0.9 };
   } else if (n === 12) { // Dedi memperbaiki sepeda: lengan memalu bergantian
@@ -1219,7 +1224,7 @@ window.renderFrame = f => {
     P.galih.headTilt = Math.sin(t * 1.4 + 0.8) * 0.05;
     if (u > 0.45) bike.rotation.z = Math.sin(t * 24) * 0.005 * (1 - u);
   } else if (n === 16) { // dialog Dedi saja yang lip-sync
-    const talk = seg(u, 0.3, 0.42) * (1 - seg(u, 0.88, 1));
+    const talk = seg(u, 0.50, 0.56) * (1 - seg(u, 0.72, 0.78)); // 'Hati-hati di jalan' 81,10-81,88 VO asli
     P.dedi.mouthOpen = talk * (0.35 + 0.4 * Math.abs(Math.sin(t * 7.5)));
     P.dedi.headTilt = Math.sin(t * 2.0) * 0.04;
     P.dimas.headTilt = 0.06 * seg(u, 0.55, 0.8);
@@ -1239,10 +1244,9 @@ window.renderFrame = f => {
   bengkel.update(t); jembatanResmi.update(t); sawahResmi.update(t); sekolahResmi.update(t);
   // subtitle kalimat aktif
   let sub = null;
-  for (const s of SUBS) if (s[0] === n && u >= s[1]) sub = s;
-  if (n >= 9 && n <= 11) sub = SUBS[12];
-  const key = sub ? sub[2] + sub[3] : '';
-  if (key !== lastSub) { lastSub = key; drawSubtitle(sub ? [sub[2], sub[3]].filter(Boolean) : []); }
+  for (const s of SUBS) if (t >= s[0]) sub = s;
+  const key = sub ? sub[1] + sub[2] : '';
+  if (key !== lastSub) { lastSub = key; drawSubtitle(sub ? [sub[1], sub[2]].filter(Boolean) : []); }
   gradePass(f);
   return { ms: performance.now() - t0, t, shot: n };
 };
