@@ -1,0 +1,10 @@
+{
+ "name": "episode3-lampu-bengkel",
+ "private": true,
+ "type": "module",
+ "description": "Episode 3 Desa Kemang Lampu Bengkel Mas Dedi (render GitHub Actions)",
+ "dependencies": {
+  "playwright": "^1.55.0",
+  "three": "0.187.0"
+ }
+}
