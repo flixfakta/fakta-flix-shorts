@@ -711,7 +711,8 @@ window.renderFrame = frame => {
     galih.position.set(x, Math.abs(Math.sin((19.6 - x) / 0.85 * Math.PI)) * 0.07, 13.9);
     galih.userData.setPose({ expr:'surprised', gazeX:-0.7, turn:-0.35, blink,
       walk:{ phase:(19.6 - x) / 0.85, amp:1 }, bob:0.06 });
-    if (t >= 21.42) { sandal.visible = true; sandal.position.set(18.35, 0.02, 14.05); }
+    if (t >= 21.42) { sandal.visible = true; sandal.scale.setScalar(2.4);
+      sandal.position.set(18.35, 0.02, 13.45); }
   }
   if (galih.visible) galih.userData.card.rotation.y = Math.atan2(
     camera.position.x - galih.position.x, camera.position.z - galih.position.z);
