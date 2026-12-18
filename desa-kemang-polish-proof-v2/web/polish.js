@@ -186,13 +186,13 @@ export function createPolish(refs) {
     // Bu Sari menyapu teras rumah barat seberang pos: badan bergoyang,
     // sapu menyapu tanah mengikuti tangan.
     const sweep = Math.sin(t * 2.1);
-    sari.position.set(4.45, 0, 20.6);
+    sari.position.set(-4.65, 0, 22.3);
     sari.userData.card.rotation.z = sweep * 0.055;
     sari.userData.setPose({ expr: 'smile', blink: blinkAt(t, 1.9),
       gazeX: 0.3 * sweep, gazeY: 0.55, turn: 0.25,
       armL: [58 + sweep * 30, 168], armR: [86 + sweep * 38, 132],
       elbowL: 26, elbowR: 34, bob: Math.abs(Math.cos(t * 2.1)) * 5 });
-    broom.position.set(4.18 + sweep * 0.22, 1.02, 20.28);
+    broom.position.set(-4.38 + sweep * 0.22, 1.02, 21.98);
     broom.rotation.z = 0.5 + sweep * 0.24; broom.rotation.x = -0.18;
     // Pak Hendra pulang dari utara bawa belanjaan, jalan pelan di
     // sisi barat jalan, berhenti jauh saat tok berbunyi, menoleh.

@@ -504,10 +504,10 @@ const galih = makeGalih();
   sg.textAlign = 'center'; sg.fillText('JL. KEMANG', 256, 84);
   const signTex = new THREE.CanvasTexture(signC); signTex.colorSpace = THREE.SRGBColorSpace;
   const signPost = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.055, 2.0, 8), mat(0x5a4230));
-  signPost.position.set(-2.95, 1.0, 9.4); signPost.castShadow = true; worldGroup.add(signPost);
+  signPost.position.set(2.95, 1.0, 8.6); signPost.castShadow = true; worldGroup.add(signPost);
   const signBoard = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.29, 0.04),
     new THREE.MeshStandardMaterial({ map: signTex, roughness: 0.9 }));
-  signBoard.position.set(-2.95, 1.78, 9.4); signBoard.rotation.y = 0.35;
+  signBoard.position.set(2.95, 1.78, 8.6); signBoard.rotation.y = -0.5;
   signBoard.castShadow = true; worldGroup.add(signBoard);
 }
 
