@@ -620,11 +620,12 @@ const SUBS = {
   9:['Galih, pelan, seperti berbisik','di telingaku.'],
   10:['Aku berhenti, tidak berani','menunduk.'],
   11:['Panggilan kedua datang, lebih jelas,','lebih dekat.'],
-  12:['Aku berlari, sandal jepitku','hampir lepas.']};
+  12:['Aku berlari, sandal jepitku','hampir lepas.'],
+  13:['Sampai di musala, Pak Wiryo','masih terjaga.']};
 // Timing kata DIUKUR forced-alignment (faster-whisper small, word
 // timestamps) dari VO asli, proof t = t VO - 22,40. BUKAN proporsi.
 const KAL_T = [[0.24,3.80,7],[4.64,8.42,8],[9.00,12.48,9],
-  [13.40,15.52,10],[16.54,19.28,11],[20.18,22.62,12]];
+  [13.40,15.52,10],[16.54,19.28,11],[20.18,22.62,12],[23.60,26.12,13]];
 const WORDS = [
   [0.24,0.58,'sampai'],[0.58,0.68,'di'],[0.68,1.18,'jembatan'],
   [1.86,2.10,'air'],[2.10,2.40,'sungai'],[2.40,2.76,'terdengar'],
@@ -639,8 +640,11 @@ const WORDS = [
   [16.54,16.90,'panggilan'],[16.90,17.24,'kedua'],[17.24,17.72,'datang'],
   [17.96,18.20,'lebih'],[18.20,18.64,'jelas'],[18.80,18.96,'lebih'],[18.96,19.28,'dekat'],
   [20.18,20.44,'aku'],[20.44,20.92,'berlari'],[21.40,21.68,'sandal'],
-  [21.68,22.04,'jepitku'],[22.04,22.28,'hampir'],[22.28,22.62,'lepas']];
-window.TOTAL_FRAMES = 714; // 23,8 dtk @30fps
+  [21.68,22.04,'jepitku'],[22.04,22.28,'hampir'],[22.28,22.62,'lepas'],
+  [23.60,23.96,'sampai'],[23.96,24.10,'di'],[24.10,24.54,'musala'],
+  [24.96,25.12,'pak'],[25.12,25.40,'wiryo'],[25.40,25.66,'masih'],
+  [25.66,26.12,'terjaga']];
+window.TOTAL_FRAMES = 804; // 26,8 dtk @30fps, kal 7-13 tuntas
 const smoother = x => { x = Math.min(1, Math.max(0, x)); return x*x*x*(x*(x*6-15)+10); };
 const seg = (t, a, b) => smoother((t - a) / (b - a));
 const lerp = (a, b, k) => a + (b - a) * k;
@@ -658,12 +662,13 @@ const SUBSHOTS = [
   [9.00, SHOTS[7], [9.00, 9.70]],    // C close-up membeku "Galih"
   [16.54, SHOTS[8], null],           // D insert gelap bawah jembatan, TANPA anak
   [20.18, { cam:[17.4,2.0,7.8], look:[17.4,1.1,13.9] }, null], // E berlari menyamping melintasi frame, sandal tertinggal terbaca
+  [23.60, SHOTS[10], null],          // F tiba di musala kal 13, Pak Wiryo terjaga
 ];
 const CUTS = SUBSHOTS.slice(1).map(s => s[0]);
 let lastSubKey = '';
 window.renderFrame = frame => {
   const t0 = performance.now();
-  const t = Math.min(frame / 30, 23.79);
+  const t = Math.min(frame / 30, 26.79);
   let si = 0;
   while (si < SUBSHOTS.length - 1 && t >= SUBSHOTS[si + 1][0]) si++;
   const [, shot, pushWin] = SUBSHOTS[si];
@@ -716,6 +721,23 @@ window.renderFrame = frame => {
       walk:{ phase:(19.6 - x) / 0.85, amp:seg(t, 20.44, 20.75) }, bob:0.06 * seg(t, 20.44, 20.75) });
     if (t >= 21.40) { sandal.visible = true; sandal.scale.setScalar(2.4);
       sandal.position.set(18.35, 0.02, 13.45); }
+  } else if (si === 5) {
+    // kal 13: "Sampai" 23,60 cut halaman musala, Galih masuk berlari
+    // melambat, berhenti terengah di depan Pak Wiryo yang terjaga
+    const k = seg(t, 23.60, 25.40);
+    const x = lerp(16.4, 13.0, k);
+    const slow = seg(t, 24.54, 25.40);
+    galih.position.set(x, Math.abs(Math.sin((16.4 - x) / 0.85 * Math.PI)) * 0.06 * (1 - slow), 13.35);
+    galih.userData.setPose({ expr:'surprised', gazeX:0.7, turn:0.3, blink,
+      walk: slow < 1 ? { phase:(16.4 - x) / 0.85, amp:1 - slow } : null,
+      bob:0.05 * (1 - slow) + 0.02 * Math.sin(t * 9) * slow });
+    wiryo.visible = true;
+    wiryo.position.set(14.6, 0, 13.9);
+    wiryo.userData.setPose({ expr:'worried', gazeX:-0.65, blink,
+      headTilt:0.08 + 0.06 * seg(t, 25.66, 26.12),
+      armR:[120 - 35 * seg(t, 25.66, 26.12), 60], elbowR:40 });
+    wiryo.userData.card.rotation.y = Math.atan2(
+      camera.position.x - wiryo.position.x, camera.position.z - wiryo.position.z);
   }
   if (galih.visible) galih.userData.card.rotation.y = Math.atan2(
     camera.position.x - galih.position.x, camera.position.z - galih.position.z);
