@@ -11,9 +11,11 @@ VO = pathlib.Path.home() / 'workspace/user/files/Generated_Audio_December_19__20
 SR = 48000; DUR = 26.8; N = int(DUR * SR); OFF = 22.40
 
 def load(path, ss=None, dur=None):
-    cmd = ['ffmpeg','-v','error']
+    # PENTING: -ss HARUS sesudah -i. WAV VO bos header bitrate-nya setengah
+    # stream, input-seek ffmpeg melompat 2x lipat (22,4 dtk -> mendarat 45 dtk,
+    # kal13) — itu akar narasi-animasi ngaco dari awal proof ini.
+    cmd = ['ffmpeg','-v','error','-i', str(path)]
     if ss is not None: cmd += ['-ss', str(ss)]
-    cmd += ['-i', str(path)]
     if dur: cmd += ['-t', str(dur)]
     cmd += ['-ac','1','-ar',str(SR),'-f','f32le','-']
     return np.frombuffer(subprocess.run(cmd, capture_output=True).stdout, np.float32).copy()
