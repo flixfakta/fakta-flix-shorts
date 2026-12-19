@@ -21,3 +21,27 @@ Audio: VO segmen itu saja, air sungai + jangkrik pelan, langkah dek
 lembut sekitar -30 dBFS, bisikan panggilan sangat pelan, BGM piano
 tipis -16 dB ducking -4. Render GitHub Actions, tidak di-upload,
 bukan render penuh.
+
+## Perbaikan sinkron 19 Des (bos: narasi-animasi tidak nyambung)
+Diagnosis: timing kata lama proporsional di dalam frasa. Diukur ulang
+forced-alignment faster-whisper word timestamps dari VO asli.
+Proof t = t VO - 22,40.
+| kata | ucapan (proof) | aksi sebelum | aksi sesudah |
+| jembatan | 0,68 | 1,05 | 0,68 naik dek |
+| memanggil | 6,90 | 7,05 | 6,90 membeku |
+| Galih | 9,00 | 9,22 | 9,00 close-up mata melebar |
+| menunduk | 15,14 | 15,25 | 15,14 gaze coba turun |
+| kedua | 16,90 | 17,45 | 16,90 insert gelap (cut 16,54 awal kalimat) |
+| berlari | 20,44 | 20,70 (lari mulai 20,30) | 20,44 lari mulai |
+| sandal | 21,40 | 21,42 | 21,40 sandal tertinggal |
+Render GitHub run 50435565835, 714 frame 12 shard. QA frame pada
+timestamp kata: qa/sheet-sync-kata.jpg.
+
+## Perbaikan ujung proof 19 Des (bos: narasi sampai musala, adegan masih jembatan)
+Diagnosis: audio lama 22,40-46,20 VO, padahal kal13 "Sampai di musala"
+mulai 46,00, jadi narasi musala terdengar saat visual masih lari.
+Proof diperpanjang kal 7-13 tuntas: audio 22,40-49,20, durasi 26,8 dtk
+804 frame. Cut 23,60 ("Sampai") ke halaman musala, Galih masuk berlari
+melambat berhenti terengah, Pak Wiryo terjaga; kata musala 24,10,
+terjaga 25,66 aksi tepat kata. Akhir proof sesudah kal13 selesai
+(48,52 VO), tidak masuk kal14.
