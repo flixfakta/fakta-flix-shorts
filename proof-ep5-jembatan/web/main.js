@@ -20,6 +20,7 @@ import { buildJembatan, deckYAt } from './jembatan.js';
 import { buildRumahWarga, buildPagarWarga } from './rumah-warga.js';
 import { brickTexture, pavingTexture } from './textures.js';
 import { yardTexture } from './textures.js';
+import { KAL_T, WORDS } from './timing.js';
 
 const canvas = document.getElementById('c');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
@@ -608,43 +609,40 @@ window.renderShot = n => {
 applyShot(SHOTS[0]);
 window.ready = true;
 
-// ---- PROOF SATU ADEGAN ep5 kal 7-12 (tengah jembatan) ----
-// Timing DIUKUR deteksi jeda VO asli bos: kal7 22,72 / kal8 27,36 /
-// kal9 31,62 / kal10 36,00 / kal11 39,07 / kal12 42,70, akhir 45,20.
-// Proof t = t VO - 22,40, durasi 23,8 dtk (714 frame). Kamera
-// TERKUNCI tiap sub-shot, potong per frasa, kata penting dianimasikan
-// tepat saat diucapkan. Anak TIDAK terlihat (insert gelap kal 11).
+// ===== ANIMASI PENUH ep5 (bos setujui proof sinkron 19 Des) =====
+// Timing kata terukur forced-alignment VO asli (web/timing.js).
+// Kamera TERKUNCI per shot, potong per kalimat/frasa, tiap kata
+// penting dianimasikan tepat saat diucapkan. Anak tidak terlihat
+// sebelum kal 18 kata "menyorot". Satu suara narasi, mulut tertutup
+// kecuali tokoh yang dikutip berbicara (Hendra kal3/25, Wiryo kal16).
 const SUBS = {
-  7:['Sampai di jembatan, air sungai terdengar','lebih keras dari biasanya.'],
-  8:['Di tengah jembatan, seseorang memanggil','namaku dari bawah.'],
-  9:['Galih, pelan, seperti berbisik','di telingaku.'],
-  10:['Aku berhenti, tidak berani','menunduk.'],
-  11:['Panggilan kedua datang, lebih jelas,','lebih dekat.'],
-  12:['Aku berlari, sandal jepitku','hampir lepas.'],
-  13:['Sampai di musala, Pak Wiryo','masih terjaga.']};
-// Timing kata DIUKUR forced-alignment (faster-whisper small, word
-// timestamps) dari VO asli, proof t = t VO - 22,40. BUKAN proporsi.
-const KAL_T = [[0.24,3.80,7],[4.64,8.42,8],[9.00,12.48,9],
-  [13.40,15.52,10],[16.54,19.28,11],[20.18,22.62,12],[23.60,26.12,13]];
-const WORDS = [
-  [0.24,0.58,'sampai'],[0.58,0.68,'di'],[0.68,1.18,'jembatan'],
-  [1.86,2.10,'air'],[2.10,2.40,'sungai'],[2.40,2.76,'terdengar'],
-  [2.76,2.94,'lebih'],[2.94,3.24,'keras'],[3.24,3.40,'dari'],[3.40,3.80,'biasanya'],
-  [4.64,5.02,'di'],[5.02,5.22,'tengah'],[5.22,5.76,'jembatan'],
-  [6.32,6.90,'seseorang'],[6.90,7.32,'memanggil'],[7.32,7.76,'namaku'],
-  [7.76,7.98,'dari'],[7.98,8.42,'bawah'],
-  [9.00,9.70,'galih'],[10.20,10.70,'pelan'],[11.12,11.36,'seperti'],
-  [11.36,11.88,'berbisik'],[11.88,12.04,'di'],[12.04,12.48,'telingaku'],
-  [13.40,13.76,'aku'],[13.76,14.08,'berhenti'],[14.42,14.90,'tidak'],
-  [14.90,15.14,'berani'],[15.14,15.52,'menunduk'],
-  [16.54,16.90,'panggilan'],[16.90,17.24,'kedua'],[17.24,17.72,'datang'],
-  [17.96,18.20,'lebih'],[18.20,18.64,'jelas'],[18.80,18.96,'lebih'],[18.96,19.28,'dekat'],
-  [20.18,20.44,'aku'],[20.44,20.92,'berlari'],[21.40,21.68,'sandal'],
-  [21.68,22.04,'jepitku'],[22.04,22.28,'hampir'],[22.28,22.62,'lepas'],
-  [23.60,23.96,'sampai'],[23.96,24.10,'di'],[24.10,24.54,'musala'],
-  [24.96,25.12,'pak'],[25.12,25.40,'wiryo'],[25.40,25.66,'masih'],
-  [25.66,26.12,'terjaga']];
-window.TOTAL_FRAMES = 804; // 26,8 dtk @30fps, kal 7-13 tuntas
+ 1:['Malam itu aku pulang dari warung Bu Sari,','sudah hampir tengah malam.'],
+ 2:['Di pos ronda, Pak Hendra','menghentikanku.'],
+ 3:['Ia bilang, jangan lewat jembatan','malam ini, Kang.'],
+ 4:['Aku tertawa, jalan lain memutar','tiga kilometer.'],
+ 5:['Aku tetap berjalan.',''],
+ 6:['Gang kampung sudah sepi, lampu rumah','satu-satu padam di belakangku.'],
+ 7:['Sampai di jembatan, air sungai terdengar','lebih keras dari biasanya.'],
+ 8:['Di tengah jembatan, seseorang memanggil','namaku dari bawah.'],
+ 9:['Galih, pelan, seperti berbisik','di telingaku.'],
+ 10:['Aku berhenti, tidak berani','menunduk.'],
+ 11:['Panggilan kedua datang, lebih jelas,','lebih dekat.'],
+ 12:['Aku berlari, sandal jepitku','hampir lepas.'],
+ 13:['Sampai di musala, Pak Wiryo','masih terjaga.'],
+ 14:['Aku ceritakan semuanya dengan','napas terengah.'],
+ 15:['Pak Wiryo diam, lalu mengambil senter','dan sarungnya.'],
+ 16:['Ia bilang, ayo kembali, mungkin bukan','hantu yang memanggilmu.'],
+ 17:['Kami berjalan lagi ke jembatan,','kali ini berdua.'],
+ 18:['Di bawah jembatan, senter menyorot','sesuatu yang bergerak.'],
+ 19:['Anak Pak Karto meringkuk basah,','menggigil ketakutan.'],
+ 20:['Ia jatuh ke sungai sore tadi,','dan takut pulang dimarahi.'],
+ 21:['Sejak sore ia bersembunyi, memanggil','siapa pun yang lewat.'],
+ 22:['Pak Wiryo menggendongnya, aku','membawakan sandalnya yang tinggal sebelah.'],
+ 23:['Di rumah Pak Karto, ibunya menangis','memeluknya.'],
+ 24:['Pak Hendra datang membawa teh hangat','untuk kami.'],
+ 25:['Ia bilang, untung kamu tidak mendengarkan','saya malam ini, Kang.']};
+const SHOT_OF_KAL = [1,2,3,4,5,5,6,7,8,8,9,10,11,12,13,14,15,16,17,17,17,18,19,20,20];
+window.TOTAL_FRAMES = 2910; // 97,0 dtk: VO utuh s.d. 95,28 + tahan penutup
 const smoother = x => { x = Math.min(1, Math.max(0, x)); return x*x*x*(x*(x*6-15)+10); };
 const seg = (t, a, b) => smoother((t - a) / (b - a));
 const lerp = (a, b, k) => a + (b - a) * k;
@@ -655,103 +653,181 @@ for (const ch of Object.values(CHARS)) {
     if (key !== lastKey) { lastKey = key; orig(o); }
   };
 }
-// sub-shot per frasa: [mulai, shot still acuan, pushWin]
-const SUBSHOTS = [
-  [0.00, SHOTS[5], null],            // A naik dek jembatan kal 7
-  [4.64, SHOTS[6], [6.90, 7.32]],    // B tampak belakang, push pelan "memanggil"
-  [9.00, SHOTS[7], [9.00, 9.70]],    // C close-up membeku "Galih"
-  [16.54, SHOTS[8], null],           // D insert gelap bawah jembatan, TANPA anak
-  [20.18, { cam:[17.4,2.0,7.8], look:[17.4,1.1,13.9] }, null], // E berlari menyamping melintasi frame, sandal tertinggal terbaca
-  [23.60, SHOTS[10], null],          // F tiba di musala kal 13, Pak Wiryo terjaga
-];
-const CUTS = SUBSHOTS.slice(1).map(s => s[0]);
 let lastSubKey = '';
 window.renderFrame = frame => {
   const t0 = performance.now();
-  const t = Math.min(frame / 30, 26.79);
-  let si = 0;
-  while (si < SUBSHOTS.length - 1 && t >= SUBSHOTS[si + 1][0]) si++;
-  const [, shot, pushWin] = SUBSHOTS[si];
+  const t = Math.min(frame / 30, 96.99);
+  const kalEntry = KAL_T.find(([a, b]) => t >= a && t < b) || KAL_T[24];
+  const kal = kalEntry[2];
+  const shot = SHOTS[SHOT_OF_KAL[kal - 1] - 1];
   applyPreset('malam');
-  const push = pushWin ? 0.02 * seg(t, pushWin[0], pushWin[1]) : 0;
-  camera.position.set(
-    lerp(shot.cam[0], shot.look[0], push), lerp(shot.cam[1], shot.look[1], push),
-    lerp(shot.cam[2], shot.look[2], push));
+  // kamera terkunci, push mikro hanya pada kata penting shot ini
+  const kw = WORDS.find(([a, b, w]) => w === shot.kata && a >= kalEntry[0] - 0.1 && a < kalEntry[1]);
+  const push = kw ? 0.025 * seg(t, kw[0], kw[1]) : 0;
+  camera.position.set(lerp(shot.cam[0], shot.look[0], push),
+    lerp(shot.cam[1], shot.look[1], push), lerp(shot.cam[2], shot.look[2], push));
   camera.lookAt(...shot.look);
   sun.position.set(shot.look[0] - 18, 26, shot.look[2] - 10);
   sun.target.position.set(shot.look[0], 0, shot.look[2]);
   for (const ch of Object.values(CHARS)) ch.visible = false;
   senter.visible = false; nampan.visible = false; sandal.visible = false;
-  const blink = (t % 3.9) < 0.13 && si !== 2 ? 1 : 0; // close-up: mata tak berkedip
-  galih.visible = si !== 3;
-  if (si === 0) {
-    // "jembatan" 1,05: langkah pertama naik dek; jalan menapak ke tengah
-    const k = seg(t, 0.24, 4.64);
-    const x = lerp(28.1, 31.4, k);
-    galih.position.set(x, deckYAt(x), 13.15);
-    galih.userData.setPose({ expr:'worried', gazeX:0.5, gazeY:0.35, blink,
-      walk:{ phase:(x - 28.1) / 0.72, amp:0.65 * (1 - seg(t, 4.0, 4.64)) } });
-  } else if (si === 1) {
-    // jalan pelan lalu MEMBEKU tepat "memanggil" 7,05; bahu naik
-    const k = seg(t, 4.64, 6.90);
-    const x = lerp(31.4, 32.6, k);
-    const freeze = seg(t, 6.90, 7.20);
-    galih.position.set(x, deckYAt(x), 13.3);
-    galih.userData.setPose({ view:'back',
+  const blink = (t % 3.9) < 0.13 ? 1 : 0;
+  const place = (name, pos, pose) => {
+    const ch = CHARS[name]; ch.visible = true; ch.position.set(...pos);
+    ch.userData.setPose({ blink, ...pose });
+    ch.userData.card.rotation.y = Math.atan2(
+      camera.position.x - ch.position.x, camera.position.z - ch.position.z);
+  };
+  const spec = name => shot.chars[name];
+  const base = name => ({ ...(spec(name)?.pose || {}) });
+  const P = name => [...(spec(name)?.pos || [0, 0, 0])];
+  // gerak masuk/berjalan generik: tokoh bergerak di frame terkunci
+  const walkTo = (name, from, to, a, b, pose, stride = 0.72) => {
+    const k = seg(t, a, b);
+    const pos = [lerp(from[0], to[0], k), lerp(from[1], to[1], k), lerp(from[2], to[2], k)];
+    const dist = Math.hypot(to[0] - from[0], to[2] - from[2]) * k;
+    const moving = t > a && t < b;
+    place(name, pos, { ...pose, walk: moving ? { phase: dist / stride, amp: pose.walkAmp ?? 0.75 } : (pose.walk || null) });
+    return pos;
+  };
+  if (kal === 1) { // "pulang" 1,66 Galih melangkah keluar, Bu Sari melambai
+    walkTo('galih', [4.35, 0, -2.3], P('galih'), 1.66, 5.2, base('galih'));
+    const p = base('sari'); p.armR = [150 + 28 * Math.sin(t * 7) * seg(t, 1.66, 2.2), 40];
+    place('sari', P('sari'), p);
+  } else if (kal === 2) { // "menghentikanku" 7,12 tangan Hendra terangkat, Galih berhenti
+    walkTo('galih', [0.35, 0, 14.7], P('galih'), 5.44, 7.12, base('galih'));
+    const p = base('hendra'); const k = seg(t, 7.12, 7.55);
+    p.armR = [lerp(150, 92, k), lerp(20, -165, k)]; p.elbowR = lerp(20, 85, k);
+    place('hendra', P('hendra'), p);
+  } else if (kal === 3) { // "jembatan" 10,18 Hendra menunjuk, mulut bicara
+    const p = base('hendra'); const k = seg(t, 10.18, 10.7);
+    p.armR = [lerp(120, 145, k), lerp(60, 25, k)];
+    p.mouthOpen = (t > 9.56 && t < 11.56) ? 0.3 + 0.25 * Math.abs(Math.sin(t * 11)) : 0;
+    place('hendra', P('hendra'), p);
+  } else if (kal === 4) { // "tertawa" 12,70 kepala menengadah, bahu berguncang
+    const p = base('galih'); const k = seg(t, 12.70, 13.1) * (1 - seg(t, 14.2, 15.2));
+    p.headTilt = lerp(0, -0.22, k); p.bob = 0.035 * Math.abs(Math.sin(t * 13)) * k;
+    p.mouthOpen = 0.5 * k; place('galih', P('galih'), p);
+    place('hendra', P('hendra'), base('hendra'));
+  } else if (kal === 5 || kal === 6) { // jalan sendiri; "sepi" 18,86, "padam" 20,82 lampu meredup
+    const a = kal === 5 ? 16.38 : 18.0, b = kal === 5 ? 18.0 : 22.64;
+    const from = kal === 5 ? [0.8, 0, 8.6] : [0.8, 0, 11.2];
+    const to = kal === 5 ? [0.8, 0, 11.2] : [0.8, 0, 14.6];
+    walkTo('galih', from, to, a, b, { ...base('galih'), walkAmp: 0.8 });
+    if (kal === 6) compMat.uniforms.uExposure.value *= 1 - 0.16 * seg(t, 20.82, 21.6);
+  } else if (kal === 7) { // "jembatan" 23,08 langkah pertama naik dek
+    const k = seg(t, 22.64, 27.02); const x = lerp(28.1, 31.4, k);
+    place('galih', [x, deckYAt(x), 13.15], { expr: 'worried', gazeX: 0.5, gazeY: 0.35,
+      walk: { phase: (x - 28.1) / 0.72, amp: 0.65 * (1 - seg(t, 26.2, 27.02)) } });
+  } else if (kal === 8) { // "memanggil" 29,30 membeku, bahu naik
+    const k = seg(t, 27.02, 29.30); const x = lerp(31.4, 32.6, k);
+    const freeze = seg(t, 29.30, 29.62);
+    place('galih', [x, deckYAt(x), 13.3], { view: 'back',
       shoulder: lerp(0.35, 0.85, freeze), armRaise: 0.3 * freeze,
       headTurn: lerp(0.1, -0.35, freeze),
-      walk: freeze < 1 ? { phase:(x - 28.1) / 0.72, amp:0.55 * (1 - freeze) } : null });
-  } else if (si === 2) {
-    // close-up: mata melebar "Galih" 9,22, tremor halus, gaze coba
-    // turun saat "menunduk" 15,25 lalu kembali naik (tidak berani)
-    const widen = seg(t, 9.00, 9.35);
-    const tryDown = seg(t, 15.14, 15.45) * (1 - seg(t, 15.52, 16.10));
-    galih.position.set(32.6, deckYAt(32.6), 13.3);
-    galih.userData.setPose({ expr:'surprised', blink:0,
+      walk: freeze < 1 ? { phase: (x - 28.1) / 0.72, amp: 0.55 * (1 - freeze) } : null });
+  } else if (kal === 9 || kal === 10) { // "Galih" 31,24 mata melebar; "menunduk" 37,52 gaze coba turun
+    const widen = seg(t, 31.24, 31.7);
+    const tryDown = seg(t, 37.52, 37.95) * (1 - seg(t, 38.1, 38.78));
+    place('galih', [32.6, deckYAt(32.6), 13.3], { expr: 'surprised', blink: 0,
       gazeX: lerp(-0.75, -0.45, tryDown), gazeY: lerp(0.05, 0.75, tryDown),
-      tear: 0.25 + 0.3 * widen,
-      headTilt: 0.14 + 0.012 * Math.sin(t * 23) * widen + 0.10 * tryDown,
-      mouthOpen: 0.12 * widen, mouthShape:'a' });
-  } else if (si === 4) {
-    // "berlari" 20,70: lari ke barat, bob, sandal tertinggal "sandal" 21,42
-    const k = seg(t, 20.44, 23.60);
-    const x = lerp(19.6, 15.2, k);
-    galih.position.set(x, Math.abs(Math.sin((19.6 - x) / 0.85 * Math.PI)) * 0.07, 13.9);
-    galih.userData.setPose({ expr:'surprised', gazeX:-0.7, turn:-0.35, blink,
-      walk:{ phase:(19.6 - x) / 0.85, amp:seg(t, 20.44, 20.75) }, bob:0.06 * seg(t, 20.44, 20.75) });
-    if (t >= 21.40) { sandal.visible = true; sandal.scale.setScalar(2.4);
+      tear: 0.25 + 0.3 * widen, headTilt: 0.14 + 0.012 * Math.sin(t * 23) * widen + 0.1 * tryDown,
+      mouthOpen: 0.12 * widen, mouthShape: 'a' });
+  } else if (kal === 11) { // insert gelap, anak TIDAK terlihat
+  } else if (kal === 12) { // "berlari" 42,84 lari; "sandal" 43,80 tertinggal
+    const k = seg(t, 42.84, 46.0); const x = lerp(19.6, 15.2, k);
+    place('galih', [x, Math.abs(Math.sin((19.6 - x) / 0.85 * Math.PI)) * 0.07, 13.9],
+      { expr: 'surprised', gazeX: -0.7, turn: -0.35,
+        walk: { phase: (19.6 - x) / 0.85, amp: seg(t, 42.84, 43.15) }, bob: 0.06 });
+    if (t >= 43.80) { sandal.visible = true; sandal.scale.setScalar(2.4);
       sandal.position.set(18.35, 0.02, 13.45); }
-  } else if (si === 5) {
-    // kal 13: "Sampai" 23,60 cut halaman musala, Galih masuk berlari
-    // melambat, berhenti terengah di depan Pak Wiryo yang terjaga
-    const k = seg(t, 23.60, 25.40);
-    const x = lerp(16.4, 13.0, k);
-    const slow = seg(t, 24.54, 25.40);
-    galih.position.set(x, Math.abs(Math.sin((16.4 - x) / 0.85 * Math.PI)) * 0.06 * (1 - slow), 13.35);
-    galih.userData.setPose({ expr:'surprised', gazeX:0.7, turn:0.3, blink,
-      walk: slow < 1 ? { phase:(16.4 - x) / 0.85, amp:1 - slow } : null,
-      bob:0.05 * (1 - slow) + 0.02 * Math.sin(t * 9) * slow });
-    wiryo.visible = true;
-    wiryo.position.set(14.6, 0, 13.9);
-    wiryo.userData.setPose({ expr:'worried', gazeX:-0.65, blink,
-      headTilt:0.08 + 0.06 * seg(t, 25.66, 26.12),
-      armR:[120 - 35 * seg(t, 25.66, 26.12), 60], elbowR:40 });
-    wiryo.userData.card.rotation.y = Math.atan2(
-      camera.position.x - wiryo.position.x, camera.position.z - wiryo.position.z);
+  } else if (kal === 13) { // "musala" 46,36 tiba, melambat berhenti terengah
+    walkTo('galih', [16.4, 0, 13.35], P('galih'), 46.0, 47.9,
+      { ...base('galih'), bob: 0.03 * Math.sin(t * 9) * seg(t, 47.8, 48.4) }, 0.85);
+    const p = base('wiryo'); p.headTilt = 0.08 + 0.06 * seg(t, 48.06, 48.52);
+    place('wiryo', P('wiryo'), p);
+  } else if (kal === 14) { // "terengah" 50,70 bahu naik-turun, menunjuk jembatan
+    const p = base('galih');
+    p.bob = 0.03 * Math.sin(t * 10) * seg(t, 49.2, 49.8);
+    p.armR = [155, 35]; p.mouthOpen = 0.35 + 0.2 * Math.abs(Math.sin(t * 9));
+    place('galih', P('galih'), p);
+  } else if (kal === 15) { // "senter" 54,10 senter menyala di tangan Wiryo
+    place('wiryo', P('wiryo'), base('wiryo'));
+    place('galih', P('galih'), base('galih'));
+    if (t >= 54.10) { senter.visible = true;
+      senter.position.set(14.25, 1.05, 13.65); senter.rotation.y = 2.6; }
+  } else if (kal === 16) { // "kembali" 57,14 Wiryo mengangguk melangkah turun
+    const p = base('wiryo');
+    p.headTilt = 0.16 * Math.sin(seg(t, 57.14, 58.0) * Math.PI);
+    p.mouthOpen = (t > 56.84 && t < 59.7) ? 0.25 + 0.2 * Math.abs(Math.sin(t * 10)) : 0;
+    const pos = P('wiryo'); pos[0] -= 0.55 * seg(t, 57.6, 60.4); pos[2] -= 0.3 * seg(t, 57.6, 60.4);
+    place('wiryo', pos, p);
+    senter.visible = true; senter.position.set(pos[0] - 0.45, 1.05, pos[2] - 0.35); senter.rotation.y = 2.6;
+  } else if (kal === 17) { // "berjalan" 61,14 + "berdua" 63,28 masuk frame bersama
+    walkTo('wiryo', [19.8, 0, 13.9], P('wiryo'), 60.82, 64.62, base('wiryo'));
+    walkTo('galih', [18.9, 0, 14.7], P('galih'), 60.82, 64.62, base('galih'));
+    senter.visible = true;
+    senter.position.set(lerp(20.25, 23.05, seg(t, 60.82, 64.62)), 1.0, 13.75); senter.rotation.y = 0.15;
+  } else if (kal === 18) { // "menyorot" 66,22 anak PERTAMA terlihat kena cahaya
+    place('wiryo', P('wiryo'), base('wiryo'));
+    senter.visible = true; senter.position.set(31.35, 1.85, 12.55); senter.rotation.y = -0.25;
+    if (t >= 66.22) {
+      const p = base('anak'); p.tear = 0.85;
+      place('anak', P('anak'), p);
+    }
+  } else if (kal >= 19 && kal <= 21) { // meringkuk/menggigil/bersembunyi
+    const p = base('anak');
+    p.tear = 1; p.headTilt = 0.16 + 0.1 * seg(t, 77.26, 78.2);
+    p.bob = 0.02 * Math.sin(t * 17); // menggigil
+    if (kal === 21) p.tearFall = seg(t, 78.20, 79.2);
+    place('anak', P('anak'), p);
+    senter.visible = true; senter.position.set(31.9, 1.5, 11.6); senter.rotation.y = -0.3;
+  } else if (kal === 22) { // "menggendongnya" 81,02 terangkat, berjalan pulang
+    const lift = seg(t, 81.02, 82.0);
+    const wx = lerp(15.6, 13.4, seg(t, 82.0, 85.14));
+    place('wiryo', [wx, 0, 14.0], { ...base('wiryo'),
+      walk: t > 82.0 ? { phase: (15.6 - wx) / 0.72, amp: 0.6 } : null });
+    place('anak', [wx - 0.05, lerp(0.05, 0.78, lift), 13.78],
+      { ...base('anak'), tear: 0.7 });
+    const gx = lerp(14.4, 12.2, seg(t, 82.44, 85.14));
+    place('galih', [gx, 0, 14.8], { ...base('galih'),
+      walk: t > 82.44 ? { phase: (14.4 - gx) / 0.72, amp: 0.7 } : null });
+    if (t >= 83.06) { sandal.visible = true; sandal.scale.setScalar(1);
+      sandal.position.set(gx - 0.45, 0.78, 14.55); }
+  } else if (kal === 23) { // "menangis" 87,00 ibu memeluk, air mata jatuh
+    for (const name of Object.keys(shot.chars)) {
+      const p = base(name);
+      if (name === 'ibuKarto') { p.tear = 1; p.tearFall = seg(t, 87.0, 88.0); }
+      place(name, P(name), p);
+    }
+  } else if (kal === 24) { // "datang" 89,22 Hendra masuk bawa nampan teh
+    const hx = lerp(0.4, -2.5, seg(t, 88.72, 90.76));
+    place('hendra', [hx, 0, 12.7], { ...base('hendra'), mouthOpen: 0,
+      walk: t < 90.76 ? { phase: (0.4 - hx) / 0.72, amp: 0.65 } : null });
+    nampan.visible = true; nampan.position.set(hx + 0.05, 1.02, 13.15);
+    for (const name of ['galih', 'ibuKarto', 'anak']) place(name, P(name), base(name));
+  } else if (kal === 25) { // "untung" 92,72 nampan terangkat, penutup ditahan
+    for (const name of Object.keys(shot.chars)) {
+      const p = base(name);
+      if (name === 'hendra') p.mouthOpen = (t > 92.72 && t < 95.08)
+        ? 0.25 + 0.2 * Math.abs(Math.sin(t * 10)) : 0;
+      if (name === 'galih') p.headTilt = -0.08 + 0.1 * Math.sin(seg(t, 93.4, 94.4) * Math.PI);
+      place(name, P(name), p);
+    }
+    nampan.visible = true;
+    nampan.position.set(-2.45, 1.02 + 0.14 * seg(t, 92.72, 93.4), 13.15);
   }
-  if (galih.visible) galih.userData.card.rotation.y = Math.atan2(
-    camera.position.x - galih.position.x, camera.position.z - galih.position.z);
-  const kalEntry = KAL_T.find(([a, b]) => t >= a && t < b);
   const active = WORDS.find(([a, b]) => t >= a && t < b);
-  const subKey = `${kalEntry ? kalEntry[2] : 0}|${active ? active[2] : ''}`;
+  const subKey = `${kal}|${active ? active[2] : ''}`;
   if (subKey !== lastSubKey) {
     lastSubKey = subKey;
-    drawSubtitle(kalEntry ? SUBS[kalEntry[2]] : [], active ? active[2] : null);
+    drawSubtitle(SUBS[kal].filter(Boolean), active ? active[2] : null);
   }
+  const cuts = KAL_T.slice(1).map(k => k[0]);
   let dip = 0;
-  for (const ct of CUTS) dip = Math.max(dip, 1 - Math.abs(t - ct) / 0.13);
+  for (const ct of cuts) dip = Math.max(dip, 1 - Math.abs(t - ct) / 0.13);
   if (dip > 0) compMat.uniforms.uExposure.value *= (1 - 0.38 * Math.max(0, dip));
-  jembatan.update(t * 0.7); // air sungai mengalir pelan
+  jembatan.update(t * 0.7);
   gradePass();
-  return { ms: performance.now() - t0, t, shot: si + 1 };
+  return { ms: performance.now() - t0, t, shot: kal };
 };
