@@ -784,14 +784,14 @@ window.renderFrame = frame => {
     senter.visible = true; senter.position.set(31.9, 1.5, 11.6); senter.rotation.y = -0.3;
   } else if (kal === 22) { // "menggendongnya" 81,02 terangkat, berjalan pulang
     const lift = seg(t, 81.02, 82.0);
-    const wx = lerp(15.6, 13.4, seg(t, 82.0, 85.14));
+    const wx = lerp(14.1, 13.4, seg(t, 82.0, 85.14));
     place('wiryo', [wx, 0, 14.0], { ...base('wiryo'),
-      walk: t > 82.0 ? { phase: (15.6 - wx) / 0.72, amp: 0.6 } : null });
+      walk: t > 82.0 ? { phase: (14.1 - wx) / 0.72, amp: 0.6 } : null });
     place('anak', [wx - 0.05, lerp(0.05, 0.78, lift), 13.78],
       { ...base('anak'), tear: 0.7 });
-    const gx = lerp(14.4, 12.2, seg(t, 82.44, 85.14));
+    const gx = lerp(13.1, 12.2, seg(t, 82.44, 85.14));
     place('galih', [gx, 0, 14.8], { ...base('galih'),
-      walk: t > 82.44 ? { phase: (14.4 - gx) / 0.72, amp: 0.7 } : null });
+      walk: t > 82.44 ? { phase: (13.1 - gx) / 0.72, amp: 0.7 } : null });
     if (t >= 83.06) { sandal.visible = true; sandal.scale.setScalar(1);
       sandal.position.set(gx - 0.45, 0.78, 14.55); }
   } else if (kal === 23) { // "menangis" 87,00 ibu memeluk, air mata jatuh
