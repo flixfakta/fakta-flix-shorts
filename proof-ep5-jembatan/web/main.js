@@ -621,22 +621,25 @@ const SUBS = {
   10:['Aku berhenti, tidak berani','menunduk.'],
   11:['Panggilan kedua datang, lebih jelas,','lebih dekat.'],
   12:['Aku berlari, sandal jepitku','hampir lepas.']};
-const KAL_T = [[0.32,3.93,7],[4.96,8.37,8],[9.22,12.52,9],
-  [13.60,15.49,10],[16.67,19.45,11],[20.30,22.80,12]];
-// kata aktif: awal frasa terukur, kata di dalam frasa proporsional
+// Timing kata DIUKUR forced-alignment (faster-whisper small, word
+// timestamps) dari VO asli, proof t = t VO - 22,40. BUKAN proporsi.
+const KAL_T = [[0.24,3.80,7],[4.64,8.42,8],[9.00,12.48,9],
+  [13.40,15.52,10],[16.54,19.28,11],[20.18,22.62,12]];
 const WORDS = [
-  [0.32,0.85,'sampai'],[0.85,1.05,'di'],[1.05,1.75,'jembatan'],
-  [1.93,2.25,'air'],[2.25,2.75,'sungai'],[2.75,3.35,'terdengar'],
-  [4.96,5.35,'di'],[5.35,5.95,'tengah'],[5.95,6.43,'jembatan'],
-  [6.43,7.05,'seseorang'],[7.05,7.75,'memanggil'],[7.75,8.37,'namaku'],
-  [9.22,9.69,'galih'],[10.29,10.75,'pelan'],[11.15,11.60,'seperti'],
-  [11.60,12.05,'berbisik'],[12.05,12.52,'telingaku'],
-  [13.60,13.95,'aku'],[13.95,14.71,'berhenti'],[14.71,15.00,'tidak'],
-  [15.00,15.25,'berani'],[15.25,15.49,'menunduk'],
-  [16.67,17.45,'panggilan'],[17.45,18.05,'kedua'],[18.05,18.65,'datang'],
-  [18.65,19.05,'jelas'],[19.05,19.45,'dekat'],
-  [20.30,20.70,'aku'],[20.70,21.42,'berlari'],[21.42,21.95,'sandal'],
-  [21.95,22.40,'jepitku'],[22.40,22.65,'hampir'],[22.65,22.80,'lepas']];
+  [0.24,0.58,'sampai'],[0.58,0.68,'di'],[0.68,1.18,'jembatan'],
+  [1.86,2.10,'air'],[2.10,2.40,'sungai'],[2.40,2.76,'terdengar'],
+  [2.76,2.94,'lebih'],[2.94,3.24,'keras'],[3.24,3.40,'dari'],[3.40,3.80,'biasanya'],
+  [4.64,5.02,'di'],[5.02,5.22,'tengah'],[5.22,5.76,'jembatan'],
+  [6.32,6.90,'seseorang'],[6.90,7.32,'memanggil'],[7.32,7.76,'namaku'],
+  [7.76,7.98,'dari'],[7.98,8.42,'bawah'],
+  [9.00,9.70,'galih'],[10.20,10.70,'pelan'],[11.12,11.36,'seperti'],
+  [11.36,11.88,'berbisik'],[11.88,12.04,'di'],[12.04,12.48,'telingaku'],
+  [13.40,13.76,'aku'],[13.76,14.08,'berhenti'],[14.42,14.90,'tidak'],
+  [14.90,15.14,'berani'],[15.14,15.52,'menunduk'],
+  [16.54,16.90,'panggilan'],[16.90,17.24,'kedua'],[17.24,17.72,'datang'],
+  [17.96,18.20,'lebih'],[18.20,18.64,'jelas'],[18.80,18.96,'lebih'],[18.96,19.28,'dekat'],
+  [20.18,20.44,'aku'],[20.44,20.92,'berlari'],[21.40,21.68,'sandal'],
+  [21.68,22.04,'jepitku'],[22.04,22.28,'hampir'],[22.28,22.62,'lepas']];
 window.TOTAL_FRAMES = 714; // 23,8 dtk @30fps
 const smoother = x => { x = Math.min(1, Math.max(0, x)); return x*x*x*(x*(x*6-15)+10); };
 const seg = (t, a, b) => smoother((t - a) / (b - a));
@@ -651,10 +654,10 @@ for (const ch of Object.values(CHARS)) {
 // sub-shot per frasa: [mulai, shot still acuan, pushWin]
 const SUBSHOTS = [
   [0.00, SHOTS[5], null],            // A naik dek jembatan kal 7
-  [4.96, SHOTS[6], [7.05, 7.75]],    // B tampak belakang, push pelan "memanggil"
-  [9.22, SHOTS[7], [9.22, 9.69]],    // C close-up membeku "Galih"
-  [16.67, SHOTS[8], null],           // D insert gelap bawah jembatan, TANPA anak
-  [20.30, { cam:[17.4,2.0,7.8], look:[17.4,1.1,13.9] }, null], // E berlari menyamping melintasi frame, sandal tertinggal terbaca
+  [4.64, SHOTS[6], [6.90, 7.32]],    // B tampak belakang, push pelan "memanggil"
+  [9.00, SHOTS[7], [9.00, 9.70]],    // C close-up membeku "Galih"
+  [16.54, SHOTS[8], null],           // D insert gelap bawah jembatan, TANPA anak
+  [20.18, { cam:[17.4,2.0,7.8], look:[17.4,1.1,13.9] }, null], // E berlari menyamping melintasi frame, sandal tertinggal terbaca
 ];
 const CUTS = SUBSHOTS.slice(1).map(s => s[0]);
 let lastSubKey = '';
@@ -678,16 +681,16 @@ window.renderFrame = frame => {
   galih.visible = si !== 3;
   if (si === 0) {
     // "jembatan" 1,05: langkah pertama naik dek; jalan menapak ke tengah
-    const k = seg(t, 0.32, 4.60);
+    const k = seg(t, 0.24, 4.64);
     const x = lerp(28.1, 31.4, k);
     galih.position.set(x, deckYAt(x), 13.15);
     galih.userData.setPose({ expr:'worried', gazeX:0.5, gazeY:0.35, blink,
-      walk:{ phase:(x - 28.1) / 0.72, amp:0.65 * (1 - seg(t, 4.2, 4.9)) } });
+      walk:{ phase:(x - 28.1) / 0.72, amp:0.65 * (1 - seg(t, 4.0, 4.64)) } });
   } else if (si === 1) {
     // jalan pelan lalu MEMBEKU tepat "memanggil" 7,05; bahu naik
-    const k = seg(t, 4.96, 7.05);
+    const k = seg(t, 4.64, 6.90);
     const x = lerp(31.4, 32.6, k);
-    const freeze = seg(t, 7.05, 7.35);
+    const freeze = seg(t, 6.90, 7.20);
     galih.position.set(x, deckYAt(x), 13.3);
     galih.userData.setPose({ view:'back',
       shoulder: lerp(0.35, 0.85, freeze), armRaise: 0.3 * freeze,
@@ -696,8 +699,8 @@ window.renderFrame = frame => {
   } else if (si === 2) {
     // close-up: mata melebar "Galih" 9,22, tremor halus, gaze coba
     // turun saat "menunduk" 15,25 lalu kembali naik (tidak berani)
-    const widen = seg(t, 9.22, 9.55);
-    const tryDown = seg(t, 14.71, 15.25) * (1 - seg(t, 15.49, 16.10));
+    const widen = seg(t, 9.00, 9.35);
+    const tryDown = seg(t, 15.14, 15.45) * (1 - seg(t, 15.52, 16.10));
     galih.position.set(32.6, deckYAt(32.6), 13.3);
     galih.userData.setPose({ expr:'surprised', blink:0,
       gazeX: lerp(-0.75, -0.45, tryDown), gazeY: lerp(0.05, 0.75, tryDown),
@@ -706,12 +709,12 @@ window.renderFrame = frame => {
       mouthOpen: 0.12 * widen, mouthShape:'a' });
   } else if (si === 4) {
     // "berlari" 20,70: lari ke barat, bob, sandal tertinggal "sandal" 21,42
-    const k = seg(t, 20.30, 23.60);
+    const k = seg(t, 20.44, 23.60);
     const x = lerp(19.6, 15.2, k);
     galih.position.set(x, Math.abs(Math.sin((19.6 - x) / 0.85 * Math.PI)) * 0.07, 13.9);
     galih.userData.setPose({ expr:'surprised', gazeX:-0.7, turn:-0.35, blink,
-      walk:{ phase:(19.6 - x) / 0.85, amp:1 }, bob:0.06 });
-    if (t >= 21.42) { sandal.visible = true; sandal.scale.setScalar(2.4);
+      walk:{ phase:(19.6 - x) / 0.85, amp:seg(t, 20.44, 20.75) }, bob:0.06 * seg(t, 20.44, 20.75) });
+    if (t >= 21.40) { sandal.visible = true; sandal.scale.setScalar(2.4);
       sandal.position.set(18.35, 0.02, 13.45); }
   }
   if (galih.visible) galih.userData.card.rotation.y = Math.atan2(
