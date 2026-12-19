@@ -1,0 +1,68 @@
+EPISODE 6 — KERAMBA PAK DARMA (STAGE A, hook gate 2026-12-19)
+Desa Kemang, horor hangat. Senja, bukan malam. Misteri perilaku hewan
+plus motif angka 27 dan jam 17.00. Narator Galih orang pertama yang
+aktif menguji dugaan dan bisa salah. Satu suara saja (Puck), dialog
+ditandai [DIALOG: nama] untuk lip-sync tokoh yang bicara; mulut semua
+tokoh tertutup selama narasi. Subtitle kalimat utuh, maks 2 baris.
+Durasi tidak dipatok: narasi dan retensi di depan, timing diukur dari
+VO asli sebelum render.
+
+BEDA DARI EPISODE SEBELUMNYA
+- Ep1 radio: benda menyala jam tetap malam hari, rahasia orang tua.
+  Ep6: hewan hidup berhenti menghadap satu arah saat senja, bukan
+  benda, bukan malam, bukan aktivitas rahasia.
+- Ep2 foto: misteri identitas masa lalu, sore ke malam, kursi kosong.
+  Ep6: misteri perilaku yang bisa diuji Galih hari itu juga.
+- Ep3 bengkel: bayangan bergerak tengah malam, kebaikan diam-diam.
+  Ep6: tidak ada bayangan orang; yang bergerak ikan, twist-nya ingatan
+  dan duka, bukan pertolongan rahasia.
+- Ep5 jembatan: panggilan tengah malam, anak bersembunyi. Ep6: tidak
+  ada panggilan, tidak ada yang bersembunyi; arah hadap ikan yang
+  menunjuk tempat yang ditinggalkan.
+- Struktur: hook di keramba senja, mundur sebentar ke perjalanan
+  jembatan-sungai, uji dugaan di keramba, ikuti arah hadap ke saung,
+  kembali ke keramba untuk penyelesaian, ending menggantung ikan
+  terkecil. Perjalanan alami 4 lokasi: jembatan, sungai, keramba,
+  saung.
+
+RETENTION BEATS
+0-3 dtk anomali + angka + jam; 3-5 dtk bukti kedua ikan berhenti
+serentak; lalu hitungan 27, larangan memberi makan, perjalanan
+mundur, uji pakan gagal, arah hadap menunjuk saung, lonceng kecil,
+27 hari, penyelesaian memberi makan, ikan terkecil tetap menghadap.
+
+NASKAH (34 kalimat)
+1. Dua puluh tujuh ikan di keramba ini selalu berhenti menghadap arah yang sama, tepat jam lima sore.
+2. Lihat, mereka berhenti bersamaan, seperti mendengar panggilan.
+3. [DIALOG: Pak Darma] Jangan diberi makan dulu, Lih.
+4. Pak Darma menahan napas, ember pakannya tidak jadi diangkat.
+5. Sore itu aku menyeberangi jembatan membawa pakan titipan Bu Sari.
+6. Sungai di bawahku tenang, tapi bayangan tiang jembatan bergerak melawan arus.
+7. Di dermaga, Pak Darma menghitung ikan dengan jarinya, satu-satu.
+8. [DIALOG: Galih] Memang selalu dua puluh tujuh, Pak?
+9. [DIALOG: Pak Darma] Selalu. Kurang satu saja, aku tahu.
+10. Jam di gubuk menunjukkan lima kurang dua menit.
+11. Ikan-ikan itu mulai berenang melingkar, makin rapat, makin pelan.
+12. Lalu tepat jam lima, lingkaran itu berhenti.
+13. Semua kepala menghadap ke barat, ke seberang danau.
+14. Aku lempar segenggam pakan ke sisi lain keramba.
+15. Tidak satu pun menoleh, pakan itu tenggelam begitu saja.
+16. [DIALOG: Galih] Mereka menunggu apa, Pak?
+17. Pak Darma tidak menjawab, tangannya menggenggam ember lebih erat.
+18. Aku ikuti arah hadap mereka dengan mataku.
+19. Di seberang sana ada saung Pak Karto, kosong, lampunya baru menyala.
+20. Di tiang saung tergantung lonceng kecil yang tidak bergerak.
+21. Pak Karto datang membawa cangkul, lalu ikut terdiam melihat ikan itu.
+22. [DIALOG: Pak Karto] Dulu jam lima, lonceng itu yang berbunyi, Lih.
+23. [DIALOG: Pak Karto] Istri Pak Darma membunyikannya sebelum memberi makan ikan.
+24. Sejak beliau meninggal dua puluh tujuh hari lalu, lonceng itu diam.
+25. Pak Darma menunduk, ember di tangannya bergetar pelan.
+26. [DIALOG: Pak Darma] Aku kira mereka sudah lupa, Lih.
+27. Kami berjalan ke saung, dan Pak Darma menyentuh lonceng itu sekali.
+28. Bunyinya kecil, tapi semua ikan langsung bergerak ke arah kami.
+29. Pak Darma menabur pakan sambil tersenyum untuk pertama kalinya sore itu.
+30. Ikan-ikan berebut makan, lingkaran aneh itu akhirnya pecah.
+31. Tapi ikan yang paling kecil tetap menghadap saung, tidak ikut makan.
+32. Pak Darma menyisihkan segenggam pakan di dekatnya, lalu berbisik pelan.
+33. [DIALOG: Pak Darma] Besok jam lima, kita bunyikan lagi.
+34. Menurut kamu, ikan terkecil itu menunggu loncengnya, atau menunggu orangnya?
