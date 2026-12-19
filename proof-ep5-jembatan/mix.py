@@ -76,17 +76,17 @@ bed(EP1/'ambience/angin-malam.wav', -36, [(0,0),(23.8,0)])
 step = load(CC0/'step-wood-1.wav')
 # langkah dek pelan menapak (jalan 0,6-6,9 tiap 0,62; lari 20,5-23,4 tiap 0,34)
 t = 0.6
-while t < 7.0:
+while t < 6.90:
     place(mix, step, t, -31, dur=0.25, lowpass=0.12); t += 0.62
-t = 20.5
+t = 20.44
 while t < 23.5:
     place(mix, step, t, -29, dur=0.22, lowpass=0.15); t += 0.34
 # bisikan panggilan dari bawah: sangat pelan di "memanggil" & kal 11
 whisper = load(CC0/'whisper-1.wav')
-place(mix, whisper, 7.05, -34, dur=1.2, lowpass=0.3)
-place(mix, whisper, 16.9, -31, dur=1.6, lowpass=0.3)
+place(mix, whisper, 6.90, -34, dur=1.2, lowpass=0.3)
+place(mix, whisper, 16.54, -31, dur=1.6, lowpass=0.3)
 # detak jantung halus saat membeku
-place(mix, load(CC0/'heartbeat-1.wav'), 9.3, -33, dur=3.5, lowpass=0.1)
+place(mix, load(CC0/'heartbeat-1.wav'), 9.00, -33, dur=3.5, lowpass=0.1)
 
 peak = np.max(np.abs(mix)); print(f"peak sebelum norm {20*np.log10(peak):.1f} dBFS")
 mix = mix / peak * 10**(-1.0/20)
