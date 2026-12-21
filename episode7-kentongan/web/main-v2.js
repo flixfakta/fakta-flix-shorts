@@ -54,7 +54,7 @@ moonGlow.position.copy(moon.position); moonGlow.lookAt(0, 2, 0); scene.add(moonG
 const hemi = new THREE.HemisphereLight(0x5e7d94, 0x1c1a16, 0.42); scene.add(hemi);
 const sun = new THREE.DirectionalLight(0x8fb4cc, 0.5);
 sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.mapSize.set(1024, 1024);
 sun.shadow.camera.left = -24; sun.shadow.camera.right = 24;
 sun.shadow.camera.top = 24; sun.shadow.camera.bottom = -24;
 sun.shadow.camera.far = 110; sun.shadow.bias = -0.0006;
@@ -238,8 +238,13 @@ const tasbih=new THREE.Group(); scene.add(tasbih);
     const bead=new THREE.Mesh(new THREE.SphereGeometry(0.028,8,8),mat(0x6a3a1e,0.5));
     bead.position.set(Math.cos(a)*0.13,Math.sin(a)*0.17,0); tasbih.add(bead);} }
 const pemukul=new THREE.Group(); scene.add(pemukul);
-{ const st=new THREE.Mesh(new THREE.CylinderGeometry(0.022,0.03,0.42,10),mat(0xc9a86a,0.8));
-  st.rotation.z=0.5; pemukul.add(st); }
+{ const st=new THREE.Mesh(new THREE.CylinderGeometry(0.03,0.04,0.5,10),mat(0xc9a86a,0.8));
+  st.rotation.z=0.5; pemukul.add(st);
+  const knob=new THREE.Mesh(new THREE.SphereGeometry(0.05,10,10),mat(0xa37f52,0.8));
+  knob.position.set(0.12,0.22,0); pemukul.add(knob); }
+// TIDAK ada tangan 3D terpisah (koreksi bos 21 Des 19:59): semua
+// prop digambar di kartu karakter, digenggam tangan kartunya sendiri
+// (holdProp di char4-v2.js), datang berbarengan dengan pemiliknya.
 const senterMati=new THREE.Group(); scene.add(senterMati);
 { const b=new THREE.Mesh(new THREE.CylinderGeometry(0.04,0.05,0.24,10),mat(0x37474f,0.5));
   b.rotation.z=Math.PI/2; senterMati.add(b); }
@@ -263,7 +268,8 @@ function charCanvas(o) {
     gazeX: o.gazeX || 0, gazeY: o.gazeY || 0, turn: o.turn || 0, headTilt: o.headTilt || 0,
     walk: o.walk || null, bob: o.bob || 0, armL: o.armL, armR: o.armR,
     elbowL: o.elbowL, elbowR: o.elbowR, tear: o.tear,
-    mouth: o.mouthOpen !== undefined ? o.mouthOpen : null, mouthShape: o.mouthShape || 'a', noProp: o.noProp });
+    mouth: o.mouthOpen !== undefined ? o.mouthOpen : null, mouthShape: o.mouthShape || 'a', noProp: o.noProp,
+    holdL: o.holdL, holdR: o.holdR, propPhase: o.propPhase, propTilt: o.propTilt });
     if (o.tearFall > 0) { // tetes air mata JATUH dari mata kanan (adaptasi: kata "berkaca-kaca")
       const k = Math.min(1, o.tearFall);
       const ex = 200 + 300 + 78, ey = 160 + 238 + 42 + 40 + k * k * 150;
@@ -675,7 +681,7 @@ const SHOTS = [
    isi:'Frame akhir: semua warga sudah pulang (shot 21 jalan bersama, shot 22 Galih di rumah menghitung langkah), pos ronda KOSONG, kentongan diam tegak tidak berayun, tidak ada warga/prop tertinggal.',
    sub:['Sejak itu, kalau kentongan berbunyi,','kami tidak takut, kami pulang.'],
    cam:[-4.55,3.35,10.2], look:[1.05,1.3,16.7],
-   chars:{} },
+   chars:{ galih:{pos:[2.7,0,-9.0],pose:{expr:'smile',gazeX:-0.55,headTilt:-0.06}} } },
 ];
 
 
@@ -771,7 +777,7 @@ for (const ch of Object.values(CHARS)) {
   };
 }
 const ENTER_OFF = { sari: [1.5, 0, 0.4], hendra: [-1.7, 0, 0.6],
-  painem: [-1.7, 0, 0.6], wiryo: [-1.7, 0, 0.6], dimas: [2.7, 0, 1.1] };
+  painem: [-1.7, 0, 0.6], wiryo: [-1.7, 0, 0.6], dimas: [1.0, 0, 0.65] };
 const PROP_OWNER = { buku: 'sari', gelas: 'hendra', ember: 'painem' };
 let lastSubKey = '';
 function kentSwing(t) {
@@ -789,8 +795,19 @@ function kentSwing(t) {
 // posisi tasbih per waktu (berputar -> berhenti 47,84 -> jatuh 55,24
 // -> dipungut kal13 -> dipegang lagi), bukan lerp generik antar still
 function tasbihPos(t) {
-  const held10 = [-1.25, 0.95, 15.15], held11 = [-0.72, 0.95, 16.6];
-  const ground = [-0.05, 0.22, 17.65];
+  // di tangan Pak Wiryo: shot10 wiryo [-0.85,15.4], shot11/12 [0.35,18.15]
+  const held10 = [-1.18, 0.78, 15.18], held11 = [0.02, 0.78, 17.82];
+  const ground = [0.02, 0.2, 17.72]; // jatuh tepat di bawah tangannya
+  // Kedatangan kal10 (45,00-46,30): tasbih BERBARengan dengan Pak
+  // Wiryo, di tangannya sejak ia masuk frame (koreksi bos 21 Des
+  // 19:19). Wiryo berjalan dari pos+ENTER_OFF.wiryo [-2.55,16.0]
+  // ke [-0.85,15.4]; tasbih mengikuti offset tangan yang sama,
+  // tidak menunggu melayang di titik tujuan.
+  if (t < 46.3) {
+    const k = seg(t, 45.0, 46.3);
+    const wp = lerpPos([-2.55, 0, 16.0], [-0.85, 0, 15.4], k);
+    return [wp[0] - 0.33, 0.78, wp[2] - 0.22];
+  }
   if (t < 48.7) return held10;
   if (t < 49.6) return lerpPos(held10, held11, seg(t, 48.7, 49.6));
   if (t < 55.24) return held11;
@@ -805,6 +822,119 @@ function tasbihPos(t) {
   if (t < 88.4) return lerpPos(held10, held11, seg(t, 87.6, 88.4));
   return held11;
 }
+
+// ===== PROOF SUBJEK NARASI (koreksi bos 21 Des) =====
+// Framing mengikuti SUBJEK yang disebut narasi, satu frasa satu
+// subjek. TIDAK semua karakter kelihatan di semua frame: yang tidak
+// dibicarakan disembunyikan (only[]), prop hanya milik subjeknya.
+// Kamera pindah persis pada kata subjeknya (timing kata terukur).
+const SUBSHOTS = [
+ // ===== SELURUH EPISODE (bos 21 Des 21:49: terapkan ke seluruh kentongan) =====
+ // kal1 hook: kentongan BESAR + wajah Galih satu frame (frame pertama)
+ {a:0,b:2.90,only:['galih'],props:[],cam:[-0.15,2.05,12.15],look:[2.45,1.62,16.3],frasa:'Kentongan ini dipukul tiga belas kali',subjek:'kentongan besar + Galih'},
+ // kal1 "Posnya kosong" -> insert pos/kentongan kosong, tanpa orang
+ {a:2.90,b:4.30,only:[],props:[],cam:[1.75,2.0,14.15],look:[2.7,1.92,16.35],frasa:'Posnya kosong',subjek:'insert kentongan pos kosong'},
+ // kal2 "Pukulan pertama jam sebelas malam" -> insert kentongan memukul
+ {a:4.30,b:7.44,only:[],props:[],cam:[1.7,2.0,14.1],look:[2.7,1.92,16.35],frasa:'Pukulan pertama jam sebelas malam',subjek:'insert kentongan'},
+ // kal2 "dari rumahku menghadap pos" -> Galih keluar rumah sendiri
+ {a:7.44,b:10.20,only:['galih'],props:[],cam:[-2.0,2.3,-13.2],look:[3.2,1.25,-8.6],frasa:'dari rumahku menghadap pos',subjek:'Galih keluar rumah'},
+ // kal3 "Aku menghitung sambil menahan napas" -> close Galih menghitung jari
+ {a:10.20,b:13.32,only:['galih'],props:[],cam:[-0.95,2.0,13.15],look:[1.5,1.45,15.6],frasa:'Aku menghitung sambil menahan napas',subjek:'close Galih menghitung'},
+ // kal3 "satu, dua, tiga" -> Galih lebih dekat, jari per angka
+ {a:13.32,b:16.80,only:['galih'],props:[],cam:[-0.6,1.9,13.65],look:[1.5,1.45,15.6],frasa:'satu, dua, tiga',subjek:'Galih menghitung dekat'},
+ // kal4 "Di pukulan ketujuh" -> insert kentongan pukulan ketujuh
+ {a:16.80,b:18.82,only:[],props:[],cam:[1.75,2.0,14.15],look:[2.7,1.92,16.35],frasa:'Di pukulan ketujuh',subjek:'insert kentongan'},
+ // kal4 "aku menghitung mundur karena takut" -> Galih mundur close
+ {a:18.82,b:20.12,only:['galih'],props:[],cam:[-0.35,1.9,13.75],look:[1.35,1.45,15.45],frasa:'aku menghitung mundur karena takut',subjek:'Galih mundur'},
+ // kal5 "Bu Sari keluar membawa buku utangnya" -> Bu Sari sendiri + buku di tangannya
+ {a:20.12,b:23.40,only:['sari'],props:[],cam:[0.2,1.85,-6.2],look:[3.0,1.2,-2.7],frasa:'Bu Sari keluar membawa buku utangnya',subjek:'Bu Sari + buku'},
+ // kal5 "kentongan memukul lagi" -> insert kentongan
+ {a:23.40,b:24.46,only:[],props:[],cam:[1.75,2.0,14.15],look:[2.7,1.92,16.35],frasa:'kentongan memukul lagi',subjek:'insert kentongan'},
+ // kal6 "Pak Hendra datang membawa teh" -> Hendra sendiri masuk + gelas di tangannya
+ {a:24.46,b:27.12,only:['hendra'],props:[],cam:[-2.6,1.8,12.6],look:[-0.85,1.1,15.4],frasa:'Pak Hendra datang membawa teh',subjek:'Pak Hendra + teh'},
+ // kal6 "tumpah tiap langkah" -> Hendra lebih dekat, teh tumpah
+ {a:27.12,b:28.62,only:['hendra'],props:[],cam:[-2.2,1.65,13.4],look:[-0.85,1.05,15.4],frasa:'tumpah tiap langkah',subjek:'teh tumpah'},
+ // kal6 "tok" -> insert kentongan
+ {a:28.62,b:29.64,only:[],props:[],cam:[1.75,2.0,14.15],look:[2.7,1.92,16.35],frasa:'tok',subjek:'insert kentongan'},
+ // kal7 "Bu Painem memeluk embernya, tok" -> Painem sendiri + ember di tangannya
+ {a:29.64,b:32.62,only:['painem'],props:[],cam:[-2.6,1.75,12.6],look:[-0.85,1.05,15.4],frasa:'Bu Painem memeluk embernya, tok',subjek:'Bu Painem + ember'},
+ // kal7 "kami semua menoleh ke pos" -> reaksi Galih menoleh close
+ {a:32.62,b:34.20,only:['galih'],props:[],cam:[-0.55,1.75,14.35],look:[1.15,1.3,16.0],frasa:'kami semua menoleh ke pos',subjek:'reaksi Galih menoleh'},
+ // kal8 "Kami berdiri di depan pos" -> Galih (pencerita) saja, pos di belakang
+ {a:34.20,b:37.12,only:['galih'],props:[],cam:[-0.85,1.85,13.9],look:[0.85,1.2,16.2],frasa:'Kami berdiri di depan pos',subjek:'Galih saja'},
+ // kal8 "kentongannya berayun sendiri" -> insert kentongan BESAR, tanpa orang
+ {a:37.12,b:39.32,only:[],props:[],cam:[1.75,2.0,14.15],look:[2.7,1.92,16.35],frasa:'kentongannya berayun sendiri',subjek:'insert kentongan besar'},
+ // kal9 "Tidak ada tangan" -> close-up kentongan lebih dekat, sisi kosong
+ {a:39.32,b:40.94,only:[],props:[],cam:[1.85,1.95,14.45],look:[2.7,1.9,16.35],frasa:'Tidak ada tangan',subjek:'close-up kentongan tanpa tangan'},
+ // kal9 "tidak ada tali" -> detail gantungan atas kentongan
+ {a:40.94,b:42.30,only:[],props:[],cam:[1.9,2.35,14.6],look:[2.7,2.25,16.35],frasa:'tidak ada tali',subjek:'detail gantungan kentongan'},
+ // kal9 "hanya tok, tok, tok" -> insert kentongan berayun tiap tok
+ {a:42.30,b:45.00,only:[],props:[],cam:[1.7,2.0,14.1],look:[2.7,1.92,16.35],frasa:'hanya tok, tok, tok',subjek:'insert kentongan berayun'},
+ // kal10 "Pak Wiryo datang terakhir" -> Wiryo masuk frame SENDIRI berjalan
+ {a:45.00,b:47.48,only:['wiryo'],props:['tasbih'],cam:[-2.35,1.75,12.75],look:[-1.15,1.1,15.6],frasa:'Pak Wiryo datang terakhir',subjek:'Pak Wiryo sendiri masuk'},
+ // kal10 "tasbihnya berhenti berputar" -> CLOSE-UP tasbih memenuhi frame
+ {a:47.48,b:49.28,only:['wiryo'],props:['tasbih'],cam:[-2.25,1.35,13.15],look:[-0.95,1.05,15.25],frasa:'tasbihnya berhenti berputar',subjek:'close-up tasbih'},
+ // kal11 "Semua menatap tasbih itu, bukan kentongannya" -> wajah SATU-SATU
+ {a:49.28,b:49.98,only:['galih'],props:[],cam:[-0.7,1.7,14.3],look:[0.76,1.28,16.11],frasa:'Semua menatap',subjek:'wajah Galih'},
+ {a:49.98,b:50.64,only:['sari'],props:[],cam:[-0.95,1.62,15.45],look:[0.45,1.18,17.15],frasa:'tasbih itu',subjek:'wajah Bu Sari'},
+ {a:50.64,b:51.30,only:['hendra'],props:[],cam:[-1.95,1.7,15.85],look:[-0.52,1.25,17.56],frasa:'bukan',subjek:'wajah Pak Hendra'},
+ {a:51.30,b:52.22,only:['painem'],props:[],cam:[-1.35,1.58,16.45],look:[0.04,1.15,18.14],frasa:'kentongannya',subjek:'wajah Bu Painem'},
+ // kal12 "Pukulan ketiga belas berhenti tepat saat" -> kentongan berhenti
+ {a:52.22,b:54.74,only:[],props:[],cam:[1.75,2.0,14.15],look:[2.7,1.92,16.35],frasa:'Pukulan ketiga belas berhenti tepat saat',subjek:'insert kentongan berhenti'},
+ // kal12 "tasbihnya jatuh" -> close-up tasbih jatuh ke paving
+ {a:54.74,b:56.26,only:['wiryo'],props:['tasbih'],cam:[-1.15,1.15,15.95],look:[0.12,0.72,17.85],frasa:'tasbihnya jatuh',subjek:'close-up tasbih jatuh'},
+ // kal13 "Dari belakang pos terdengar" -> belakang pos gelap, Dimas BELUM terlihat
+ {a:56.26,b:58.16,only:[],props:[],cam:[8.3,2.0,21.6],look:[4.0,1.2,18.6],frasa:'Dari belakang pos terdengar',subjek:'belakang pos gelap'},
+ // kal13 "suara kecil menahan tawa" -> reaksi Galih menoleh close-up
+ {a:58.16,b:60.14,only:['galih'],props:[],cam:[-0.7,1.7,14.3],look:[0.76,1.28,16.11],frasa:'suara kecil menahan tawa',subjek:'reaksi Galih'},
+ // kal14 "Dimas keluar memegang pemukul" -> Dimas sendiri + pemukul
+ {a:60.14,b:62.34,only:['dimas'],props:['pemukul'],cam:[0.05,1.5,12.85],look:[-0.45,0.9,15.45],frasa:'Dimas keluar memegang pemukul',subjek:'Dimas sendiri'},
+ // kal14 "wajahnya pucat" -> close-up wajah Dimas
+ {a:62.34,b:64.00,only:['dimas'],props:[],cam:[-1.68,1.28,14.12],look:[-0.85,0.98,15.4],frasa:'wajahnya pucat',subjek:'close-up wajah Dimas'},
+ // kal15 "Ia berlatih meniru suara kentongan" -> Dimas meniru, pemukul di tangannya
+ {a:64.00,b:67.56,only:['dimas'],props:['pemukul'],cam:[0.05,1.5,12.85],look:[-0.45,0.9,15.45],frasa:'Ia berlatih meniru suara kentongan buat lomba sekolah',subjek:'Dimas meniru'},
+ // kal16 "Tapi ia bersumpah baru memukul tiga kali" -> Dimas sendiri bersumpah
+ {a:67.56,b:70.84,only:['dimas'],props:['pemukul'],cam:[-0.4,1.45,13.3],look:[-0.85,0.95,15.4],frasa:'Tapi ia bersumpah baru memukul tiga kali',subjek:'Dimas bersumpah'},
+ // kal16 "sisanya bukan dia" -> Dimas menggeleng close
+ {a:70.84,b:72.60,only:['dimas'],props:[],cam:[-1.68,1.28,14.12],look:[-0.85,0.98,15.4],frasa:'sisanya bukan dia',subjek:'Dimas menggeleng'},
+ // kal17 "Kami menatap kentongan itu" -> insert kentongan (hantu BELUM terlihat)
+ {a:72.60,b:76.14,only:[],props:[],cam:[1.75,2.0,14.15],look:[2.7,1.92,16.35],frasa:'Kami menatap kentongan itu',subjek:'insert kentongan'},
+ // kal17 "di belakangnya ada sosok berdiri" -> hantu pertama terlihat di belakang kentongan
+ {a:76.14,b:78.74,only:['sastro'],props:[],cam:[1.15,2.05,13.6],look:[3.05,1.55,16.8],frasa:'di belakangnya ada sosok berdiri',subjek:'hantu Pak Sastro'},
+ // kal18 "Pak Wiryo berbisik, itu bapakku" -> Wiryo close berbisik + tasbih di tangannya
+ {a:78.74,b:80.54,only:['wiryo'],props:['tasbih'],cam:[-2.35,1.7,13.1],look:[-0.85,1.15,15.4],frasa:'Pak Wiryo berbisik, itu bapakku',subjek:'Pak Wiryo berbisik'},
+ // kal18 "penjaga ronda dulu" -> hantu close
+ {a:80.54,b:83.36,only:['sastro'],props:[],cam:[1.9,1.95,14.7],look:[3.6,1.45,17.15],frasa:'penjaga ronda dulu',subjek:'hantu Pak Sastro close'},
+ // kal19 KILAS BALIK "Dulu ia memukul kentongan tiga belas kali" -> Sastro muda memukul, pemukul di tangannya
+ {a:83.36,b:85.76,only:['sastroMuda'],props:[],cam:[1.15,2.0,13.75],look:[3.1,1.55,16.8],frasa:'Dulu ia memukul kentongan tiga belas kali',subjek:'Sastro muda memukul'},
+ // kal19 "memanggil warga pulang" -> warga pulang kilas balik berjalan
+ {a:85.76,b:87.60,only:['galih','sari','hendra','painem','wiryo','dimas'],props:[],cam:CAM_CROWD,look:LOOK_CROWD,frasa:'memanggil warga pulang',subjek:'warga pulang kilas balik'},
+ // kal20 "Sosok itu memukul sekali lagi" -> hantu memukul, pemukul di tangannya
+ {a:87.60,b:90.92,only:['sastro'],props:[],cam:[1.15,2.0,13.75],look:[3.1,1.55,16.8],frasa:'Sosok itu memukul sekali lagi',subjek:'hantu memukul terakhir'},
+ // kal20 "lalu hilang bersama bunyinya" -> insert kentongan, hantu sudah hilang
+ {a:90.92,b:93.24,only:[],props:[],cam:[1.75,2.0,14.15],look:[2.7,1.92,16.35],frasa:'lalu hilang bersama bunyinya',subjek:'insert kentongan kosong'},
+ // kal21 "Malam itu kami pulang bersama" -> warga berjalan pulang bersama
+ {a:93.24,b:96.90,only:['galih','sari','hendra','painem','wiryo','dimas'],props:[],cam:[-2.8,2.8,3.4],look:[0.4,1.1,11.0],frasa:'Malam itu kami pulang bersama, tidak ada berjalan sendiri',subjek:'warga pulang bersama'},
+ // kal22 "Di rumah aku menghitung langkah sampai pintu" -> Galih di rumah menghitung langkah
+ {a:96.90,b:100.36,only:['galih'],props:[],cam:[-1.4,2.15,-13.4],look:[3.0,1.3,-8.9],frasa:'Di rumah aku menghitung langkah sampai pintu',subjek:'Galih menghitung langkah'},
+ // kal22 "berhenti di tiga belas" -> Galih close tersenyum
+ {a:100.36,b:102.62,only:['galih'],props:[],cam:[0.6,1.9,-11.6],look:[2.7,1.35,-9.0],frasa:'berhenti di tiga belas',subjek:'Galih close'},
+ // kal23 "Sejak itu, kalau kentongan berbunyi" -> insert kentongan pos kosong
+ {a:102.62,b:105.58,only:[],props:[],cam:[1.75,2.0,14.15],look:[2.7,1.92,16.35],frasa:'Sejak itu, kalau kentongan berbunyi',subjek:'insert kentongan'},
+ // kal23 "kami tidak takut" -> Galih tersenyum di rumah
+ {a:105.58,b:107.04,only:['galih'],props:[],cam:[0.6,1.9,-11.6],look:[2.7,1.35,-9.0],frasa:'kami tidak takut',subjek:'Galih tersenyum'},
+ // kal23 "kami pulang" FRAME AKHIR pos kosong kentongan diam
+ {a:107.04,b:109.60,only:[],props:[],cam:CAM_CROWD,look:LOOK_CROWD,frasa:'kami pulang',subjek:'pos kosong akhir'},
+];
+window.SUBSHOTS = SUBSHOTS;
+function proofCam(t){
+  const ss = SUBSHOTS.find(x=>t>=x.a&&t<x.b) || SUBSHOTS[SUBSHOTS.length-1];
+  const k = Math.min(1,Math.max(0,(t-ss.a)/(ss.b-ss.a)));
+  const push = 1 - 0.05*k;
+  const cam = ss.cam.map((v,i)=> ss.look[i] + (v-ss.look[i])*push);
+  return {cam, look:ss.look, start:ss.a, ss};
+}
+
 window.renderFrame = frame => {
   const t0 = performance.now();
   const t = Math.min(frame / 30, 109.59);
@@ -813,10 +943,11 @@ window.renderFrame = frame => {
   const shot = SHOTS[n - 1], prev = n > 1 ? SHOTS[n - 2] : null;
   const cut = CUTS[n - 1];
   applyPreset(shot.preset || 'malam');
-  camera.position.set(...shot.cam);
-  camera.lookAt(...shot.look);
-  sun.position.set(shot.look[0] - 18, 26, shot.look[2] - 10);
-  sun.target.position.set(shot.look[0], 0, shot.look[2]);
+  const pc = proofCam(t);
+  camera.position.set(...pc.cam);
+  camera.lookAt(...pc.look);
+  sun.position.set(pc.look[0] - 18, 26, pc.look[2] - 10);
+  sun.target.position.set(pc.look[0], 0, pc.look[2]);
   senter.visible = false; sandal.visible = false; nampan.visible = false;
   if (pos.kentonganPivot) pos.kentonganPivot.rotation.z = kentSwing(t);
   const blinkOf = i => ((t + 0.6 + i * 0.77) % 3.9) < 0.13 ? 1 : 0; // frame 1 mata terbuka
@@ -825,15 +956,15 @@ window.renderFrame = frame => {
   const visible = [];
   Object.entries(CHARS).forEach(([name, ch], idx) => {
     const spec = shot.chars[name];
-    ch.visible = !!spec;
+    ch.visible = !!spec && pc.ss.only.includes(name);
     if (!spec) return;
     const prevSpec = prev?.chars[name];
     let p = [...spec.pos], moving = 0;
     if (!prevSpec && ENTER_OFF[name]) {
       // pendatang baru: masuk tepat saat kalimatnya mulai
-      const tIn = Math.max(cut, SENT[n].s - 0.1);
+      const tIn = Math.max(cut, SENT[n].s - (name === 'painem' ? 0.55 : 0.1));
       if (t < tIn) { ch.visible = false; return; }
-      const k = seg(t, tIn, tIn + 1.3);
+      const k = seg(t, tIn, tIn + (name === 'painem' ? 0.95 : 1.3));
       p = lerpPos([spec.pos[0] + ENTER_OFF[name][0], spec.pos[1],
         spec.pos[2] + ENTER_OFF[name][2]], spec.pos, k);
       moving = k < 1 ? 1 : 0;
@@ -869,7 +1000,14 @@ window.renderFrame = frame => {
     const bobY = walkAmp ? Math.abs(Math.sin(t * 7 + idx)) * 0.035 : 0;
     ch.position.set(p[0], p[1] + bobY, p[2]);
     const pose = { ...(spec.pose || {}), blink: blinkOf(idx),
-      bob: walkAmp ? 0 : 0.012 * Math.sin(t * 1.7 + idx * 1.3) };
+      bob: walkAmp ? 0 : 0.030 * Math.sin(t * 1.9 + idx * 1.3) };
+    if (!walkAmp) { // idle: kepala bergoyang halus, siku bernapas, squash napas
+      pose.headTilt = (pose.headTilt || 0) + 0.045 * Math.sin(t * 1.15 + idx * 2.1);
+      if (pose.elbowR != null) pose.elbowR += 6 * Math.sin(t * 1.6 + idx);
+      if (pose.elbowL != null) pose.elbowL += 6 * Math.cos(t * 1.6 + idx);
+      const br = 1 + 0.016 * Math.sin(t * 1.9 + idx * 1.3);
+      ch.userData.card.scale.set(2 - br > 0 ? 1/Math.sqrt(br) : 1, br, 1);
+    }
     delete pose.mouthOpen; // mulut tertutup saat narasi
     if (walkAmp) pose.walk = { phase: t * 1.9 + idx * 0.4, amp: walkAmp };
     else if (!moving) delete pose.walk;
@@ -941,6 +1079,22 @@ window.renderFrame = frame => {
       pose.armR = [150 - 30 * raise + 25 * hit, 35 + 25 * raise - 20 * hit];
     }
     if (n === 20 && name !== 'sastro' && t >= 92.1) pose.expr = 'smile'; // lega
+    // prop menempel tangan kartu pemiliknya, datang berbarengan:
+    // tidak pernah tampil sebelum pemiliknya masuk frame.
+    if (name === 'wiryo' && n !== 19 && t >= 45.0 && (t < 55.24 || t >= 58.2)) {
+      pose.holdR = 'tasbih';
+      pose.propPhase = (t < 47.84 ? (t - 45.0) * 1.9 : 2.84 * 1.9);
+    }
+    if (name === 'dimas' && t >= 60.14) {
+      pose.holdR = 'pemukul';
+      pose.propTilt = 0.42 + 0.05 * Math.sin(t * 22) * bump(t, 62.78, 0.6);
+    }
+    if (name === 'sari' && n !== 19) pose.holdR = 'buku';
+    if (name === 'hendra' && n !== 19) pose.holdR = 'gelas';
+    if (name === 'painem' && n !== 19) pose.holdL = 'ember';
+    if ((name === 'sastroMuda' && n === 19) || (name === 'sastro' && n === 20)) {
+      pose.holdR = 'pemukul'; pose.propTilt = 0.42;
+    }
     ch.userData.setPose(pose);
     faceCam(ch);
     visible.push(name);
@@ -955,7 +1109,13 @@ window.renderFrame = frame => {
     sastro.visible = false;
   // prop
   for (const [name, pr] of Object.entries(PROPS)) {
-    pr.visible = !!shot.show?.[name];
+    pr.visible = !!shot.show?.[name] && pc.ss.props.includes(name);
+    // buku/gelas/ember/pemukul digambar di kartu pemiliknya, bukan 3D.
+    if (name !== 'tasbih') pr.visible = false;
+    // tasbih 3D hanya saat jatuh/di paving/dipungut (55,24-58,2);
+    // sebelum itu di tangan kartu Pak Wiryo sejak ia datang (45,00),
+    // tidak pernah muncul duluan melayang.
+    if (name === 'tasbih' && !(t >= 55.24 && t < 58.2)) pr.visible = false;
     pr.rotation.set(0, 0, 0);
     if (!pr.visible) continue;
     let p = [...shot.show[name]];
@@ -987,9 +1147,11 @@ window.renderFrame = frame => {
       if (n === 19) pr.rotation.z = -0.8 * Math.max(bump(t, 84.22, 0.35),
         bump(t, 85.22, 0.35), bump(t, 86.32, 0.35));
     }
+    if (name === 'pemukul' && (n === 14 || n === 15))
+      p = [-0.35, 0.66, 15.12]; pr.rotation.z = -0.55; // tegak di tangan kanan Dimas
     pr.position.set(...p);
     if (name !== 'ember') pr.scale.setScalar(
-      { tasbih: 1.25, gelas: 1.5, pemukul: 1.35, buku: 1.15 }[name] || 1);
+      { tasbih: 0.9, gelas: 1.5, pemukul: 0.95, buku: 1.15 }[name] || 1);
   }
   // subtitle kalimat utuh + kata aktif
   const active = SENT[n].words.find(w => t >= w.s && t < w.e + 0.08);
@@ -1000,9 +1162,8 @@ window.renderFrame = frame => {
     drawSubtitle(shot.sub.filter(Boolean), active ? norm(active.w) : null);
   }
   let dip = 0;
-  for (let i = 2; i <= 23; i++)
-    dip = Math.max(dip, (i === 19 || i === 20 ? 0.55 : 0.35)
-      * Math.max(0, 1 - Math.abs(t - CUTS[i - 1]) / 0.13));
+  for (const ss of SUBSHOTS.slice(1))
+    dip = Math.max(dip, 0.45 * Math.max(0, 1 - Math.abs(t - ss.a) / 0.11));
   if (dip > 0) compMat.uniforms.uExposure.value *= (1 - dip);
   jembatan.update(t * 0.7);
   gradePass();
