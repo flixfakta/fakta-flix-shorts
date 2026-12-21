@@ -278,13 +278,22 @@ export function buildPosRonda(night) {
   kentonganPivot.name = 'kentongan';
   kentonganPivot.position.set(-1.18, 2.49, -2.15); // di luar jalur panggung
   g.add(kentonganPivot);
-  tube(kentonganPivot, [0, 0, 0], [0, -0.34, 0], 0.012, mat(0xcbb894, 0.95));
+  // penopang terlihat jelas: balok kayu dari tiang pos ke titik gantung,
+  // cincin besi, dua tali tebal membentuk V ke kepala kentongan.
+  // Kentongan TIDAK melayang: tali+balok harus terbaca di insert.
+  box(g, 0.09, 0.09, 0.85, M.woodDark, -1.18, 2.53, -1.78); // balok ke tiang
+  box(g, 0.07, 0.5, 0.07, M.woodDark, -1.18, 2.3, -1.45, 0, 0, 0.5); // sokong diagonal
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.016, 8, 18), M.metal);
+  ring.position.set(0, -0.02, 0); ring.castShadow = true; kentonganPivot.add(ring);
+  tube(kentonganPivot, [0, 0, 0], [-0.075, -0.36, 0], 0.026, mat(0xe0c898, 0.95));
+  tube(kentonganPivot, [0, 0, 0], [0.075, -0.36, 0], 0.026, mat(0xe0c898, 0.95));
+  tube(kentonganPivot, [0, 0, 0], [0, -0.34, 0], 0.02, mat(0xcbb894, 0.95));
   const kentBody = cyl(kentonganPivot, 0.082, 0.095, 0.78, M.bamboo, 0, -0.73, 0, 16);
   kentBody.name = 'badan-kentongan';
   cyl(kentonganPivot, 0.098, 0.098, 0.05, M.woodDark, 0, -0.37, 0, 16);
   cyl(kentonganPivot, 0.1, 0.1, 0.05, M.woodDark, 0, -1.09, 0, 16);
   box(kentonganPivot, 0.018, 0.46, 0.04, mat(0x2a1c0e, 0.97), -0.082, -0.73, 0);
-  tube(kentonganPivot, [0.02, -0.05, 0.24], [0.02, -0.52, 0.24], 0.008, mat(0xcbb894, 0.95));
+  tube(kentonganPivot, [0, -0.02, 0.05], [0.02, -0.52, 0.24], 0.018, mat(0xe0c898, 0.95));
   const striker = cyl(kentonganPivot, 0.02, 0.026, 0.3, M.woodLight, 0.02, -0.67, 0.24, 10);
   striker.rotation.z = 0.12; striker.name = 'pemukul-kentongan';
 
