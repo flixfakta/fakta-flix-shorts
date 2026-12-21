@@ -3,7 +3,7 @@
 //        node render.mjs frames <outdir>  -> semua frame 0..515 jpeg
 // Deterministik: frame yang sama di-seek ulang harus hash sama.
 import http from 'http'; import fs from 'fs'; import path from 'path'; import os from 'os';
-const root = path.resolve('.');
+const root = path.resolve('..');
 const MIME = { '.js': 'text/javascript', '.json': 'application/json', '.html': 'text/html' };
 const srv = http.createServer((q, s) => {
   const p = path.join(root, decodeURIComponent(q.url.split('?')[0]));
@@ -30,7 +30,7 @@ const pg = await b.newPage({ viewport: { width: 720, height: 1280 } });
 pg.on('console', m => console.log('PAGE', m.text()));
 pg.on('pageerror', e => console.log('ERR', e.message));
 const t0 = Date.now();
-await pg.goto(`http://localhost:${srv.address().port}/web/index-v2.html${process.env.Q ? '?' + process.env.Q : ''}`,
+await pg.goto(`http://localhost:${srv.address().port}/proof-ep7-reframe/web/index-v2.html${process.env.Q ? '?' + process.env.Q : ''}`,
   { timeout: 180000, waitUntil: 'domcontentloaded' });
 await pg.waitForFunction(() => window.ready, null, { timeout: 120000 });
 console.log('load+build ms', Date.now() - t0);
