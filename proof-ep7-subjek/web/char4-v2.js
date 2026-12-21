@@ -500,6 +500,50 @@ export function drawChar4(g, o = {}) {
       g.fillStyle = 'rgba(217,138,58,.92)'; g.fill();
       g.strokeStyle = INK; g.lineWidth = 9; g.lineJoin = 'round'; g.stroke();
       ell(g, 0, -50, 34, 9, '#f0b45e', 7);
+    } else if (kind === 'tasbih') {
+      // untaian manik melingkungi tangan kartu sendiri: tangan di titik
+      // atas lingkaran, manik berputar (o.propPhase) lalu berhenti.
+      const ph = o.propPhase || 0;
+      for (let i = 0; i < 18; i++) {
+        const a = ph + i / 18 * Math.PI * 2;
+        const bx = Math.cos(a) * 66, by = 86 + Math.sin(a) * 96;
+        ell(g, bx, by, 21, 21, '#6a3a1e', 7);
+        ell(g, bx - 6, by - 7, 6, 6, 'rgba(255,220,180,.75)');
+      }
+      line(g, [[0, 182], [0, 226]], 9, '#6a3a1e');
+      ell(g, 0, 240, 13, 20, '#8a5a2e', 7);
+    } else if (kind === 'pemukul') {
+      // gagang pemukul kentongan digenggam tangan kartu, knob di atas.
+      g.rotate(o.propTilt ?? 0.42);
+      line(g, [[0, 26], [0, -228]], 40, INK);
+      line(g, [[0, 26], [0, -228]], 25, '#c9a86a');
+      ell(g, 0, -248, 34, 40, '#a37f52', 10);
+      ell(g, -10, -262, 10, 13, 'rgba(255,235,200,.6)');
+    } else if (kind === 'buku') {
+      g.rotate(-0.07);
+      rrect(g, -74, -104, 148, 208, 14, '#7a2e2e', 11);
+      rrect(g, -58, -88, 122, 176, 8, '#f2ead8');
+      for (let i = 0; i < 5; i++)
+        line(g, [[-42, -52 + i * 34], [48, -52 + i * 34]], 7, 'rgba(60,50,40,.45)');
+    } else if (kind === 'gelas') {
+      g.rotate(o.propTilt || 0);
+      g.beginPath();
+      g.moveTo(-42, -64); g.lineTo(42, -64); g.lineTo(33, 52); g.lineTo(-33, 52);
+      g.closePath();
+      g.fillStyle = '#f2ead8'; g.fill();
+      g.strokeStyle = INK; g.lineWidth = 10; g.lineJoin = 'round'; g.stroke();
+      ell(g, 0, -62, 42, 11, '#8a4a1e', 7);
+    } else if (kind === 'ember') {
+      // ember tergantung dari tangan kiri, gagang melengkung ke tangan,
+      // badan ember bergeser ke tengah badan (dipeluk).
+      line(g, [[0, 0], [84, -34]], 13, '#37474f');
+      line(g, [[148, -34], [84, -34]], 13, '#37474f');
+      g.beginPath();
+      g.moveTo(20, -34); g.lineTo(148, -34); g.lineTo(130, 118); g.lineTo(38, 118);
+      g.closePath();
+      g.fillStyle = '#3f8fb5'; g.fill();
+      g.strokeStyle = INK; g.lineWidth = 12; g.lineJoin = 'round'; g.stroke();
+      ell(g, 84, -34, 64, 15, '#3a6a8a', 8);
     }
     g.restore();
     ell(g, h.x, h.y, 27, 27, SKIN, 10); // jari/tangan di atas gagang prop
@@ -560,7 +604,7 @@ export function drawChar4(g, o = {}) {
     g.strokeStyle = INK; g.lineWidth = 11; g.lineJoin = 'round'; g.stroke();
     ell(g, hR.x, hR.y, 27, 27, SKIN, 10);
   }
-  if (who === 'painem') {
+  if (who === 'painem' && o.holdL !== 'ember') {
     g.save(); g.translate(hL.x + 4, hL.y + 30); g.rotate(0.1);
     rrect(g, -62, -44, 124, 92, 20, '#f6f2e8', 11);
     line(g, [[-62, -12], [62, -12]], 8, 'rgba(0,0,0,.25)');
