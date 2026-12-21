@@ -812,6 +812,16 @@ function tasbihPos(t) {
   // di tangan Pak Wiryo: shot10 wiryo [-0.85,15.4], shot11/12 [0.35,18.15]
   const held10 = [-1.18, 0.78, 15.18], held11 = [0.02, 0.78, 17.82];
   const ground = [0.02, 0.2, 17.72]; // jatuh tepat di bawah tangannya
+  // Kedatangan kal10 (45,00-46,30): tasbih BERBARengan dengan Pak
+  // Wiryo, di tangannya sejak ia masuk frame (koreksi bos 21 Des
+  // 19:19). Wiryo berjalan dari pos+ENTER_OFF.wiryo [-2.55,16.0]
+  // ke [-0.85,15.4]; tasbih mengikuti offset tangan yang sama,
+  // tidak menunggu melayang di titik tujuan.
+  if (t < 46.3) {
+    const k = seg(t, 45.0, 46.3);
+    const wp = lerpPos([-2.55, 0, 16.0], [-0.85, 0, 15.4], k);
+    return [wp[0] - 0.33, 0.78, wp[2] - 0.22];
+  }
   if (t < 48.7) return held10;
   if (t < 49.6) return lerpPos(held10, held11, seg(t, 48.7, 49.6));
   if (t < 55.24) return held11;
@@ -1033,6 +1043,8 @@ window.renderFrame = frame => {
   // prop
   for (const [name, pr] of Object.entries(PROPS)) {
     pr.visible = !!shot.show?.[name] && pc.ss.props.includes(name);
+    // tasbih tidak muncul duluan: hanya sejak Pak Wiryo datang (45,00)
+    if (name === 'tasbih' && t < 45.0) pr.visible = false;
     pr.rotation.set(0, 0, 0);
     if (!pr.visible) continue;
     let p = [...shot.show[name]];
@@ -1072,7 +1084,7 @@ window.renderFrame = frame => {
   }
   // tangan pemilik menempel prop: tasbih di tangan Pak Wiryo sampai
   // jatuh dari tangannya; pemukul di tangan Dimas. Tidak melayang.
-  gripTasbih.visible = tasbih.visible && t < 55.85;
+  gripTasbih.visible = tasbih.visible && t >= 45.0 && t < 55.85;
   if (gripTasbih.visible) {
     const tp = tasbihPos(Math.min(t, 55.24)); // tangan tetap di titik lepas
     gripTasbih.position.set(tp[0] + 0.13, tp[1] + 0.02, tp[2] - 0.02);
