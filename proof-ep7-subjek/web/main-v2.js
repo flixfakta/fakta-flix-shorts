@@ -242,24 +242,9 @@ const pemukul=new THREE.Group(); scene.add(pemukul);
   st.rotation.z=0.5; pemukul.add(st);
   const knob=new THREE.Mesh(new THREE.SphereGeometry(0.05,10,10),mat(0xa37f52,0.8));
   knob.position.set(0.12,0.22,0); pemukul.add(knob); }
-// tangan 3D pemilik prop: telapak + jari melengkung memegang, supaya
-// tasbih/pemukul TIDAK melayang di close-up (koreksi bos 21 Des)
-function makeGrip(skin=0xc98a5a){
-  const g=new THREE.Group(); scene.add(g);
-  const palm=new THREE.Mesh(new THREE.SphereGeometry(0.062,12,10),mat(skin,0.75));
-  palm.scale.set(1,0.82,0.72); palm.castShadow=true; g.add(palm);
-  for(let i=0;i<4;i++){ // jari melingkungi prop di depan telapak
-    const f=new THREE.Mesh(new THREE.CapsuleGeometry(0.021,0.075,3,8),mat(skin,0.75));
-    const a=-0.55+i*0.36;
-    f.position.set(Math.sin(a)*0.075,0.045-Math.abs(i-1.5)*0.012,0.055);
-    f.rotation.set(1.15,0,a*0.7); f.castShadow=true; g.add(f);
-  }
-  const thumb=new THREE.Mesh(new THREE.CapsuleGeometry(0.023,0.07,3,8),mat(skin,0.75));
-  thumb.position.set(-0.085,0.01,0.04); thumb.rotation.set(0.7,0,0.9); g.add(thumb);
-  g.visible=false; return g;
-}
-const gripTasbih=makeGrip();   // tangan Pak Wiryo
-const gripPemukul=makeGrip();  // tangan Dimas
+// TIDAK ada tangan 3D terpisah (koreksi bos 21 Des 19:59): semua
+// prop digambar di kartu karakter, digenggam tangan kartunya sendiri
+// (holdProp di char4-v2.js), datang berbarengan dengan pemiliknya.
 const senterMati=new THREE.Group(); scene.add(senterMati);
 { const b=new THREE.Mesh(new THREE.CylinderGeometry(0.04,0.05,0.24,10),mat(0x37474f,0.5));
   b.rotation.z=Math.PI/2; senterMati.add(b); }
@@ -283,7 +268,8 @@ function charCanvas(o) {
     gazeX: o.gazeX || 0, gazeY: o.gazeY || 0, turn: o.turn || 0, headTilt: o.headTilt || 0,
     walk: o.walk || null, bob: o.bob || 0, armL: o.armL, armR: o.armR,
     elbowL: o.elbowL, elbowR: o.elbowR, tear: o.tear,
-    mouth: o.mouthOpen !== undefined ? o.mouthOpen : null, mouthShape: o.mouthShape || 'a', noProp: o.noProp });
+    mouth: o.mouthOpen !== undefined ? o.mouthOpen : null, mouthShape: o.mouthShape || 'a', noProp: o.noProp,
+    holdL: o.holdL, holdR: o.holdR, propPhase: o.propPhase, propTilt: o.propTilt });
     if (o.tearFall > 0) { // tetes air mata JATUH dari mata kanan (adaptasi: kata "berkaca-kaca")
       const k = Math.min(1, o.tearFall);
       const ex = 200 + 300 + 78, ey = 160 + 238 + 42 + 40 + k * k * 150;
@@ -791,7 +777,7 @@ for (const ch of Object.values(CHARS)) {
   };
 }
 const ENTER_OFF = { sari: [1.5, 0, 0.4], hendra: [-1.7, 0, 0.6],
-  painem: [-1.7, 0, 0.6], wiryo: [-1.7, 0, 0.6], dimas: [2.7, 0, 1.1] };
+  painem: [-1.7, 0, 0.6], wiryo: [-1.7, 0, 0.6], dimas: [1.0, 0, 0.65] };
 const PROP_OWNER = { buku: 'sari', gelas: 'hendra', ember: 'painem' };
 let lastSubKey = '';
 function kentSwing(t) {
@@ -871,7 +857,7 @@ const SUBSHOTS = [
  // kal13 "suara kecil menahan tawa" -> reaksi Galih menoleh close-up
  {a:58.16,b:60.14,only:['galih'],props:[],cam:[-0.7,1.7,14.3],look:[0.76,1.28,16.11],frasa:'suara kecil menahan tawa',subjek:'reaksi Galih'},
  // kal14 "Dimas keluar memegang pemukul" -> Dimas sendiri + pemukul
- {a:60.14,b:62.34,only:['dimas'],props:['pemukul'],cam:[-0.15,1.5,12.85],look:[-0.7,0.9,15.45],frasa:'Dimas keluar memegang pemukul',subjek:'Dimas sendiri'},
+ {a:60.14,b:62.34,only:['dimas'],props:['pemukul'],cam:[0.05,1.5,12.85],look:[-0.45,0.9,15.45],frasa:'Dimas keluar memegang pemukul',subjek:'Dimas sendiri'},
  // kal14 "wajahnya pucat" -> close-up wajah Dimas
  {a:62.34,b:64.00,only:['dimas'],props:[],cam:[-1.68,1.28,14.12],look:[-0.85,0.98,15.4],frasa:'wajahnya pucat',subjek:'close-up wajah Dimas'},
 ];
@@ -1028,6 +1014,19 @@ window.renderFrame = frame => {
       pose.armR = [150 - 30 * raise + 25 * hit, 35 + 25 * raise - 20 * hit];
     }
     if (n === 20 && name !== 'sastro' && t >= 92.1) pose.expr = 'smile'; // lega
+    // prop menempel tangan kartu pemiliknya, datang berbarengan:
+    // tidak pernah tampil sebelum pemiliknya masuk frame.
+    if (name === 'wiryo' && t >= 45.0 && (t < 55.24 || t >= 58.2)) {
+      pose.holdR = 'tasbih';
+      pose.propPhase = (t < 47.84 ? (t - 45.0) * 1.9 : 2.84 * 1.9);
+    }
+    if (name === 'dimas' && t >= 60.14) {
+      pose.holdR = 'pemukul';
+      pose.propTilt = 0.42 + 0.05 * Math.sin(t * 22) * bump(t, 62.78, 0.6);
+    }
+    if (name === 'sari') pose.holdR = 'buku';
+    if (name === 'hendra') pose.holdR = 'gelas';
+    if (name === 'painem') pose.holdL = 'ember';
     ch.userData.setPose(pose);
     faceCam(ch);
     visible.push(name);
@@ -1043,8 +1042,12 @@ window.renderFrame = frame => {
   // prop
   for (const [name, pr] of Object.entries(PROPS)) {
     pr.visible = !!shot.show?.[name] && pc.ss.props.includes(name);
-    // tasbih tidak muncul duluan: hanya sejak Pak Wiryo datang (45,00)
-    if (name === 'tasbih' && t < 45.0) pr.visible = false;
+    // buku/gelas/ember/pemukul digambar di kartu pemiliknya, bukan 3D.
+    if (name !== 'tasbih') pr.visible = false;
+    // tasbih 3D hanya saat jatuh/di paving/dipungut (55,24-58,2);
+    // sebelum itu di tangan kartu Pak Wiryo sejak ia datang (45,00),
+    // tidak pernah muncul duluan melayang.
+    if (name === 'tasbih' && !(t >= 55.24 && t < 58.2)) pr.visible = false;
     pr.rotation.set(0, 0, 0);
     if (!pr.visible) continue;
     let p = [...shot.show[name]];
@@ -1081,22 +1084,6 @@ window.renderFrame = frame => {
     pr.position.set(...p);
     if (name !== 'ember') pr.scale.setScalar(
       { tasbih: 0.9, gelas: 1.5, pemukul: 0.95, buku: 1.15 }[name] || 1);
-  }
-  // tangan pemilik menempel prop: tasbih di tangan Pak Wiryo sampai
-  // jatuh dari tangannya; pemukul di tangan Dimas. Tidak melayang.
-  gripTasbih.visible = tasbih.visible && t >= 45.0 && t < 55.85;
-  if (gripTasbih.visible) {
-    const tp = tasbihPos(Math.min(t, 55.24)); // tangan tetap di titik lepas
-    gripTasbih.position.set(tp[0] + 0.13, tp[1] + 0.02, tp[2] - 0.02);
-    gripTasbih.rotation.set(0.2, 0.5, t < 47.84 ? Math.sin(t * 3) * 0.12 : 0);
-    const open = seg(t, 55.24, 55.35); // jari membuka saat jatuh
-    gripTasbih.scale.setScalar(1 + 0.25 * open);
-  }
-  gripPemukul.visible = pemukul.visible && (n === 14 || n === 15);
-  if (gripPemukul.visible) {
-    gripPemukul.position.set(pemukul.position.x - 0.03,
-      pemukul.position.y - 0.1, pemukul.position.z - 0.02);
-    gripPemukul.rotation.set(0.2, 0.5, pemukul.rotation.z * 0.7);
   }
   // subtitle kalimat utuh + kata aktif
   const active = SENT[n].words.find(w => t >= w.s && t < w.e + 0.08);
