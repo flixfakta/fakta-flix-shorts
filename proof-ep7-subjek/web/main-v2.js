@@ -238,8 +238,28 @@ const tasbih=new THREE.Group(); scene.add(tasbih);
     const bead=new THREE.Mesh(new THREE.SphereGeometry(0.028,8,8),mat(0x6a3a1e,0.5));
     bead.position.set(Math.cos(a)*0.13,Math.sin(a)*0.17,0); tasbih.add(bead);} }
 const pemukul=new THREE.Group(); scene.add(pemukul);
-{ const st=new THREE.Mesh(new THREE.CylinderGeometry(0.022,0.03,0.42,10),mat(0xc9a86a,0.8));
-  st.rotation.z=0.5; pemukul.add(st); }
+{ const st=new THREE.Mesh(new THREE.CylinderGeometry(0.03,0.04,0.5,10),mat(0xc9a86a,0.8));
+  st.rotation.z=0.5; pemukul.add(st);
+  const knob=new THREE.Mesh(new THREE.SphereGeometry(0.05,10,10),mat(0xa37f52,0.8));
+  knob.position.set(0.12,0.22,0); pemukul.add(knob); }
+// tangan 3D pemilik prop: telapak + jari melengkung memegang, supaya
+// tasbih/pemukul TIDAK melayang di close-up (koreksi bos 21 Des)
+function makeGrip(skin=0xc98a5a){
+  const g=new THREE.Group(); scene.add(g);
+  const palm=new THREE.Mesh(new THREE.SphereGeometry(0.062,12,10),mat(skin,0.75));
+  palm.scale.set(1,0.82,0.72); palm.castShadow=true; g.add(palm);
+  for(let i=0;i<4;i++){ // jari melingkungi prop di depan telapak
+    const f=new THREE.Mesh(new THREE.CapsuleGeometry(0.021,0.075,3,8),mat(skin,0.75));
+    const a=-0.55+i*0.36;
+    f.position.set(Math.sin(a)*0.075,0.045-Math.abs(i-1.5)*0.012,0.055);
+    f.rotation.set(1.15,0,a*0.7); f.castShadow=true; g.add(f);
+  }
+  const thumb=new THREE.Mesh(new THREE.CapsuleGeometry(0.023,0.07,3,8),mat(skin,0.75));
+  thumb.position.set(-0.085,0.01,0.04); thumb.rotation.set(0.7,0,0.9); g.add(thumb);
+  g.visible=false; return g;
+}
+const gripTasbih=makeGrip();   // tangan Pak Wiryo
+const gripPemukul=makeGrip();  // tangan Dimas
 const senterMati=new THREE.Group(); scene.add(senterMati);
 { const b=new THREE.Mesh(new THREE.CylinderGeometry(0.04,0.05,0.24,10),mat(0x37474f,0.5));
   b.rotation.z=Math.PI/2; senterMati.add(b); }
@@ -789,8 +809,9 @@ function kentSwing(t) {
 // posisi tasbih per waktu (berputar -> berhenti 47,84 -> jatuh 55,24
 // -> dipungut kal13 -> dipegang lagi), bukan lerp generik antar still
 function tasbihPos(t) {
-  const held10 = [-1.25, 0.95, 15.15], held11 = [-0.72, 0.95, 16.6];
-  const ground = [-0.05, 0.22, 17.65];
+  // di tangan Pak Wiryo: shot10 wiryo [-0.85,15.4], shot11/12 [0.35,18.15]
+  const held10 = [-1.18, 0.78, 15.18], held11 = [0.02, 0.78, 17.82];
+  const ground = [0.02, 0.2, 17.72]; // jatuh tepat di bawah tangannya
   if (t < 48.7) return held10;
   if (t < 49.6) return lerpPos(held10, held11, seg(t, 48.7, 49.6));
   if (t < 55.24) return held11;
@@ -815,26 +836,26 @@ const SUBSHOTS = [
  // kal8 "Kami berdiri di depan pos" -> Galih (pencerita) saja, pos di belakang
  {a:34.20,b:37.12,only:['galih'],props:[],cam:[-0.85,1.85,13.9],look:[0.85,1.2,16.2],frasa:'Kami berdiri di depan pos',subjek:'Galih saja'},
  // kal8 "kentongannya berayun sendiri" -> insert kentongan BESAR, tanpa orang
- {a:37.12,b:39.32,only:[],props:[],cam:[2.55,1.82,14.35],look:[2.7,1.68,16.35],frasa:'kentongannya berayun sendiri',subjek:'insert kentongan besar'},
+ {a:37.12,b:39.32,only:[],props:[],cam:[1.75,2.0,14.15],look:[2.7,1.92,16.35],frasa:'kentongannya berayun sendiri',subjek:'insert kentongan besar'},
  // kal9 "Tidak ada tangan" -> close-up kentongan lebih dekat, sisi kosong
- {a:39.32,b:40.94,only:[],props:[],cam:[2.5,1.72,14.85],look:[2.7,1.66,16.35],frasa:'Tidak ada tangan',subjek:'close-up kentongan tanpa tangan'},
+ {a:39.32,b:40.94,only:[],props:[],cam:[1.85,1.95,14.45],look:[2.7,1.9,16.35],frasa:'Tidak ada tangan',subjek:'close-up kentongan tanpa tangan'},
  // kal9 "tidak ada tali" -> detail gantungan atas kentongan
- {a:40.94,b:42.30,only:[],props:[],cam:[2.45,2.3,14.7],look:[2.7,2.1,16.35],frasa:'tidak ada tali',subjek:'detail gantungan kentongan'},
+ {a:40.94,b:42.30,only:[],props:[],cam:[1.9,2.35,14.6],look:[2.7,2.25,16.35],frasa:'tidak ada tali',subjek:'detail gantungan kentongan'},
  // kal9 "hanya tok, tok, tok" -> insert kentongan berayun tiap tok
- {a:42.30,b:45.00,only:[],props:[],cam:[2.6,1.8,14.3],look:[2.7,1.66,16.35],frasa:'hanya tok, tok, tok',subjek:'insert kentongan berayun'},
+ {a:42.30,b:45.00,only:[],props:[],cam:[1.7,2.0,14.1],look:[2.7,1.92,16.35],frasa:'hanya tok, tok, tok',subjek:'insert kentongan berayun'},
  // kal10 "Pak Wiryo datang terakhir" -> Wiryo masuk frame SENDIRI berjalan
  {a:45.00,b:47.48,only:['wiryo'],props:['tasbih'],cam:[-2.35,1.75,12.75],look:[-1.15,1.1,15.6],frasa:'Pak Wiryo datang terakhir',subjek:'Pak Wiryo sendiri masuk'},
  // kal10 "tasbihnya berhenti berputar" -> CLOSE-UP tasbih memenuhi frame
- {a:47.48,b:49.28,only:[],props:['tasbih'],cam:[-1.88,1.12,14.18],look:[-1.25,0.95,15.15],frasa:'tasbihnya berhenti berputar',subjek:'close-up tasbih'},
+ {a:47.48,b:49.28,only:['wiryo'],props:['tasbih'],cam:[-2.25,1.35,13.15],look:[-0.95,1.05,15.25],frasa:'tasbihnya berhenti berputar',subjek:'close-up tasbih'},
  // kal11 "Semua menatap tasbih itu, bukan kentongannya" -> wajah SATU-SATU
  {a:49.28,b:49.98,only:['galih'],props:[],cam:[-0.7,1.7,14.3],look:[0.76,1.28,16.11],frasa:'Semua menatap',subjek:'wajah Galih'},
  {a:49.98,b:50.64,only:['sari'],props:[],cam:[-0.95,1.62,15.45],look:[0.45,1.18,17.15],frasa:'tasbih itu',subjek:'wajah Bu Sari'},
  {a:50.64,b:51.30,only:['hendra'],props:[],cam:[-1.95,1.7,15.85],look:[-0.52,1.25,17.56],frasa:'bukan',subjek:'wajah Pak Hendra'},
  {a:51.30,b:52.22,only:['painem'],props:[],cam:[-1.35,1.58,16.45],look:[0.04,1.15,18.14],frasa:'kentongannya',subjek:'wajah Bu Painem'},
  // kal12 "Pukulan ketiga belas berhenti tepat saat" -> kentongan berhenti
- {a:52.22,b:54.74,only:[],props:[],cam:[2.55,1.82,14.35],look:[2.7,1.68,16.35],frasa:'Pukulan ketiga belas berhenti tepat saat',subjek:'insert kentongan berhenti'},
+ {a:52.22,b:54.74,only:[],props:[],cam:[1.75,2.0,14.15],look:[2.7,1.92,16.35],frasa:'Pukulan ketiga belas berhenti tepat saat',subjek:'insert kentongan berhenti'},
  // kal12 "tasbihnya jatuh" -> close-up tasbih jatuh ke paving
- {a:54.74,b:56.26,only:[],props:['tasbih'],cam:[-1.08,0.88,16.02],look:[-0.38,0.55,17.15],frasa:'tasbihnya jatuh',subjek:'close-up tasbih jatuh'},
+ {a:54.74,b:56.26,only:['wiryo'],props:['tasbih'],cam:[-1.15,1.15,15.95],look:[0.12,0.72,17.85],frasa:'tasbihnya jatuh',subjek:'close-up tasbih jatuh'},
  // kal13 "Dari belakang pos terdengar" -> belakang pos gelap, Dimas BELUM terlihat
  {a:56.26,b:58.16,only:[],props:[],cam:[8.3,2.0,21.6],look:[4.0,1.2,18.6],frasa:'Dari belakang pos terdengar',subjek:'belakang pos gelap'},
  // kal13 "suara kecil menahan tawa" -> reaksi Galih menoleh close-up
@@ -1043,9 +1064,27 @@ window.renderFrame = frame => {
       if (n === 19) pr.rotation.z = -0.8 * Math.max(bump(t, 84.22, 0.35),
         bump(t, 85.22, 0.35), bump(t, 86.32, 0.35));
     }
+    if (name === 'pemukul' && (n === 14 || n === 15))
+      p = [-0.35, 0.66, 15.12]; pr.rotation.z = -0.55; // tegak di tangan kanan Dimas
     pr.position.set(...p);
     if (name !== 'ember') pr.scale.setScalar(
-      { tasbih: 1.25, gelas: 1.5, pemukul: 1.35, buku: 1.15 }[name] || 1);
+      { tasbih: 0.9, gelas: 1.5, pemukul: 0.95, buku: 1.15 }[name] || 1);
+  }
+  // tangan pemilik menempel prop: tasbih di tangan Pak Wiryo sampai
+  // jatuh dari tangannya; pemukul di tangan Dimas. Tidak melayang.
+  gripTasbih.visible = tasbih.visible && t < 55.85;
+  if (gripTasbih.visible) {
+    const tp = tasbihPos(Math.min(t, 55.24)); // tangan tetap di titik lepas
+    gripTasbih.position.set(tp[0] + 0.13, tp[1] + 0.02, tp[2] - 0.02);
+    gripTasbih.rotation.set(0.2, 0.5, t < 47.84 ? Math.sin(t * 3) * 0.12 : 0);
+    const open = seg(t, 55.24, 55.35); // jari membuka saat jatuh
+    gripTasbih.scale.setScalar(1 + 0.25 * open);
+  }
+  gripPemukul.visible = pemukul.visible && (n === 14 || n === 15);
+  if (gripPemukul.visible) {
+    gripPemukul.position.set(pemukul.position.x - 0.03,
+      pemukul.position.y - 0.1, pemukul.position.z - 0.02);
+    gripPemukul.rotation.set(0.2, 0.5, pemukul.rotation.z * 0.7);
   }
   // subtitle kalimat utuh + kata aktif
   const active = SENT[n].words.find(w => t >= w.s && t < w.e + 0.08);
