@@ -1,0 +1,1364 @@
+{
+ "voFile": "Generated_Audio_December_21__2026_-_12_57PM_0_2lvy.wav",
+ "voStart": 0.0,
+ "voDuration": 107.93,
+ "estimated": false,
+ "method": "faster-whisper small int8 word timestamps + DP alignment",
+ "duration": 109.6,
+ "totalFrames": 3288,
+ "fps": 30,
+ "sentences": [
+  {
+   "n": 1,
+   "part": 1,
+   "shot": 1,
+   "text": "Kentongan ini dipukul tiga belas kali.",
+   "wordTimes": [
+    {
+     "w": "Kentongan",
+     "s": 0.0,
+     "e": 0.34
+    },
+    {
+     "w": "ini",
+     "s": 0.34,
+     "e": 0.5
+    },
+    {
+     "w": "dipukul",
+     "s": 0.5,
+     "e": 1.04
+    },
+    {
+     "w": "tiga",
+     "s": 1.04,
+     "e": 1.4
+    },
+    {
+     "w": "belas",
+     "s": 1.4,
+     "e": 1.76
+    },
+    {
+     "w": "kali",
+     "s": 1.76,
+     "e": 2.3
+    }
+   ],
+   "s": 0.0,
+   "e": 2.3
+  },
+  {
+   "n": 1,
+   "part": 2,
+   "shot": 1,
+   "text": "Posnya kosong.",
+   "wordTimes": [
+    {
+     "w": "Posnya",
+     "s": 2.9,
+     "e": 3.3
+    },
+    {
+     "w": "kosong",
+     "s": 3.3,
+     "e": 3.68
+    }
+   ],
+   "s": 2.9,
+   "e": 3.68
+  },
+  {
+   "n": 2,
+   "part": 1,
+   "shot": 2,
+   "text": "Pukulan pertama jam sebelas malam, dari rumahku menghadap pos.",
+   "wordTimes": [
+    {
+     "w": "Pukulan",
+     "s": 4.3,
+     "e": 4.76
+    },
+    {
+     "w": "pertama",
+     "s": 4.76,
+     "e": 5.12
+    },
+    {
+     "w": "jam",
+     "s": 5.84,
+     "e": 6.12
+    },
+    {
+     "w": "sebelas",
+     "s": 6.12,
+     "e": 6.48
+    },
+    {
+     "w": "malam",
+     "s": 6.48,
+     "e": 6.96
+    },
+    {
+     "w": "dari",
+     "s": 7.44,
+     "e": 8.0
+    },
+    {
+     "w": "rumahku",
+     "s": 8.0,
+     "e": 8.54
+    },
+    {
+     "w": "menghadap",
+     "s": 8.54,
+     "e": 9.24
+    },
+    {
+     "w": "pos",
+     "s": 9.24,
+     "e": 9.6
+    }
+   ],
+   "s": 4.3,
+   "e": 9.6
+  },
+  {
+   "n": 3,
+   "part": 1,
+   "shot": 3,
+   "text": "Aku menghitung sambil menahan napas, satu, dua, tiga.",
+   "wordTimes": [
+    {
+     "w": "Aku",
+     "s": 10.7,
+     "e": 10.94
+    },
+    {
+     "w": "menghitung",
+     "s": 10.94,
+     "e": 11.4
+    },
+    {
+     "w": "sambil",
+     "s": 11.4,
+     "e": 11.78
+    },
+    {
+     "w": "menahan",
+     "s": 11.78,
+     "e": 12.02
+    },
+    {
+     "w": "napas",
+     "s": 12.02,
+     "e": 12.46
+    },
+    {
+     "w": "satu",
+     "s": 13.32,
+     "e": 13.8
+    },
+    {
+     "w": "dua",
+     "s": 14.6,
+     "e": 15.02
+    },
+    {
+     "w": "tiga",
+     "s": 15.86,
+     "e": 16.3
+    }
+   ],
+   "s": 10.7,
+   "e": 16.3
+  },
+  {
+   "n": 4,
+   "part": 1,
+   "shot": 4,
+   "text": "Di pukulan ketujuh, aku menghitung mundur karena takut.",
+   "wordTimes": [
+    {
+     "w": "Di",
+     "s": 17.22,
+     "e": 17.4
+    },
+    {
+     "w": "pukulan",
+     "s": 17.4,
+     "e": 17.66
+    },
+    {
+     "w": "ketujuh",
+     "s": 17.66,
+     "e": 18.08
+    },
+    {
+     "w": "aku",
+     "s": 18.08,
+     "e": 18.46
+    },
+    {
+     "w": "menghitung",
+     "s": 18.46,
+     "e": 18.82
+    },
+    {
+     "w": "mundur",
+     "s": 18.82,
+     "e": 19.36
+    },
+    {
+     "w": "karena",
+     "s": 19.36,
+     "e": 19.62
+    },
+    {
+     "w": "takut",
+     "s": 19.62,
+     "e": 20.12
+    }
+   ],
+   "s": 17.22,
+   "e": 20.12
+  },
+  {
+   "n": 5,
+   "part": 1,
+   "shot": 5,
+   "text": "Bu Sari keluar membawa buku utangnya, kentongan memukul lagi.",
+   "wordTimes": [
+    {
+     "w": "Bu",
+     "s": 20.12,
+     "e": 21.0
+    },
+    {
+     "w": "Sari",
+     "s": 21.0,
+     "e": 21.42
+    },
+    {
+     "w": "keluar",
+     "s": 21.42,
+     "e": 21.72
+    },
+    {
+     "w": "membawa",
+     "s": 21.72,
+     "e": 22.16
+    },
+    {
+     "w": "buku",
+     "s": 22.16,
+     "e": 22.4
+    },
+    {
+     "w": "utangnya",
+     "s": 22.4,
+     "e": 22.92
+    },
+    {
+     "w": "kentongan",
+     "s": 23.4,
+     "e": 23.86
+    },
+    {
+     "w": "memukul",
+     "s": 23.86,
+     "e": 24.16
+    },
+    {
+     "w": "lagi",
+     "s": 24.16,
+     "e": 24.46
+    }
+   ],
+   "s": 20.12,
+   "e": 24.46
+  },
+  {
+   "n": 6,
+   "part": 1,
+   "shot": 6,
+   "text": "Pak Hendra datang membawa teh, tumpah tiap langkah, tok.",
+   "wordTimes": [
+    {
+     "w": "Pak",
+     "s": 24.46,
+     "e": 25.52
+    },
+    {
+     "w": "Hendra",
+     "s": 25.52,
+     "e": 25.9
+    },
+    {
+     "w": "datang",
+     "s": 25.9,
+     "e": 26.22
+    },
+    {
+     "w": "membawa",
+     "s": 26.22,
+     "e": 26.5
+    },
+    {
+     "w": "teh",
+     "s": 26.5,
+     "e": 26.78
+    },
+    {
+     "w": "tumpah",
+     "s": 27.12,
+     "e": 27.62
+    },
+    {
+     "w": "tiap",
+     "s": 27.62,
+     "e": 27.86
+    },
+    {
+     "w": "langkah",
+     "s": 27.86,
+     "e": 28.2
+    },
+    {
+     "w": "tok",
+     "s": 28.62,
+     "e": 28.8
+    }
+   ],
+   "s": 24.46,
+   "e": 28.8
+  },
+  {
+   "n": 7,
+   "part": 1,
+   "shot": 7,
+   "text": "Bu Painem memeluk embernya, tok, kami semua menoleh ke pos.",
+   "wordTimes": [
+    {
+     "w": "Bu",
+     "s": 29.64,
+     "e": 30.12
+    },
+    {
+     "w": "Painem",
+     "s": 30.12,
+     "e": 30.38
+    },
+    {
+     "w": "memeluk",
+     "s": 30.38,
+     "e": 30.7
+    },
+    {
+     "w": "embernya",
+     "s": 30.7,
+     "e": 31.2
+    },
+    {
+     "w": "tok",
+     "s": 31.72,
+     "e": 32.02
+    },
+    {
+     "w": "kami",
+     "s": 32.62,
+     "e": 32.86
+    },
+    {
+     "w": "semua",
+     "s": 32.86,
+     "e": 33.14
+    },
+    {
+     "w": "menoleh",
+     "s": 33.14,
+     "e": 33.5
+    },
+    {
+     "w": "ke",
+     "s": 33.5,
+     "e": 33.6
+    },
+    {
+     "w": "pos",
+     "s": 33.6,
+     "e": 33.86
+    }
+   ],
+   "s": 29.64,
+   "e": 33.86
+  },
+  {
+   "n": 8,
+   "part": 1,
+   "shot": 8,
+   "text": "Kami berdiri di depan pos, kentongannya berayun sendiri.",
+   "wordTimes": [
+    {
+     "w": "Kami",
+     "s": 34.68,
+     "e": 35.26
+    },
+    {
+     "w": "berdiri",
+     "s": 35.26,
+     "e": 35.68
+    },
+    {
+     "w": "di",
+     "s": 35.68,
+     "e": 35.88
+    },
+    {
+     "w": "depan",
+     "s": 35.88,
+     "e": 36.02
+    },
+    {
+     "w": "pos",
+     "s": 36.02,
+     "e": 36.34
+    },
+    {
+     "w": "kentongannya",
+     "s": 37.12,
+     "e": 37.68
+    },
+    {
+     "w": "berayun",
+     "s": 37.68,
+     "e": 38.08
+    },
+    {
+     "w": "sendiri",
+     "s": 38.08,
+     "e": 38.5
+    }
+   ],
+   "s": 34.68,
+   "e": 38.5
+  },
+  {
+   "n": 9,
+   "part": 1,
+   "shot": 9,
+   "text": "Tidak ada tangan, tidak ada tali, hanya tok, tok, tok.",
+   "wordTimes": [
+    {
+     "w": "Tidak",
+     "s": 39.32,
+     "e": 39.66
+    },
+    {
+     "w": "ada",
+     "s": 39.66,
+     "e": 39.86
+    },
+    {
+     "w": "tangan",
+     "s": 39.86,
+     "e": 40.38
+    },
+    {
+     "w": "tidak",
+     "s": 40.94,
+     "e": 41.16
+    },
+    {
+     "w": "ada",
+     "s": 41.16,
+     "e": 41.32
+    },
+    {
+     "w": "tali",
+     "s": 41.32,
+     "e": 41.8
+    },
+    {
+     "w": "hanya",
+     "s": 42.3,
+     "e": 42.62
+    },
+    {
+     "w": "tok",
+     "s": 42.62,
+     "e": 43.12
+    },
+    {
+     "w": "tok",
+     "s": 43.72,
+     "e": 44.0
+    },
+    {
+     "w": "tok",
+     "s": 44.6,
+     "e": 45.0
+    }
+   ],
+   "s": 39.32,
+   "e": 45.0
+  },
+  {
+   "n": 10,
+   "part": 1,
+   "shot": 10,
+   "text": "Pak Wiryo datang terakhir, tasbihnya berhenti berputar.",
+   "wordTimes": [
+    {
+     "w": "Pak",
+     "s": 45.0,
+     "e": 45.88
+    },
+    {
+     "w": "Wiryo",
+     "s": 45.88,
+     "e": 46.2
+    },
+    {
+     "w": "datang",
+     "s": 46.2,
+     "e": 46.44
+    },
+    {
+     "w": "terakhir",
+     "s": 46.44,
+     "e": 46.86
+    },
+    {
+     "w": "tasbihnya",
+     "s": 47.48,
+     "e": 47.84
+    },
+    {
+     "w": "berhenti",
+     "s": 47.84,
+     "e": 48.16
+    },
+    {
+     "w": "berputar",
+     "s": 48.16,
+     "e": 48.68
+    }
+   ],
+   "s": 45.0,
+   "e": 48.68
+  },
+  {
+   "n": 11,
+   "part": 1,
+   "shot": 11,
+   "text": "Semua menatap tasbih itu, bukan kentongannya.",
+   "wordTimes": [
+    {
+     "w": "Semua",
+     "s": 49.28,
+     "e": 49.62
+    },
+    {
+     "w": "menatap",
+     "s": 49.62,
+     "e": 49.98
+    },
+    {
+     "w": "tasbih",
+     "s": 49.98,
+     "e": 50.3
+    },
+    {
+     "w": "itu",
+     "s": 50.3,
+     "e": 50.54
+    },
+    {
+     "w": "bukan",
+     "s": 50.54,
+     "e": 50.94
+    },
+    {
+     "w": "kentongannya",
+     "s": 50.94,
+     "e": 51.58
+    }
+   ],
+   "s": 49.28,
+   "e": 51.58
+  },
+  {
+   "n": 12,
+   "part": 1,
+   "shot": 12,
+   "text": "Pukulan ketiga belas berhenti tepat saat tasbihnya jatuh.",
+   "wordTimes": [
+    {
+     "w": "Pukulan",
+     "s": 52.22,
+     "e": 52.66
+    },
+    {
+     "w": "ketiga",
+     "s": 52.66,
+     "e": 52.94
+    },
+    {
+     "w": "belas",
+     "s": 52.94,
+     "e": 53.4
+    },
+    {
+     "w": "berhenti",
+     "s": 53.4,
+     "e": 54.06
+    },
+    {
+     "w": "tepat",
+     "s": 54.06,
+     "e": 54.52
+    },
+    {
+     "w": "saat",
+     "s": 54.52,
+     "e": 54.74
+    },
+    {
+     "w": "tasbihnya",
+     "s": 54.74,
+     "e": 55.24
+    },
+    {
+     "w": "jatuh",
+     "s": 55.24,
+     "e": 55.66
+    }
+   ],
+   "s": 52.22,
+   "e": 55.66
+  },
+  {
+   "n": 13,
+   "part": 1,
+   "shot": 13,
+   "text": "Dari belakang pos terdengar suara kecil menahan tawa.",
+   "wordTimes": [
+    {
+     "w": "Dari",
+     "s": 56.26,
+     "e": 56.6
+    },
+    {
+     "w": "belakang",
+     "s": 56.6,
+     "e": 56.92
+    },
+    {
+     "w": "pos",
+     "s": 56.92,
+     "e": 57.18
+    },
+    {
+     "w": "terdengar",
+     "s": 57.66,
+     "e": 58.16
+    },
+    {
+     "w": "suara",
+     "s": 58.16,
+     "e": 58.38
+    },
+    {
+     "w": "kecil",
+     "s": 58.38,
+     "e": 58.76
+    },
+    {
+     "w": "menahan",
+     "s": 58.76,
+     "e": 59.02
+    },
+    {
+     "w": "tawa",
+     "s": 59.02,
+     "e": 59.36
+    }
+   ],
+   "s": 56.26,
+   "e": 59.36
+  },
+  {
+   "n": 14,
+   "part": 1,
+   "shot": 14,
+   "text": "Dimas keluar memegang pemukul, wajahnya pucat.",
+   "wordTimes": [
+    {
+     "w": "Dimas",
+     "s": 60.14,
+     "e": 60.56
+    },
+    {
+     "w": "keluar",
+     "s": 60.56,
+     "e": 60.82
+    },
+    {
+     "w": "memegang",
+     "s": 60.82,
+     "e": 61.26
+    },
+    {
+     "w": "pemukul",
+     "s": 61.26,
+     "e": 61.78
+    },
+    {
+     "w": "wajahnya",
+     "s": 62.34,
+     "e": 62.78
+    },
+    {
+     "w": "pucat",
+     "s": 62.78,
+     "e": 63.24
+    }
+   ],
+   "s": 60.14,
+   "e": 63.24
+  },
+  {
+   "n": 15,
+   "part": 1,
+   "shot": 15,
+   "text": "Ia berlatih meniru suara kentongan buat lomba sekolah.",
+   "wordTimes": [
+    {
+     "w": "Ia",
+     "s": 63.24,
+     "e": 64.5
+    },
+    {
+     "w": "berlatih",
+     "s": 64.5,
+     "e": 65.06
+    },
+    {
+     "w": "meniru",
+     "s": 65.06,
+     "e": 65.42
+    },
+    {
+     "w": "suara",
+     "s": 65.42,
+     "e": 65.66
+    },
+    {
+     "w": "kentongan",
+     "s": 65.66,
+     "e": 66.22
+    },
+    {
+     "w": "buat",
+     "s": 66.22,
+     "e": 66.42
+    },
+    {
+     "w": "lomba",
+     "s": 66.42,
+     "e": 66.66
+    },
+    {
+     "w": "sekolah",
+     "s": 66.66,
+     "e": 67.2
+    }
+   ],
+   "s": 63.24,
+   "e": 67.2
+  },
+  {
+   "n": 16,
+   "part": 1,
+   "shot": 16,
+   "text": "Tapi ia bersumpah baru memukul tiga kali, sisanya bukan dia.",
+   "wordTimes": [
+    {
+     "w": "Tapi",
+     "s": 67.56,
+     "e": 68.08
+    },
+    {
+     "w": "ia",
+     "s": 68.08,
+     "e": 68.22
+    },
+    {
+     "w": "bersumpah",
+     "s": 68.22,
+     "e": 68.76
+    },
+    {
+     "w": "baru",
+     "s": 69.04,
+     "e": 69.28
+    },
+    {
+     "w": "memukul",
+     "s": 69.28,
+     "e": 69.64
+    },
+    {
+     "w": "tiga",
+     "s": 69.64,
+     "e": 69.82
+    },
+    {
+     "w": "kali",
+     "s": 69.82,
+     "e": 70.14
+    },
+    {
+     "w": "sisanya",
+     "s": 70.84,
+     "e": 71.3
+    },
+    {
+     "w": "bukan",
+     "s": 71.3,
+     "e": 71.88
+    },
+    {
+     "w": "dia",
+     "s": 71.88,
+     "e": 72.2
+    }
+   ],
+   "s": 67.56,
+   "e": 72.2
+  },
+  {
+   "n": 17,
+   "part": 1,
+   "shot": 17,
+   "text": "Kami menatap kentongan itu, dan di belakangnya ada sosok berdiri.",
+   "wordTimes": [
+    {
+     "w": "Kami",
+     "s": 73.08,
+     "e": 73.6
+    },
+    {
+     "w": "menatap",
+     "s": 73.6,
+     "e": 73.96
+    },
+    {
+     "w": "kentongan",
+     "s": 73.96,
+     "e": 74.3
+    },
+    {
+     "w": "itu",
+     "s": 74.3,
+     "e": 74.52
+    },
+    {
+     "w": "dan",
+     "s": 75.22,
+     "e": 75.48
+    },
+    {
+     "w": "di",
+     "s": 75.48,
+     "e": 75.6
+    },
+    {
+     "w": "belakangnya",
+     "s": 75.6,
+     "e": 76.14
+    },
+    {
+     "w": "ada",
+     "s": 76.14,
+     "e": 77.02
+    },
+    {
+     "w": "sosok",
+     "s": 77.02,
+     "e": 77.34
+    },
+    {
+     "w": "berdiri",
+     "s": 77.34,
+     "e": 77.78
+    }
+   ],
+   "s": 73.08,
+   "e": 77.78
+  },
+  {
+   "n": 18,
+   "part": 1,
+   "shot": 18,
+   "text": "Pak Wiryo berbisik, itu bapakku, penjaga ronda dulu.",
+   "wordTimes": [
+    {
+     "w": "Pak",
+     "s": 78.74,
+     "e": 78.92
+    },
+    {
+     "w": "Wiryo",
+     "s": 78.92,
+     "e": 79.2
+    },
+    {
+     "w": "berbisik",
+     "s": 79.2,
+     "e": 79.7
+    },
+    {
+     "w": "itu",
+     "s": 80.24,
+     "e": 80.54
+    },
+    {
+     "w": "bapakku",
+     "s": 80.54,
+     "e": 81.06
+    },
+    {
+     "w": "penjaga",
+     "s": 81.52,
+     "e": 81.88
+    },
+    {
+     "w": "ronda",
+     "s": 81.88,
+     "e": 82.12
+    },
+    {
+     "w": "dulu",
+     "s": 82.12,
+     "e": 82.4
+    }
+   ],
+   "s": 78.74,
+   "e": 82.4
+  },
+  {
+   "n": 19,
+   "part": 1,
+   "shot": 19,
+   "text": "Dulu ia memukul kentongan tiga belas kali memanggil warga pulang.",
+   "wordTimes": [
+    {
+     "w": "Dulu",
+     "s": 83.36,
+     "e": 83.72
+    },
+    {
+     "w": "ia",
+     "s": 83.72,
+     "e": 84.22
+    },
+    {
+     "w": "memukul",
+     "s": 84.22,
+     "e": 84.56
+    },
+    {
+     "w": "kentongan",
+     "s": 84.56,
+     "e": 84.98
+    },
+    {
+     "w": "tiga",
+     "s": 84.98,
+     "e": 85.1
+    },
+    {
+     "w": "belas",
+     "s": 85.1,
+     "e": 85.22
+    },
+    {
+     "w": "kali",
+     "s": 85.22,
+     "e": 85.76
+    },
+    {
+     "w": "memanggil",
+     "s": 85.76,
+     "e": 86.32
+    },
+    {
+     "w": "warga",
+     "s": 86.32,
+     "e": 86.56
+    },
+    {
+     "w": "pulang",
+     "s": 86.56,
+     "e": 86.94
+    }
+   ],
+   "s": 83.36,
+   "e": 86.94
+  },
+  {
+   "n": 20,
+   "part": 1,
+   "shot": 20,
+   "text": "Sosok itu memukul sekali lagi, lalu hilang bersama bunyinya.",
+   "wordTimes": [
+    {
+     "w": "Sosok",
+     "s": 87.6,
+     "e": 88.1
+    },
+    {
+     "w": "itu",
+     "s": 88.1,
+     "e": 88.32
+    },
+    {
+     "w": "memukul",
+     "s": 88.32,
+     "e": 89.42
+    },
+    {
+     "w": "sekali",
+     "s": 89.42,
+     "e": 89.62
+    },
+    {
+     "w": "lagi",
+     "s": 89.62,
+     "e": 89.98
+    },
+    {
+     "w": "lalu",
+     "s": 90.66,
+     "e": 90.92
+    },
+    {
+     "w": "hilang",
+     "s": 90.92,
+     "e": 91.32
+    },
+    {
+     "w": "bersama",
+     "s": 91.32,
+     "e": 91.64
+    },
+    {
+     "w": "bunyinya",
+     "s": 91.64,
+     "e": 92.1
+    }
+   ],
+   "s": 87.6,
+   "e": 92.1
+  },
+  {
+   "n": 21,
+   "part": 1,
+   "shot": 21,
+   "text": "Malam itu kami pulang bersama, tidak ada berjalan sendiri.",
+   "wordTimes": [
+    {
+     "w": "Malam",
+     "s": 93.24,
+     "e": 93.36
+    },
+    {
+     "w": "itu",
+     "s": 93.36,
+     "e": 93.58
+    },
+    {
+     "w": "kami",
+     "s": 93.92,
+     "e": 94.34
+    },
+    {
+     "w": "pulang",
+     "s": 94.34,
+     "e": 94.66
+    },
+    {
+     "w": "bersama",
+     "s": 94.66,
+     "e": 95.0
+    },
+    {
+     "w": "tidak",
+     "s": 95.42,
+     "e": 95.84
+    },
+    {
+     "w": "ada",
+     "s": 95.84,
+     "e": 96.0
+    },
+    {
+     "w": "berjalan",
+     "s": 96.0,
+     "e": 96.3
+    },
+    {
+     "w": "sendiri",
+     "s": 96.3,
+     "e": 96.62
+    }
+   ],
+   "s": 93.24,
+   "e": 96.62
+  },
+  {
+   "n": 22,
+   "part": 1,
+   "shot": 22,
+   "text": "Di rumah aku menghitung langkah sampai pintu, berhenti di tiga belas.",
+   "wordTimes": [
+    {
+     "w": "Di",
+     "s": 97.42,
+     "e": 97.8
+    },
+    {
+     "w": "rumah",
+     "s": 97.8,
+     "e": 98.0
+    },
+    {
+     "w": "aku",
+     "s": 98.0,
+     "e": 98.5
+    },
+    {
+     "w": "menghitung",
+     "s": 98.5,
+     "e": 98.8
+    },
+    {
+     "w": "langkah",
+     "s": 98.8,
+     "e": 99.2
+    },
+    {
+     "w": "sampai",
+     "s": 99.2,
+     "e": 99.46
+    },
+    {
+     "w": "pintu",
+     "s": 99.46,
+     "e": 99.92
+    },
+    {
+     "w": "berhenti",
+     "s": 100.36,
+     "e": 101.04
+    },
+    {
+     "w": "di",
+     "s": 101.04,
+     "e": 101.24
+    },
+    {
+     "w": "tiga",
+     "s": 101.24,
+     "e": 101.37
+    },
+    {
+     "w": "belas",
+     "s": 101.37,
+     "e": 101.5
+    }
+   ],
+   "s": 97.42,
+   "e": 101.5
+  },
+  {
+   "n": 23,
+   "part": 1,
+   "shot": 23,
+   "text": "Sejak itu, kalau kentongan berbunyi, kami tidak takut, kami pulang.",
+   "wordTimes": [
+    {
+     "w": "Sejak",
+     "s": 102.62,
+     "e": 103.06
+    },
+    {
+     "w": "itu",
+     "s": 103.06,
+     "e": 103.34
+    },
+    {
+     "w": "kalau",
+     "s": 103.34,
+     "e": 104.1
+    },
+    {
+     "w": "kentongan",
+     "s": 104.1,
+     "e": 104.44
+    },
+    {
+     "w": "berbunyi",
+     "s": 104.44,
+     "e": 104.88
+    },
+    {
+     "w": "kami",
+     "s": 105.58,
+     "e": 105.8
+    },
+    {
+     "w": "tidak",
+     "s": 105.8,
+     "e": 106.0
+    },
+    {
+     "w": "takut",
+     "s": 106.0,
+     "e": 106.44
+    },
+    {
+     "w": "kami",
+     "s": 107.04,
+     "e": 107.4
+    },
+    {
+     "w": "pulang",
+     "s": 107.4,
+     "e": 107.8
+    }
+   ],
+   "s": 102.62,
+   "e": 107.8
+  }
+ ],
+ "shots": [
+  {
+   "shot": 1,
+   "s": 0.0,
+   "e": 3.68
+  },
+  {
+   "shot": 2,
+   "s": 4.3,
+   "e": 9.6
+  },
+  {
+   "shot": 3,
+   "s": 10.7,
+   "e": 16.3
+  },
+  {
+   "shot": 4,
+   "s": 17.22,
+   "e": 20.12
+  },
+  {
+   "shot": 5,
+   "s": 20.12,
+   "e": 24.46
+  },
+  {
+   "shot": 6,
+   "s": 24.46,
+   "e": 28.8
+  },
+  {
+   "shot": 7,
+   "s": 29.64,
+   "e": 33.86
+  },
+  {
+   "shot": 8,
+   "s": 34.68,
+   "e": 38.5
+  },
+  {
+   "shot": 9,
+   "s": 39.32,
+   "e": 45.0
+  },
+  {
+   "shot": 10,
+   "s": 45.0,
+   "e": 48.68
+  },
+  {
+   "shot": 11,
+   "s": 49.28,
+   "e": 51.58
+  },
+  {
+   "shot": 12,
+   "s": 52.22,
+   "e": 55.66
+  },
+  {
+   "shot": 13,
+   "s": 56.26,
+   "e": 59.36
+  },
+  {
+   "shot": 14,
+   "s": 60.14,
+   "e": 63.24
+  },
+  {
+   "shot": 15,
+   "s": 63.24,
+   "e": 67.2
+  },
+  {
+   "shot": 16,
+   "s": 67.56,
+   "e": 72.2
+  },
+  {
+   "shot": 17,
+   "s": 73.08,
+   "e": 77.78
+  },
+  {
+   "shot": 18,
+   "s": 78.74,
+   "e": 82.4
+  },
+  {
+   "shot": 19,
+   "s": 83.36,
+   "e": 86.94
+  },
+  {
+   "shot": 20,
+   "s": 87.6,
+   "e": 92.1
+  },
+  {
+   "shot": 21,
+   "s": 93.24,
+   "e": 96.62
+  },
+  {
+   "shot": 22,
+   "s": 97.42,
+   "e": 101.5
+  },
+  {
+   "shot": 23,
+   "s": 102.62,
+   "e": 107.8
+  }
+ ]
+}
