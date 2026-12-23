@@ -1,0 +1,1766 @@
+{
+ "voFile": "Generated_Audio_December_23__2026_-_3_07PM_2_g07m.wav",
+ "voDuration": 107.25,
+ "estimated": false,
+ "method": "faster-whisper small int8 word timestamps + DP alignment",
+ "duration": 108.92,
+ "totalFrames": 3268,
+ "fps": 30,
+ "sentences": [
+  {
+   "n": 1,
+   "shot": 1,
+   "text": "Orang-orangan ini maju tiga langkah.",
+   "wordTimes": [
+    {
+     "w": "orang-orangan",
+     "s": 0.24,
+     "e": 0.7
+    },
+    {
+     "w": "ini",
+     "s": 0.7,
+     "e": 1.08
+    },
+    {
+     "w": "maju",
+     "s": 1.08,
+     "e": 1.88
+    },
+    {
+     "w": "tiga",
+     "s": 1.88,
+     "e": 2.08
+    },
+    {
+     "w": "langkah",
+     "s": 2.08,
+     "e": 2.5
+    }
+   ],
+   "s": 0.24,
+   "e": 2.5
+  },
+  {
+   "n": 2,
+   "shot": 2,
+   "text": "Sawahnya kosong.",
+   "wordTimes": [
+    {
+     "w": "sawahnya",
+     "s": 3.16,
+     "e": 3.66
+    },
+    {
+     "w": "kosong",
+     "s": 3.66,
+     "e": 4.1
+    }
+   ],
+   "s": 3.16,
+   "e": 4.1
+  },
+  {
+   "n": 3,
+   "shot": 3,
+   "text": "Dan capingnya berbunyi mencicit sendiri.",
+   "wordTimes": [
+    {
+     "w": "dan",
+     "s": 4.38,
+     "e": 5.04
+    },
+    {
+     "w": "capingnya",
+     "s": 5.04,
+     "e": 5.62
+    },
+    {
+     "w": "berbunyi",
+     "s": 5.62,
+     "e": 6.02
+    },
+    {
+     "w": "mencicit",
+     "s": 6.02,
+     "e": 6.64
+    },
+    {
+     "w": "sendiri",
+     "s": 6.64,
+     "e": 6.96
+    }
+   ],
+   "s": 4.38,
+   "e": 6.96
+  },
+  {
+   "n": 4,
+   "shot": 4,
+   "text": "Tidak ada angin, dan semua burung berhenti bersuara.",
+   "wordTimes": [
+    {
+     "w": "tidak",
+     "s": 7.56,
+     "e": 7.9
+    },
+    {
+     "w": "ada",
+     "s": 7.9,
+     "e": 8.02
+    },
+    {
+     "w": "angin",
+     "s": 8.02,
+     "e": 8.4
+    },
+    {
+     "w": "dan",
+     "s": 8.96,
+     "e": 9.18
+    },
+    {
+     "w": "semua",
+     "s": 9.18,
+     "e": 9.42
+    },
+    {
+     "w": "burung",
+     "s": 9.42,
+     "e": 9.76
+    },
+    {
+     "w": "berhenti",
+     "s": 9.76,
+     "e": 10.14
+    },
+    {
+     "w": "bersuara",
+     "s": 10.14,
+     "e": 10.68
+    }
+   ],
+   "s": 7.56,
+   "e": 10.68
+  },
+  {
+   "n": 5,
+   "shot": 5,
+   "text": "Aku menghitung jejak lumpurnya mundur karena takut.",
+   "wordTimes": [
+    {
+     "w": "aku",
+     "s": 11.42,
+     "e": 11.64
+    },
+    {
+     "w": "menghitung",
+     "s": 11.64,
+     "e": 12.06
+    },
+    {
+     "w": "jejak",
+     "s": 12.06,
+     "e": 12.36
+    },
+    {
+     "w": "lumpurnya",
+     "s": 12.36,
+     "e": 12.78
+    },
+    {
+     "w": "mundur",
+     "s": 12.78,
+     "e": 13.16
+    },
+    {
+     "w": "karena",
+     "s": 13.16,
+     "e": 13.34
+    },
+    {
+     "w": "takut",
+     "s": 13.34,
+     "e": 13.72
+    }
+   ],
+   "s": 11.42,
+   "e": 13.72
+  },
+  {
+   "n": 6,
+   "shot": 6,
+   "text": "Tiga, dua, satu, berhenti tepat di tiangnya.",
+   "wordTimes": [
+    {
+     "w": "tiga",
+     "s": 14.32,
+     "e": 14.78
+    },
+    {
+     "w": "dua",
+     "s": 15.48,
+     "e": 15.9
+    },
+    {
+     "w": "satu",
+     "s": 16.74,
+     "e": 17.24
+    },
+    {
+     "w": "berhenti",
+     "s": 18.0,
+     "e": 18.44
+    },
+    {
+     "w": "tepat",
+     "s": 18.44,
+     "e": 18.96
+    },
+    {
+     "w": "di",
+     "s": 18.96,
+     "e": 19.08
+    },
+    {
+     "w": "tiangnya",
+     "s": 19.08,
+     "e": 19.46
+    }
+   ],
+   "s": 14.32,
+   "e": 19.46
+  },
+  {
+   "n": 7,
+   "shot": 7,
+   "text": "Tetapi tidak ada jejak yang kembali.",
+   "wordTimes": [
+    {
+     "w": "tetapi",
+     "s": 19.98,
+     "e": 20.66
+    },
+    {
+     "w": "tidak",
+     "s": 20.66,
+     "e": 21.46
+    },
+    {
+     "w": "ada",
+     "s": 21.46,
+     "e": 21.74
+    },
+    {
+     "w": "jejak",
+     "s": 21.74,
+     "e": 22.08
+    },
+    {
+     "w": "yang",
+     "s": 22.08,
+     "e": 22.22
+    },
+    {
+     "w": "kembali",
+     "s": 22.22,
+     "e": 22.64
+    }
+   ],
+   "s": 19.98,
+   "e": 22.64
+  },
+  {
+   "n": 8,
+   "shot": 8,
+   "text": "Pak Karto datang dari saung sambil membawa cangkulnya.",
+   "wordTimes": [
+    {
+     "w": "pak",
+     "s": 23.32,
+     "e": 23.56
+    },
+    {
+     "w": "karto",
+     "s": 23.56,
+     "e": 23.78
+    },
+    {
+     "w": "datang",
+     "s": 23.78,
+     "e": 24.06
+    },
+    {
+     "w": "dari",
+     "s": 24.06,
+     "e": 24.26
+    },
+    {
+     "w": "saung",
+     "s": 24.26,
+     "e": 24.58
+    },
+    {
+     "w": "sambil",
+     "s": 24.58,
+     "e": 25.02
+    },
+    {
+     "w": "membawa",
+     "s": 25.02,
+     "e": 25.32
+    },
+    {
+     "w": "cangkulnya",
+     "s": 25.32,
+     "e": 25.84
+    }
+   ],
+   "s": 23.32,
+   "e": 25.84
+  },
+  {
+   "n": 9,
+   "shot": 9,
+   "text": "Ia melihat lubang lama yang kosong, lalu wajahnya berubah.",
+   "wordTimes": [
+    {
+     "w": "ia",
+     "s": 26.3,
+     "e": 26.58
+    },
+    {
+     "w": "melihat",
+     "s": 26.58,
+     "e": 26.82
+    },
+    {
+     "w": "lubang",
+     "s": 26.82,
+     "e": 27.04
+    },
+    {
+     "w": "lama",
+     "s": 27.04,
+     "e": 27.24
+    },
+    {
+     "w": "yang",
+     "s": 27.24,
+     "e": 27.38
+    },
+    {
+     "w": "kosong",
+     "s": 27.38,
+     "e": 27.78
+    },
+    {
+     "w": "lalu",
+     "s": 28.3,
+     "e": 28.56
+    },
+    {
+     "w": "wajahnya",
+     "s": 28.56,
+     "e": 28.88
+    },
+    {
+     "w": "berubah",
+     "s": 28.88,
+     "e": 29.22
+    }
+   ],
+   "s": 26.3,
+   "e": 29.22
+  },
+  {
+   "n": 10,
+   "shot": 9,
+   "text": "Ini hari ketiga, katanya pelan.",
+   "wordTimes": [
+    {
+     "w": "ini",
+     "s": 29.75,
+     "e": 30.06
+    },
+    {
+     "w": "hari",
+     "s": 30.06,
+     "e": 30.3
+    },
+    {
+     "w": "ketiga",
+     "s": 30.3,
+     "e": 30.42
+    },
+    {
+     "w": "katanya",
+     "s": 31.32,
+     "e": 31.92
+    },
+    {
+     "w": "pelan",
+     "s": 31.92,
+     "e": 32.24
+    }
+   ],
+   "s": 29.75,
+   "e": 32.24
+  },
+  {
+   "n": 11,
+   "shot": 10,
+   "text": "Di saung, cangkir Pak Karto masih hangat di atas bangku.",
+   "wordTimes": [
+    {
+     "w": "di",
+     "s": 32.24,
+     "e": 32.8
+    },
+    {
+     "w": "saung",
+     "s": 32.8,
+     "e": 33.3
+    },
+    {
+     "w": "cangkir",
+     "s": 33.72,
+     "e": 34.12
+    },
+    {
+     "w": "pak",
+     "s": 34.12,
+     "e": 34.26
+    },
+    {
+     "w": "karto",
+     "s": 34.26,
+     "e": 34.5
+    },
+    {
+     "w": "masih",
+     "s": 34.5,
+     "e": 34.74
+    },
+    {
+     "w": "hangat",
+     "s": 34.74,
+     "e": 35.1
+    },
+    {
+     "w": "di",
+     "s": 35.1,
+     "e": 35.2
+    },
+    {
+     "w": "atas",
+     "s": 35.2,
+     "e": 35.34
+    },
+    {
+     "w": "bangku",
+     "s": 35.34,
+     "e": 35.7
+    }
+   ],
+   "s": 32.24,
+   "e": 35.7
+  },
+  {
+   "n": 12,
+   "shot": 11,
+   "text": "Tetapi ada jejak kaki kecil basah dari saung menuju jembatan.",
+   "wordTimes": [
+    {
+     "w": "tetapi",
+     "s": 36.16,
+     "e": 36.64
+    },
+    {
+     "w": "ada",
+     "s": 36.64,
+     "e": 36.86
+    },
+    {
+     "w": "jejak",
+     "s": 36.86,
+     "e": 37.12
+    },
+    {
+     "w": "kaki",
+     "s": 37.12,
+     "e": 37.3
+    },
+    {
+     "w": "kecil",
+     "s": 37.3,
+     "e": 37.66
+    },
+    {
+     "w": "basah",
+     "s": 37.66,
+     "e": 38.2
+    },
+    {
+     "w": "dari",
+     "s": 38.2,
+     "e": 38.82
+    },
+    {
+     "w": "saung",
+     "s": 38.82,
+     "e": 39.34
+    },
+    {
+     "w": "menuju",
+     "s": 39.34,
+     "e": 39.62
+    },
+    {
+     "w": "jembatan",
+     "s": 39.62,
+     "e": 40.08
+    }
+   ],
+   "s": 36.16,
+   "e": 40.08
+  },
+  {
+   "n": 13,
+   "shot": 12,
+   "text": "Pak Karto mengaku orang-orangan itu berpindah tiga hari ini.",
+   "wordTimes": [
+    {
+     "w": "pak",
+     "s": 40.66,
+     "e": 40.84
+    },
+    {
+     "w": "karto",
+     "s": 40.84,
+     "e": 41.08
+    },
+    {
+     "w": "mengaku",
+     "s": 41.08,
+     "e": 41.5
+    },
+    {
+     "w": "orang-orangan",
+     "s": 42.26,
+     "e": 42.64
+    },
+    {
+     "w": "itu",
+     "s": 42.64,
+     "e": 42.78
+    },
+    {
+     "w": "berpindah",
+     "s": 42.78,
+     "e": 43.24
+    },
+    {
+     "w": "tiga",
+     "s": 43.24,
+     "e": 43.42
+    },
+    {
+     "w": "hari",
+     "s": 43.42,
+     "e": 43.64
+    },
+    {
+     "w": "ini",
+     "s": 43.64,
+     "e": 43.86
+    }
+   ],
+   "s": 40.66,
+   "e": 43.86
+  },
+  {
+   "n": 14,
+   "shot": 13,
+   "text": "Selalu tiga langkah, dan selalu menjelang sore.",
+   "wordTimes": [
+    {
+     "w": "selalu",
+     "s": 44.44,
+     "e": 44.82
+    },
+    {
+     "w": "tiga",
+     "s": 44.82,
+     "e": 45.02
+    },
+    {
+     "w": "langkah",
+     "s": 45.02,
+     "e": 45.38
+    },
+    {
+     "w": "dan",
+     "s": 45.96,
+     "e": 46.18
+    },
+    {
+     "w": "selalu",
+     "s": 46.18,
+     "e": 46.5
+    },
+    {
+     "w": "menjelang",
+     "s": 46.5,
+     "e": 46.8
+    },
+    {
+     "w": "sore",
+     "s": 46.8,
+     "e": 46.98
+    }
+   ],
+   "s": 44.44,
+   "e": 46.98
+  },
+  {
+   "n": 15,
+   "shot": 13,
+   "text": "Padahal sore ini Pak Karto baru pulang dari pasar.",
+   "wordTimes": [
+    {
+     "w": "padahal",
+     "s": 47.5,
+     "e": 48.12
+    },
+    {
+     "w": "sore",
+     "s": 48.12,
+     "e": 48.38
+    },
+    {
+     "w": "ini",
+     "s": 48.38,
+     "e": 48.6
+    },
+    {
+     "w": "pak",
+     "s": 48.6,
+     "e": 48.78
+    },
+    {
+     "w": "karto",
+     "s": 48.78,
+     "e": 49.02
+    },
+    {
+     "w": "baru",
+     "s": 49.02,
+     "e": 49.16
+    },
+    {
+     "w": "pulang",
+     "s": 49.16,
+     "e": 49.38
+    },
+    {
+     "w": "dari",
+     "s": 49.38,
+     "e": 49.52
+    },
+    {
+     "w": "pasar",
+     "s": 49.52,
+     "e": 49.78
+    }
+   ],
+   "s": 47.5,
+   "e": 49.78
+  },
+  {
+   "n": 16,
+   "shot": 14,
+   "text": "Jadi siapa yang menggesernya, dan kenapa cicitnya ikut berpindah?",
+   "wordTimes": [
+    {
+     "w": "jadi",
+     "s": 50.48,
+     "e": 50.74
+    },
+    {
+     "w": "siapa",
+     "s": 50.74,
+     "e": 51.16
+    },
+    {
+     "w": "yang",
+     "s": 51.16,
+     "e": 51.32
+    },
+    {
+     "w": "menggesernya",
+     "s": 51.32,
+     "e": 51.88
+    },
+    {
+     "w": "dan",
+     "s": 52.46,
+     "e": 52.68
+    },
+    {
+     "w": "kenapa",
+     "s": 52.68,
+     "e": 52.98
+    },
+    {
+     "w": "cicitnya",
+     "s": 52.98,
+     "e": 53.36
+    },
+    {
+     "w": "ikut",
+     "s": 53.36,
+     "e": 53.54
+    },
+    {
+     "w": "berpindah",
+     "s": 53.54,
+     "e": 54.02
+    }
+   ],
+   "s": 50.48,
+   "e": 54.02
+  },
+  {
+   "n": 17,
+   "shot": 15,
+   "text": "Kami mengikuti jejak kecil itu sampai ke jembatan.",
+   "wordTimes": [
+    {
+     "w": "kami",
+     "s": 54.5,
+     "e": 54.72
+    },
+    {
+     "w": "mengikuti",
+     "s": 54.72,
+     "e": 55.08
+    },
+    {
+     "w": "jejak",
+     "s": 55.08,
+     "e": 55.32
+    },
+    {
+     "w": "kecil",
+     "s": 55.32,
+     "e": 55.58
+    },
+    {
+     "w": "itu",
+     "s": 55.58,
+     "e": 55.76
+    },
+    {
+     "w": "sampai",
+     "s": 55.76,
+     "e": 56.06
+    },
+    {
+     "w": "ke",
+     "s": 56.06,
+     "e": 56.06
+    },
+    {
+     "w": "jembatan",
+     "s": 56.06,
+     "e": 56.68
+    }
+   ],
+   "s": 54.5,
+   "e": 56.68
+  },
+  {
+   "n": 18,
+   "shot": 15,
+   "text": "Di tengah jembatan, Bu Painem sedang memarahi embernya.",
+   "wordTimes": [
+    {
+     "w": "di",
+     "s": 57.18,
+     "e": 57.5
+    },
+    {
+     "w": "tengah",
+     "s": 57.5,
+     "e": 57.76
+    },
+    {
+     "w": "jembatan",
+     "s": 57.76,
+     "e": 58.2
+    },
+    {
+     "w": "bu",
+     "s": 58.58,
+     "e": 58.76
+    },
+    {
+     "w": "painem",
+     "s": 58.76,
+     "e": 58.96
+    },
+    {
+     "w": "sedang",
+     "s": 58.96,
+     "e": 59.22
+    },
+    {
+     "w": "memarahi",
+     "s": 59.22,
+     "e": 59.6
+    },
+    {
+     "w": "embernya",
+     "s": 59.6,
+     "e": 60.02
+    }
+   ],
+   "s": 57.18,
+   "e": 60.02
+  },
+  {
+   "n": 19,
+   "shot": 15,
+   "text": "Jangan kabur lagi, Siti, katanya pada ember yang ia bawa.",
+   "wordTimes": [
+    {
+     "w": "jangan",
+     "s": 60.5,
+     "e": 60.92
+    },
+    {
+     "w": "kabur",
+     "s": 60.92,
+     "e": 61.18
+    },
+    {
+     "w": "lagi",
+     "s": 61.18,
+     "e": 61.44
+    },
+    {
+     "w": "siti",
+     "s": 61.64,
+     "e": 61.78
+    },
+    {
+     "w": "katanya",
+     "s": 62.56,
+     "e": 62.92
+    },
+    {
+     "w": "pada",
+     "s": 62.92,
+     "e": 63.1
+    },
+    {
+     "w": "ember",
+     "s": 63.1,
+     "e": 63.34
+    },
+    {
+     "w": "yang",
+     "s": 63.34,
+     "e": 63.5
+    },
+    {
+     "w": "ia",
+     "s": 63.5,
+     "e": 63.6
+    },
+    {
+     "w": "bawa",
+     "s": 63.6,
+     "e": 63.92
+    }
+   ],
+   "s": 60.5,
+   "e": 63.92
+  },
+  {
+   "n": 20,
+   "shot": 16,
+   "text": "Lalu dari bawah jembatan terdengar cicit yang sama persis.",
+   "wordTimes": [
+    {
+     "w": "lalu",
+     "s": 64.52,
+     "e": 64.84
+    },
+    {
+     "w": "dari",
+     "s": 64.84,
+     "e": 65.0
+    },
+    {
+     "w": "bawah",
+     "s": 65.0,
+     "e": 65.24
+    },
+    {
+     "w": "jembatan",
+     "s": 65.24,
+     "e": 65.6
+    },
+    {
+     "w": "terdengar",
+     "s": 65.66,
+     "e": 66.0
+    },
+    {
+     "w": "cicit",
+     "s": 66.0,
+     "e": 66.32
+    },
+    {
+     "w": "yang",
+     "s": 66.32,
+     "e": 66.48
+    },
+    {
+     "w": "sama",
+     "s": 66.48,
+     "e": 66.86
+    },
+    {
+     "w": "persis",
+     "s": 66.86,
+     "e": 67.28
+    }
+   ],
+   "s": 64.52,
+   "e": 67.28
+  },
+  {
+   "n": 21,
+   "shot": 16,
+   "text": "Dimas muncul sambil menirukan bunyi itu terlalu mirip.",
+   "wordTimes": [
+    {
+     "w": "dimas",
+     "s": 68.0,
+     "e": 68.36
+    },
+    {
+     "w": "muncul",
+     "s": 68.36,
+     "e": 68.76
+    },
+    {
+     "w": "sambil",
+     "s": 68.76,
+     "e": 69.04
+    },
+    {
+     "w": "menirukan",
+     "s": 69.04,
+     "e": 69.4
+    },
+    {
+     "w": "bunyi",
+     "s": 69.4,
+     "e": 69.64
+    },
+    {
+     "w": "itu",
+     "s": 69.64,
+     "e": 69.92
+    },
+    {
+     "w": "terlalu",
+     "s": 70.5,
+     "e": 70.9
+    },
+    {
+     "w": "mirip",
+     "s": 70.9,
+     "e": 71.2
+    }
+   ],
+   "s": 68.0,
+   "e": 71.2
+  },
+  {
+   "n": 22,
+   "shot": 17,
+   "text": "Tetapi cicit dari caping menjawabnya dari sawah.",
+   "wordTimes": [
+    {
+     "w": "tetapi",
+     "s": 71.8,
+     "e": 72.18
+    },
+    {
+     "w": "cicit",
+     "s": 72.82,
+     "e": 73.18
+    },
+    {
+     "w": "dari",
+     "s": 73.18,
+     "e": 73.38
+    },
+    {
+     "w": "caping",
+     "s": 73.38,
+     "e": 73.72
+    },
+    {
+     "w": "menjawabnya",
+     "s": 73.72,
+     "e": 74.16
+    },
+    {
+     "w": "dari",
+     "s": 74.16,
+     "e": 74.32
+    },
+    {
+     "w": "sawah",
+     "s": 74.32,
+     "e": 74.66
+    }
+   ],
+   "s": 71.8,
+   "e": 74.66
+  },
+  {
+   "n": 23,
+   "shot": 17,
+   "text": "Dimas langsung terdiam dan menunduk.",
+   "wordTimes": [
+    {
+     "w": "dimas",
+     "s": 75.24,
+     "e": 75.68
+    },
+    {
+     "w": "langsung",
+     "s": 75.68,
+     "e": 75.98
+    },
+    {
+     "w": "terdiam",
+     "s": 75.98,
+     "e": 76.34
+    },
+    {
+     "w": "dan",
+     "s": 76.34,
+     "e": 76.48
+    },
+    {
+     "w": "menunduk",
+     "s": 76.48,
+     "e": 76.86
+    }
+   ],
+   "s": 75.24,
+   "e": 76.86
+  },
+  {
+   "n": 24,
+   "shot": 18,
+   "text": "Kami kembali ke sawah sebelum matahari turun.",
+   "wordTimes": [
+    {
+     "w": "kami",
+     "s": 77.32,
+     "e": 77.56
+    },
+    {
+     "w": "kembali",
+     "s": 77.56,
+     "e": 77.82
+    },
+    {
+     "w": "ke",
+     "s": 77.82,
+     "e": 77.92
+    },
+    {
+     "w": "sawah",
+     "s": 77.92,
+     "e": 78.2
+    },
+    {
+     "w": "sebelum",
+     "s": 78.2,
+     "e": 78.44
+    },
+    {
+     "w": "matahari",
+     "s": 78.44,
+     "e": 78.7
+    },
+    {
+     "w": "turun",
+     "s": 78.7,
+     "e": 78.98
+    }
+   ],
+   "s": 77.32,
+   "e": 78.98
+  },
+  {
+   "n": 25,
+   "shot": 18,
+   "text": "Dimas memegang tiang orang-orangan itu dengan dua tangan.",
+   "wordTimes": [
+    {
+     "w": "dimas",
+     "s": 79.58,
+     "e": 79.98
+    },
+    {
+     "w": "memegang",
+     "s": 79.98,
+     "e": 80.32
+    },
+    {
+     "w": "tiang",
+     "s": 80.32,
+     "e": 80.52
+    },
+    {
+     "w": "orang-orangan",
+     "s": 80.68,
+     "e": 81.06
+    },
+    {
+     "w": "itu",
+     "s": 81.06,
+     "e": 81.2
+    },
+    {
+     "w": "dengan",
+     "s": 81.2,
+     "e": 81.36
+    },
+    {
+     "w": "dua",
+     "s": 81.36,
+     "e": 81.52
+    },
+    {
+     "w": "tangan",
+     "s": 81.52,
+     "e": 81.84
+    }
+   ],
+   "s": 79.58,
+   "e": 81.84
+  },
+  {
+   "n": 26,
+   "shot": 19,
+   "text": "Sore kemarin, dialah yang menggesernya tiga langkah.",
+   "wordTimes": [
+    {
+     "w": "sore",
+     "s": 82.46,
+     "e": 82.74
+    },
+    {
+     "w": "kemarin",
+     "s": 82.74,
+     "e": 83.26
+    },
+    {
+     "w": "dialah",
+     "s": 83.84,
+     "e": 84.0
+    },
+    {
+     "w": "yang",
+     "s": 84.0,
+     "e": 84.16
+    },
+    {
+     "w": "menggesernya",
+     "s": 84.16,
+     "e": 84.56
+    },
+    {
+     "w": "tiga",
+     "s": 84.56,
+     "e": 84.7
+    },
+    {
+     "w": "langkah",
+     "s": 84.7,
+     "e": 84.98
+    }
+   ],
+   "s": 82.46,
+   "e": 84.98
+  },
+  {
+   "n": 27,
+   "shot": 20,
+   "text": "Di capingnya ada sarang burung pipit yang baru menetas.",
+   "wordTimes": [
+    {
+     "w": "di",
+     "s": 85.44,
+     "e": 85.74
+    },
+    {
+     "w": "capingnya",
+     "s": 85.74,
+     "e": 86.08
+    },
+    {
+     "w": "ada",
+     "s": 86.08,
+     "e": 86.24
+    },
+    {
+     "w": "sarang",
+     "s": 86.24,
+     "e": 86.48
+    },
+    {
+     "w": "burung",
+     "s": 86.48,
+     "e": 86.7
+    },
+    {
+     "w": "pipit",
+     "s": 86.7,
+     "e": 86.92
+    },
+    {
+     "w": "yang",
+     "s": 86.92,
+     "e": 87.04
+    },
+    {
+     "w": "baru",
+     "s": 87.04,
+     "e": 87.16
+    },
+    {
+     "w": "menetas",
+     "s": 87.16,
+     "e": 87.54
+    }
+   ],
+   "s": 85.44,
+   "e": 87.54
+  },
+  {
+   "n": 28,
+   "shot": 21,
+   "text": "Siang hari sarang itu kepanasan, jadi Dimas memindahkannya ke bayangan pohon.",
+   "wordTimes": [
+    {
+     "w": "siang",
+     "s": 88.24,
+     "e": 88.62
+    },
+    {
+     "w": "hari",
+     "s": 88.62,
+     "e": 88.84
+    },
+    {
+     "w": "sarang",
+     "s": 89.0,
+     "e": 89.28
+    },
+    {
+     "w": "itu",
+     "s": 89.28,
+     "e": 89.44
+    },
+    {
+     "w": "kepanasan",
+     "s": 89.44,
+     "e": 89.88
+    },
+    {
+     "w": "jadi",
+     "s": 90.42,
+     "e": 90.72
+    },
+    {
+     "w": "dimas",
+     "s": 90.72,
+     "e": 90.98
+    },
+    {
+     "w": "memindahkannya",
+     "s": 90.98,
+     "e": 91.46
+    },
+    {
+     "w": "ke",
+     "s": 91.46,
+     "e": 91.46
+    },
+    {
+     "w": "bayangan",
+     "s": 91.46,
+     "e": 91.76
+    },
+    {
+     "w": "pohon",
+     "s": 91.76,
+     "e": 92.12
+    }
+   ],
+   "s": 88.24,
+   "e": 92.12
+  },
+  {
+   "n": 29,
+   "shot": 21,
+   "text": "Induk burungnya mengikuti, dan anaknya mencicit setiap sore.",
+   "wordTimes": [
+    {
+     "w": "induk",
+     "s": 92.66,
+     "e": 92.9
+    },
+    {
+     "w": "burungnya",
+     "s": 92.9,
+     "e": 93.26
+    },
+    {
+     "w": "mengikuti",
+     "s": 93.26,
+     "e": 93.68
+    },
+    {
+     "w": "dan",
+     "s": 94.32,
+     "e": 94.56
+    },
+    {
+     "w": "anaknya",
+     "s": 94.56,
+     "e": 95.0
+    },
+    {
+     "w": "mencicit",
+     "s": 95.0,
+     "e": 95.44
+    },
+    {
+     "w": "setiap",
+     "s": 95.44,
+     "e": 95.7
+    },
+    {
+     "w": "sore",
+     "s": 95.7,
+     "e": 95.88
+    }
+   ],
+   "s": 92.66,
+   "e": 95.88
+  },
+  {
+   "n": 30,
+   "shot": 22,
+   "text": "Pak Karto tertawa, lalu mengikat caping itu lebih kuat.",
+   "wordTimes": [
+    {
+     "w": "pak",
+     "s": 96.62,
+     "e": 96.86
+    },
+    {
+     "w": "karto",
+     "s": 96.86,
+     "e": 97.06
+    },
+    {
+     "w": "tertawa",
+     "s": 97.06,
+     "e": 97.52
+    },
+    {
+     "w": "lalu",
+     "s": 98.18,
+     "e": 98.42
+    },
+    {
+     "w": "mengikat",
+     "s": 98.42,
+     "e": 98.72
+    },
+    {
+     "w": "caping",
+     "s": 98.72,
+     "e": 99.08
+    },
+    {
+     "w": "itu",
+     "s": 99.08,
+     "e": 99.2
+    },
+    {
+     "w": "lebih",
+     "s": 99.2,
+     "e": 99.36
+    },
+    {
+     "w": "kuat",
+     "s": 99.36,
+     "e": 99.6
+    }
+   ],
+   "s": 96.62,
+   "e": 99.6
+  },
+  {
+   "n": 31,
+   "shot": 22,
+   "text": "Dimas menirukan cicit sekali lagi, dan anak burung itu menjawab.",
+   "wordTimes": [
+    {
+     "w": "dimas",
+     "s": 100.24,
+     "e": 100.54
+    },
+    {
+     "w": "menirukan",
+     "s": 100.54,
+     "e": 100.88
+    },
+    {
+     "w": "cicit",
+     "s": 100.88,
+     "e": 101.26
+    },
+    {
+     "w": "sekali",
+     "s": 101.26,
+     "e": 101.38
+    },
+    {
+     "w": "lagi",
+     "s": 101.38,
+     "e": 101.76
+    },
+    {
+     "w": "dan",
+     "s": 102.36,
+     "e": 102.54
+    },
+    {
+     "w": "anak",
+     "s": 102.54,
+     "e": 102.72
+    },
+    {
+     "w": "burung",
+     "s": 102.72,
+     "e": 102.96
+    },
+    {
+     "w": "itu",
+     "s": 102.96,
+     "e": 103.08
+    },
+    {
+     "w": "menjawab",
+     "s": 103.08,
+     "e": 103.44
+    }
+   ],
+   "s": 100.24,
+   "e": 103.44
+  },
+  {
+   "n": 32,
+   "shot": 22,
+   "text": "Aku menghitung langkah kami pulang maju, bukan mundur lagi.",
+   "wordTimes": [
+    {
+     "w": "aku",
+     "s": 104.18,
+     "e": 104.44
+    },
+    {
+     "w": "menghitung",
+     "s": 104.44,
+     "e": 104.76
+    },
+    {
+     "w": "langkah",
+     "s": 104.76,
+     "e": 105.02
+    },
+    {
+     "w": "kami",
+     "s": 105.02,
+     "e": 105.2
+    },
+    {
+     "w": "pulang",
+     "s": 105.2,
+     "e": 105.44
+    },
+    {
+     "w": "maju",
+     "s": 105.44,
+     "e": 105.74
+    },
+    {
+     "w": "bukan",
+     "s": 106.36,
+     "e": 106.66
+    },
+    {
+     "w": "mundur",
+     "s": 106.66,
+     "e": 106.92
+    },
+    {
+     "w": "lagi",
+     "s": 106.92,
+     "e": 107.12
+    }
+   ],
+   "s": 104.18,
+   "e": 107.12
+  }
+ ],
+ "shots": [
+  {
+   "shot": 1,
+   "s": 0.24,
+   "e": 2.5,
+   "caption": [
+    "ORANG-ORANGAN INI",
+    "MAJU TIGA LANGKAH",
+    1
+   ]
+  },
+  {
+   "shot": 2,
+   "s": 3.16,
+   "e": 4.1,
+   "caption": [
+    "SAWAHNYA",
+    "KOSONG.",
+    1
+   ]
+  },
+  {
+   "shot": 3,
+   "s": 4.38,
+   "e": 6.96,
+   "caption": [
+    "CAPINGNYA",
+    "MENCICIT SENDIRI",
+    1
+   ]
+  },
+  {
+   "shot": 4,
+   "s": 7.56,
+   "e": 10.68,
+   "caption": [
+    "BURUNG-BURUNG",
+    "BERHENTI BERSUARA",
+    1
+   ]
+  },
+  {
+   "shot": 5,
+   "s": 11.42,
+   "e": 13.72,
+   "caption": [
+    "AKU MENGHITUNG",
+    "MUNDUR",
+    1
+   ]
+  },
+  {
+   "shot": 6,
+   "s": 14.32,
+   "e": 19.46,
+   "caption": [
+    "TIGA... DUA...",
+    "SATU.",
+    1
+   ]
+  },
+  {
+   "shot": 7,
+   "s": 19.98,
+   "e": 22.64,
+   "caption": [
+    "TIDAK ADA JEJAK",
+    "YANG KEMBALI",
+    1
+   ]
+  },
+  {
+   "shot": 8,
+   "s": 23.32,
+   "e": 25.84,
+   "caption": [
+    "PAK KARTO",
+    "DATANG",
+    1
+   ]
+  },
+  {
+   "shot": 9,
+   "s": 26.3,
+   "e": 32.24,
+   "caption": [
+    "“INI",
+    "HARI KETIGA.”",
+    1
+   ]
+  },
+  {
+   "shot": 10,
+   "s": 32.24,
+   "e": 35.7,
+   "caption": [
+    "CANGKIRNYA",
+    "MASIH HANGAT",
+    1
+   ]
+  },
+  {
+   "shot": 11,
+   "s": 36.16,
+   "e": 40.08,
+   "caption": [
+    "JEJAK KAKI KECIL",
+    "BASAH",
+    1
+   ]
+  },
+  {
+   "shot": 12,
+   "s": 40.66,
+   "e": 43.86,
+   "caption": [
+    "SUDAH",
+    "TIGA HARI",
+    1
+   ]
+  },
+  {
+   "shot": 13,
+   "s": 44.44,
+   "e": 49.78,
+   "caption": [
+    "SELALU TIGA LANGKAH",
+    "MENJELANG SORE",
+    0
+   ]
+  },
+  {
+   "shot": 14,
+   "s": 50.48,
+   "e": 54.02,
+   "caption": [
+    "JADI SIAPA",
+    "YANG MENGGESERNYA?",
+    1
+   ]
+  },
+  {
+   "shot": 15,
+   "s": 54.5,
+   "e": 63.92,
+   "caption": [
+    "“JANGAN KABUR LAGI,",
+    "SITI.”",
+    1
+   ]
+  },
+  {
+   "shot": 16,
+   "s": 64.52,
+   "e": 71.2,
+   "caption": [
+    "DIMAS MENIRUKAN",
+    "CICIT ITU",
+    1
+   ]
+  },
+  {
+   "shot": 17,
+   "s": 71.8,
+   "e": 76.86,
+   "caption": [
+    "DIMAS LANGSUNG",
+    "TERDIAM",
+    1
+   ]
+  },
+  {
+   "shot": 18,
+   "s": 77.32,
+   "e": 81.84,
+   "caption": [
+    "DIMAS MEMEGANG",
+    "TIANGNYA",
+    1
+   ]
+  },
+  {
+   "shot": 19,
+   "s": 82.46,
+   "e": 84.98,
+   "caption": [
+    "DIALAH YANG",
+    "MENGGESERNYA",
+    1
+   ]
+  },
+  {
+   "shot": 20,
+   "s": 85.44,
+   "e": 87.54,
+   "caption": [
+    "SARANG BURUNG",
+    "PIPIT",
+    1
+   ]
+  },
+  {
+   "shot": 21,
+   "s": 88.24,
+   "e": 95.88,
+   "caption": [
+    "DIPINDAH KE",
+    "BAYANGAN POHON",
+    1
+   ]
+  },
+  {
+   "shot": 22,
+   "s": 96.62,
+   "e": 107.12,
+   "caption": [
+    "MENGHITUNG MAJU",
+    "BUKAN MUNDUR LAGI",
+    0
+   ]
+  }
+ ]
+}

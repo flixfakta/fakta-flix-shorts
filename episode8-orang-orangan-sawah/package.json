@@ -1,0 +1,10 @@
+{
+ "name": "episode8-orang-orangan-sawah",
+ "private": true,
+ "type": "module",
+ "description": "Proof adaptasi Lorong Sebelas ke kit Desa Kemang",
+ "dependencies": {
+  "playwright": "^1.55.0",
+  "three": "0.187.0"
+ }
+}
