@@ -7,7 +7,7 @@ const root = path.resolve('.');
 const MIME = { '.js': 'text/javascript', '.json': 'application/json', '.html': 'text/html' };
 const srv = http.createServer((q, s) => {
   const p = path.join(root, decodeURIComponent(q.url.split('?')[0]));
-  if (!fs.existsSync(p) || fs.statSync(p).isDirectory()) { s.writeHead(404); return s.end(); }
+  if (!fs.existsSync(p) || fs.statSync(p).isDirectory()) { console.log('404', q.url, '->', p); s.writeHead(404); return s.end(); }
   s.writeHead(200, { 'Content-Type': MIME[path.extname(p)] || 'application/octet-stream' });
   fs.createReadStream(p).pipe(s);
 }).listen(0);
@@ -29,6 +29,7 @@ const b = await chromium.launch({ executablePath: process.env.CHROME || cachedCh
 const pg = await b.newPage({ viewport: { width: 1080, height: 1920 } });
 pg.on('console', m => console.log('PAGE', m.text()));
 pg.on('pageerror', e => console.log('ERR', e.message));
+pg.on('requestfailed', r => console.log('REQFAIL', r.url(), r.failure()?.errorText));
 const t0 = Date.now();
 await pg.goto(`http://localhost:${srv.address().port}/web/index.html?${process.env.Q || 'sore&view=ep8anim'}`,
   { timeout: 180000, waitUntil: 'domcontentloaded' });
