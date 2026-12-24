@@ -1,7 +1,8 @@
 name: Render Remotion Short
 
 # Sharded render for the cartoon-3d-short kit (Remotion + three.js).
-# Each shard renders a frame range at 720p (scale 0.6667 of 1080x1920);
+# Each shard renders a frame range at 1080x1920 (Remotion scale must keep integer dimensions,
+# so no 0.6667); the combine job downscales to 720x1280 for delivery.
 # the combine job concatenates shards and muxes <project>/audio/mix.wav if present.
 on:
   workflow_dispatch:
@@ -91,7 +92,7 @@ jobs:
           mkdir -p out
           time npx remotion render src/index.ts "${{ inputs.composition }}" "out/shard-${{ matrix.index }}.mp4" \
             --frames="${{ matrix.start }}-${{ matrix.end }}" \
-            --scale=0.6667 --codec=h264 --crf=18 --concurrency=2 --timeout=180000
+            --codec=h264 --crf=18 --concurrency=2 --timeout=180000
           ls -lh out/
       - uses: actions/upload-artifact@v4
         with:
@@ -121,7 +122,7 @@ jobs:
           ls -lh shards/
           for f in $(ls shards/shard-*.mp4 | sort -t- -k2 -n); do echo "file '$PWD/$f'"; done > list.txt
           cat list.txt
-          ffmpeg -y -f concat -safe 0 -i list.txt -c copy out/video.mp4
+          ffmpeg -y -f concat -safe 0 -i list.txt -vf scale=720:1280:flags=lanczos -c:v libx264 -crf 18 -preset medium -pix_fmt yuv420p -an out/video.mp4
           if [ -f "$PROJECT/audio/mix.wav" ]; then
             ffmpeg -y -i out/video.mp4 -i "$PROJECT/audio/mix.wav" -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -shortest "out/$TITLE.mp4"
           else
