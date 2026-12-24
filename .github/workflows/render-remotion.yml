@@ -1,0 +1,136 @@
+name: Render Remotion Short
+
+# Sharded render for the cartoon-3d-short kit (Remotion + three.js).
+# Each shard renders a frame range at 720p (scale 0.6667 of 1080x1920);
+# the combine job concatenates shards and muxes <project>/audio/mix.wav if present.
+on:
+  workflow_dispatch:
+    inputs:
+      project:
+        description: Project folder in this repo
+        required: true
+        default: cartoon-3d-short-proof
+      composition:
+        description: Remotion composition id
+        required: true
+        default: BridgeShort
+      start_frame:
+        description: First frame to render
+        required: true
+        default: "0"
+      total_frames:
+        description: Number of frames to render
+        required: true
+        default: "90"
+      shards:
+        description: Parallel shards
+        required: true
+        default: "3"
+      title:
+        description: Output name (no spaces)
+        required: true
+        default: cartoon-3d-short-proof
+
+permissions:
+  contents: read
+
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.ranges.outputs.matrix }}
+    steps:
+      - id: ranges
+        env:
+          START: ${{ inputs.start_frame }}
+          TOTAL: ${{ inputs.total_frames }}
+          SHARDS: ${{ inputs.shards }}
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os
+          start, total, shards = int(os.environ["START"]), int(os.environ["TOTAL"]), int(os.environ["SHARDS"])
+          per = (total + shards - 1) // shards
+          include = []
+          for i in range(shards):
+              a = start + i * per
+              b = min(start + total - 1, a + per - 1)
+              if a <= b:
+                  include.append({"index": i, "start": a, "end": b})
+          print("matrix=" + json.dumps({"include": include}))
+          PY
+
+  shard:
+    needs: setup
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: ${{ inputs.project }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: ${{ inputs.project }}/package-lock.json
+      - name: Install Chrome system libraries
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libnss3 libdbus-1-3 libatk1.0-0 libatk-bridge2.0-0 libcups2t64 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64 libpango-1.0-0 libcairo2
+      - name: Install project dependencies
+        working-directory: ${{ inputs.project }}
+        run: npm ci --no-audit --no-fund
+      - name: Ensure Remotion browser
+        working-directory: ${{ inputs.project }}
+        run: npx remotion browser ensure
+      - name: Render shard ${{ matrix.index }} (frames ${{ matrix.start }}-${{ matrix.end }})
+        working-directory: ${{ inputs.project }}
+        run: |
+          mkdir -p out
+          time npx remotion render src/index.ts "${{ inputs.composition }}" "out/shard-${{ matrix.index }}.mp4" \
+            --frames="${{ matrix.start }}-${{ matrix.end }}" \
+            --scale=0.6667 --codec=h264 --crf=18 --concurrency=2 --timeout=180000
+          ls -lh out/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shard-${{ matrix.index }}
+          path: ${{ inputs.project }}/out/shard-${{ matrix.index }}.mp4
+          if-no-files-found: error
+
+  combine:
+    needs: shard
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: ${{ inputs.project }}
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: shard-*
+          path: shards
+          merge-multiple: true
+      - name: Concatenate shards and mux audio if present
+        env:
+          PROJECT: ${{ inputs.project }}
+          TITLE: ${{ inputs.title }}
+        run: |
+          mkdir -p out
+          ls -lh shards/
+          for f in $(ls shards/shard-*.mp4 | sort -t- -k2 -n); do echo "file '$PWD/$f'"; done > list.txt
+          cat list.txt
+          ffmpeg -y -f concat -safe 0 -i list.txt -c copy out/video.mp4
+          if [ -f "$PROJECT/audio/mix.wav" ]; then
+            ffmpeg -y -i out/video.mp4 -i "$PROJECT/audio/mix.wav" -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -shortest "out/$TITLE.mp4"
+          else
+            cp out/video.mp4 "out/$TITLE.mp4"
+          fi
+          ffprobe -v error -show_entries format=duration -show_entries stream=codec_name,width,height,r_frame_rate,nb_frames -of default=noprint_wrappers=1 "out/$TITLE.mp4"
+          ls -lh out/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.title }}
+          path: out/${{ inputs.title }}.mp4
+          if-no-files-found: error
