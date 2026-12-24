@@ -1,0 +1,1286 @@
+{
+ "vo_duration": 88.69,
+ "sentences": [
+  {
+   "n": 1,
+   "text": "Lima karung bantuan berangkat, satu karung yang sampai.",
+   "start": 0.0,
+   "end": 2.76,
+   "words": [
+    {
+     "w": "Lima",
+     "s": 0.0,
+     "e": 0.2
+    },
+    {
+     "w": "karung",
+     "s": 0.2,
+     "e": 0.52
+    },
+    {
+     "w": "bantuan",
+     "s": 0.52,
+     "e": 0.9
+    },
+    {
+     "w": "berangkat",
+     "s": 0.9,
+     "e": 1.36
+    },
+    {
+     "w": "satu",
+     "s": 1.6,
+     "e": 1.94
+    },
+    {
+     "w": "karung",
+     "s": 1.94,
+     "e": 2.3
+    },
+    {
+     "w": "yang",
+     "s": 2.3,
+     "e": 2.4
+    },
+    {
+     "w": "sampai",
+     "s": 2.4,
+     "e": 2.76
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "text": "Tanda terimanya lima, timbangannya satu.",
+   "start": 3.16,
+   "end": 5.64,
+   "words": [
+    {
+     "w": "Tanda",
+     "s": 3.16,
+     "e": 3.38
+    },
+    {
+     "w": "terimanya",
+     "s": 3.38,
+     "e": 3.76
+    },
+    {
+     "w": "lima",
+     "s": 3.76,
+     "e": 4.12
+    },
+    {
+     "w": "timbangannya",
+     "s": 4.64,
+     "e": 5.12
+    },
+    {
+     "w": "satu",
+     "s": 5.12,
+     "e": 5.64
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "text": "Sebelum masuk balai, aku mencium bau dulu, bau cat Koperasi Desa Merah Putih.",
+   "start": 6.36,
+   "end": 11.46,
+   "words": [
+    {
+     "w": "Sebelum",
+     "s": 6.36,
+     "e": 6.68
+    },
+    {
+     "w": "masuk",
+     "s": 6.68,
+     "e": 6.86
+    },
+    {
+     "w": "balai",
+     "s": 6.86,
+     "e": 7.26
+    },
+    {
+     "w": "aku",
+     "s": 7.54,
+     "e": 7.78
+    },
+    {
+     "w": "mencium",
+     "s": 7.78,
+     "e": 8.18
+    },
+    {
+     "w": "bau",
+     "s": 8.18,
+     "e": 8.3
+    },
+    {
+     "w": "dulu",
+     "s": 8.3,
+     "e": 8.56
+    },
+    {
+     "w": "bau",
+     "s": 8.94,
+     "e": 9.22
+    },
+    {
+     "w": "cat",
+     "s": 9.22,
+     "e": 9.5
+    },
+    {
+     "w": "Koperasi",
+     "s": 9.86,
+     "e": 10.4
+    },
+    {
+     "w": "Desa",
+     "s": 10.4,
+     "e": 10.82
+    },
+    {
+     "w": "Merah",
+     "s": 10.82,
+     "e": 11.1
+    },
+    {
+     "w": "Putih",
+     "s": 11.1,
+     "e": 11.46
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "text": "Spanduknya besar, Dana Desa Lima Miliar untuk Kemang.",
+   "start": 11.8,
+   "end": 15.36,
+   "words": [
+    {
+     "w": "Spanduknya",
+     "s": 11.8,
+     "e": 12.2
+    },
+    {
+     "w": "besar",
+     "s": 12.2,
+     "e": 12.44
+    },
+    {
+     "w": "Dana",
+     "s": 12.98,
+     "e": 13.2
+    },
+    {
+     "w": "Desa",
+     "s": 13.2,
+     "e": 13.64
+    },
+    {
+     "w": "Lima",
+     "s": 13.64,
+     "e": 14.1
+    },
+    {
+     "w": "Miliar",
+     "s": 14.1,
+     "e": 14.52
+    },
+    {
+     "w": "untuk",
+     "s": 14.52,
+     "e": 14.96
+    },
+    {
+     "w": "Kemang",
+     "s": 14.96,
+     "e": 15.36
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "text": "Pak Hendra pidato, saudara-saudara kita naik kelas, koruptor saya kejar sampai ujung dunia.",
+   "start": 15.84,
+   "end": 20.68,
+   "words": [
+    {
+     "w": "Pak",
+     "s": 15.84,
+     "e": 16.1
+    },
+    {
+     "w": "Hendra",
+     "s": 16.1,
+     "e": 16.32
+    },
+    {
+     "w": "pidato",
+     "s": 16.32,
+     "e": 16.54
+    },
+    {
+     "w": "saudara-saudara",
+     "s": 17.18,
+     "e": 17.56
+    },
+    {
+     "w": "kita",
+     "s": 17.84,
+     "e": 17.98
+    },
+    {
+     "w": "naik",
+     "s": 17.98,
+     "e": 18.2
+    },
+    {
+     "w": "kelas",
+     "s": 18.2,
+     "e": 18.48
+    },
+    {
+     "w": "koruptor",
+     "s": 18.76,
+     "e": 18.88
+    },
+    {
+     "w": "saya",
+     "s": 18.88,
+     "e": 19.24
+    },
+    {
+     "w": "kejar",
+     "s": 19.24,
+     "e": 19.6
+    },
+    {
+     "w": "sampai",
+     "s": 19.6,
+     "e": 20.0
+    },
+    {
+     "w": "ujung",
+     "s": 20.0,
+     "e": 20.36
+    },
+    {
+     "w": "dunia",
+     "s": 20.36,
+     "e": 20.68
+    }
+   ]
+  },
+  {
+   "n": 6,
+   "text": "Warga tepuk tangan, karungnya belum terlihat.",
+   "start": 21.18,
+   "end": 23.5,
+   "words": [
+    {
+     "w": "Warga",
+     "s": 21.18,
+     "e": 21.52
+    },
+    {
+     "w": "tepuk",
+     "s": 21.52,
+     "e": 21.76
+    },
+    {
+     "w": "tangan",
+     "s": 21.76,
+     "e": 22.14
+    },
+    {
+     "w": "karungnya",
+     "s": 22.5,
+     "e": 22.92
+    },
+    {
+     "w": "belum",
+     "s": 22.92,
+     "e": 23.06
+    },
+    {
+     "w": "terlihat",
+     "s": 23.06,
+     "e": 23.5
+    }
+   ]
+  },
+  {
+   "n": 7,
+   "text": "Bu Lestari menyerahkan tanda terima lima karung, aku memotretnya.",
+   "start": 24.08,
+   "end": 27.08,
+   "words": [
+    {
+     "w": "Bu",
+     "s": 24.08,
+     "e": 24.38
+    },
+    {
+     "w": "Lestari",
+     "s": 24.38,
+     "e": 24.6
+    },
+    {
+     "w": "menyerahkan",
+     "s": 24.6,
+     "e": 25.02
+    },
+    {
+     "w": "tanda",
+     "s": 25.02,
+     "e": 25.2
+    },
+    {
+     "w": "terima",
+     "s": 25.2,
+     "e": 25.46
+    },
+    {
+     "w": "lima",
+     "s": 25.46,
+     "e": 25.64
+    },
+    {
+     "w": "karung",
+     "s": 25.64,
+     "e": 26.0
+    },
+    {
+     "w": "aku",
+     "s": 26.28,
+     "e": 26.52
+    },
+    {
+     "w": "memotretnya",
+     "s": 26.52,
+     "e": 27.08
+    }
+   ]
+  },
+  {
+   "n": 8,
+   "text": "Gedung koperasi isinya kursi, meja, dan spanduk, berasnya belum ada.",
+   "start": 27.08,
+   "end": 31.52,
+   "words": [
+    {
+     "w": "Gedung",
+     "s": 27.08,
+     "e": 27.8
+    },
+    {
+     "w": "koperasi",
+     "s": 27.8,
+     "e": 28.34
+    },
+    {
+     "w": "isinya",
+     "s": 28.34,
+     "e": 28.64
+    },
+    {
+     "w": "kursi",
+     "s": 28.64,
+     "e": 29.18
+    },
+    {
+     "w": "meja",
+     "s": 29.5,
+     "e": 29.82
+    },
+    {
+     "w": "dan",
+     "s": 29.82,
+     "e": 30.0
+    },
+    {
+     "w": "spanduk",
+     "s": 30.0,
+     "e": 30.36
+    },
+    {
+     "w": "berasnya",
+     "s": 30.7,
+     "e": 31.14
+    },
+    {
+     "w": "belum",
+     "s": 31.14,
+     "e": 31.24
+    },
+    {
+     "w": "ada",
+     "s": 31.24,
+     "e": 31.52
+    }
+   ]
+  },
+  {
+   "n": 9,
+   "text": "Klarifikasi pertama, dua karung dialihkan ke koperasi, bukan hilang.",
+   "start": 32.24,
+   "end": 35.9,
+   "words": [
+    {
+     "w": "Klarifikasi",
+     "s": 32.24,
+     "e": 32.86
+    },
+    {
+     "w": "pertama",
+     "s": 32.86,
+     "e": 33.18
+    },
+    {
+     "w": "dua",
+     "s": 33.58,
+     "e": 33.76
+    },
+    {
+     "w": "karung",
+     "s": 33.76,
+     "e": 34.06
+    },
+    {
+     "w": "dialihkan",
+     "s": 34.06,
+     "e": 34.5
+    },
+    {
+     "w": "ke",
+     "s": 34.5,
+     "e": 34.62
+    },
+    {
+     "w": "koperasi",
+     "s": 34.62,
+     "e": 35.12
+    },
+    {
+     "w": "bukan",
+     "s": 35.4,
+     "e": 35.56
+    },
+    {
+     "w": "hilang",
+     "s": 35.56,
+     "e": 35.9
+    }
+   ]
+  },
+  {
+   "n": 10,
+   "text": "Klarifikasi kedua, lima miliar itu total semua program, yang masuk kas desa tiga ratus jutaan.",
+   "start": 36.22,
+   "end": 41.58,
+   "words": [
+    {
+     "w": "Klarifikasi",
+     "s": 36.22,
+     "e": 36.82
+    },
+    {
+     "w": "kedua",
+     "s": 36.82,
+     "e": 37.16
+    },
+    {
+     "w": "lima",
+     "s": 37.5,
+     "e": 37.66
+    },
+    {
+     "w": "miliar",
+     "s": 37.66,
+     "e": 38.0
+    },
+    {
+     "w": "itu",
+     "s": 38.0,
+     "e": 38.26
+    },
+    {
+     "w": "total",
+     "s": 38.26,
+     "e": 38.58
+    },
+    {
+     "w": "semua",
+     "s": 38.58,
+     "e": 38.82
+    },
+    {
+     "w": "program",
+     "s": 38.82,
+     "e": 39.26
+    },
+    {
+     "w": "yang",
+     "s": 39.58,
+     "e": 39.7
+    },
+    {
+     "w": "masuk",
+     "s": 39.7,
+     "e": 40.0
+    },
+    {
+     "w": "kas",
+     "s": 40.0,
+     "e": 40.2
+    },
+    {
+     "w": "desa",
+     "s": 40.2,
+     "e": 40.58
+    },
+    {
+     "w": "tiga",
+     "s": 40.58,
+     "e": 40.63
+    },
+    {
+     "w": "ratus",
+     "s": 40.58,
+     "e": 40.98
+    },
+    {
+     "w": "jutaan",
+     "s": 40.98,
+     "e": 41.58
+    }
+   ]
+  },
+  {
+   "n": 11,
+   "text": "Di pos ronda satu karung untuk operasional, di rumah Pak Hendra satu untuk tamu kehormatan.",
+   "start": 42.2,
+   "end": 46.42,
+   "words": [
+    {
+     "w": "Di",
+     "s": 42.2,
+     "e": 42.42
+    },
+    {
+     "w": "pos",
+     "s": 42.42,
+     "e": 42.54
+    },
+    {
+     "w": "ronda",
+     "s": 42.54,
+     "e": 42.82
+    },
+    {
+     "w": "satu",
+     "s": 42.94,
+     "e": 43.08
+    },
+    {
+     "w": "karung",
+     "s": 43.08,
+     "e": 43.32
+    },
+    {
+     "w": "untuk",
+     "s": 43.32,
+     "e": 43.5
+    },
+    {
+     "w": "operasional",
+     "s": 43.5,
+     "e": 43.98
+    },
+    {
+     "w": "di",
+     "s": 44.32,
+     "e": 44.44
+    },
+    {
+     "w": "rumah",
+     "s": 44.44,
+     "e": 44.56
+    },
+    {
+     "w": "Pak",
+     "s": 44.56,
+     "e": 44.61
+    },
+    {
+     "w": "Hendra",
+     "s": 44.56,
+     "e": 44.98
+    },
+    {
+     "w": "satu",
+     "s": 45.2,
+     "e": 45.48
+    },
+    {
+     "w": "untuk",
+     "s": 45.48,
+     "e": 45.72
+    },
+    {
+     "w": "tamu",
+     "s": 45.72,
+     "e": 46.0
+    },
+    {
+     "w": "kehormatan",
+     "s": 46.0,
+     "e": 46.42
+    }
+   ]
+  },
+  {
+   "n": 12,
+   "text": "Di warung Bu Sari aku menimbang sisanya, lima di kertas, satu di timbangan.",
+   "start": 47.08,
+   "end": 51.28,
+   "words": [
+    {
+     "w": "Di",
+     "s": 47.08,
+     "e": 47.2
+    },
+    {
+     "w": "warung",
+     "s": 47.2,
+     "e": 47.34
+    },
+    {
+     "w": "Bu",
+     "s": 47.34,
+     "e": 47.39
+    },
+    {
+     "w": "Sari",
+     "s": 47.34,
+     "e": 47.68
+    },
+    {
+     "w": "aku",
+     "s": 47.98,
+     "e": 48.16
+    },
+    {
+     "w": "menimbang",
+     "s": 48.16,
+     "e": 48.58
+    },
+    {
+     "w": "sisanya",
+     "s": 48.58,
+     "e": 48.96
+    },
+    {
+     "w": "lima",
+     "s": 49.42,
+     "e": 49.68
+    },
+    {
+     "w": "di",
+     "s": 49.68,
+     "e": 49.86
+    },
+    {
+     "w": "kertas",
+     "s": 49.86,
+     "e": 50.08
+    },
+    {
+     "w": "satu",
+     "s": 50.5,
+     "e": 50.74
+    },
+    {
+     "w": "di",
+     "s": 50.74,
+     "e": 50.9
+    },
+    {
+     "w": "timbangan",
+     "s": 50.9,
+     "e": 51.28
+    }
+   ]
+  },
+  {
+   "n": 13,
+   "text": "Buku utang Bu Sari rapi, karung yang hilang tidak dicatat.",
+   "start": 51.76,
+   "end": 55.42,
+   "words": [
+    {
+     "w": "Buku",
+     "s": 51.76,
+     "e": 51.94
+    },
+    {
+     "w": "utang",
+     "s": 51.94,
+     "e": 52.16
+    },
+    {
+     "w": "Bu",
+     "s": 52.16,
+     "e": 52.21
+    },
+    {
+     "w": "Sari",
+     "s": 52.16,
+     "e": 52.54
+    },
+    {
+     "w": "rapi",
+     "s": 52.82,
+     "e": 53.28
+    },
+    {
+     "w": "karung",
+     "s": 53.74,
+     "e": 54.1
+    },
+    {
+     "w": "yang",
+     "s": 54.1,
+     "e": 54.2
+    },
+    {
+     "w": "hilang",
+     "s": 54.2,
+     "e": 54.54
+    },
+    {
+     "w": "tidak",
+     "s": 54.74,
+     "e": 54.96
+    },
+    {
+     "w": "dicatat",
+     "s": 54.96,
+     "e": 55.42
+    }
+   ]
+  },
+  {
+   "n": 14,
+   "text": "Warga antre sejak pagi, Bu Painem paling depan.",
+   "start": 55.42,
+   "end": 58.22,
+   "words": [
+    {
+     "w": "Warga",
+     "s": 55.42,
+     "e": 56.32
+    },
+    {
+     "w": "antre",
+     "s": 56.32,
+     "e": 56.54
+    },
+    {
+     "w": "sejak",
+     "s": 56.54,
+     "e": 56.78
+    },
+    {
+     "w": "pagi",
+     "s": 56.78,
+     "e": 57.1
+    },
+    {
+     "w": "Bu",
+     "s": 57.1,
+     "e": 57.42
+    },
+    {
+     "w": "Painem",
+     "s": 57.42,
+     "e": 57.72
+    },
+    {
+     "w": "paling",
+     "s": 57.72,
+     "e": 57.9
+    },
+    {
+     "w": "depan",
+     "s": 57.9,
+     "e": 58.22
+    }
+   ]
+  },
+  {
+   "n": 15,
+   "text": "Karung terakhir dibuka, isinya separuh beras, separuh sekam.",
+   "start": 58.64,
+   "end": 62.04,
+   "words": [
+    {
+     "w": "Karung",
+     "s": 58.64,
+     "e": 58.84
+    },
+    {
+     "w": "terakhir",
+     "s": 58.84,
+     "e": 59.18
+    },
+    {
+     "w": "dibuka",
+     "s": 59.18,
+     "e": 59.54
+    },
+    {
+     "w": "isinya",
+     "s": 59.84,
+     "e": 60.14
+    },
+    {
+     "w": "separuh",
+     "s": 60.14,
+     "e": 60.6
+    },
+    {
+     "w": "beras",
+     "s": 60.6,
+     "e": 60.96
+    },
+    {
+     "w": "separuh",
+     "s": 61.24,
+     "e": 61.7
+    },
+    {
+     "w": "sekam",
+     "s": 61.7,
+     "e": 62.04
+    }
+   ]
+  },
+  {
+   "n": 16,
+   "text": "Pak Hendra pidato lagi, yang penting program berjalan, jangan lupa makan.",
+   "start": 62.04,
+   "end": 66.02,
+   "words": [
+    {
+     "w": "Pak",
+     "s": 62.04,
+     "e": 62.48
+    },
+    {
+     "w": "Hendra",
+     "s": 62.48,
+     "e": 62.86
+    },
+    {
+     "w": "pidato",
+     "s": 62.86,
+     "e": 63.0
+    },
+    {
+     "w": "lagi",
+     "s": 63.0,
+     "e": 63.38
+    },
+    {
+     "w": "yang",
+     "s": 63.78,
+     "e": 63.92
+    },
+    {
+     "w": "penting",
+     "s": 63.92,
+     "e": 64.18
+    },
+    {
+     "w": "program",
+     "s": 64.3,
+     "e": 64.5
+    },
+    {
+     "w": "berjalan",
+     "s": 64.5,
+     "e": 65.0
+    },
+    {
+     "w": "jangan",
+     "s": 65.42,
+     "e": 65.56
+    },
+    {
+     "w": "lupa",
+     "s": 65.56,
+     "e": 65.72
+    },
+    {
+     "w": "makan",
+     "s": 65.72,
+     "e": 66.02
+    }
+   ]
+  },
+  {
+   "n": 17,
+   "text": "Klarifikasi ketiga, sisanya masih dalam proses.",
+   "start": 66.74,
+   "end": 69.1,
+   "words": [
+    {
+     "w": "Klarifikasi",
+     "s": 66.74,
+     "e": 67.26
+    },
+    {
+     "w": "ketiga",
+     "s": 67.26,
+     "e": 67.6
+    },
+    {
+     "w": "sisanya",
+     "s": 67.9,
+     "e": 68.1
+    },
+    {
+     "w": "masih",
+     "s": 68.1,
+     "e": 68.4
+    },
+    {
+     "w": "dalam",
+     "s": 68.4,
+     "e": 68.7
+    },
+    {
+     "w": "proses",
+     "s": 68.7,
+     "e": 69.1
+    }
+   ]
+  },
+  {
+   "n": 18,
+   "text": "Prosesnya di kertas, sekamnya di karung kami.",
+   "start": 69.54,
+   "end": 72.1,
+   "words": [
+    {
+     "w": "Prosesnya",
+     "s": 69.54,
+     "e": 70.14
+    },
+    {
+     "w": "di",
+     "s": 70.14,
+     "e": 70.24
+    },
+    {
+     "w": "kertas",
+     "s": 70.24,
+     "e": 70.54
+    },
+    {
+     "w": "sekamnya",
+     "s": 70.94,
+     "e": 71.52
+    },
+    {
+     "w": "di",
+     "s": 71.52,
+     "e": 71.66
+    },
+    {
+     "w": "karung",
+     "s": 71.66,
+     "e": 71.86
+    },
+    {
+     "w": "kami",
+     "s": 71.86,
+     "e": 72.1
+    }
+   ]
+  },
+  {
+   "n": 19,
+   "text": "Pak Wiryo menggeleng memutar tasbih, nasihatnya panjang, sanksinya tidak ada.",
+   "start": 72.74,
+   "end": 76.88,
+   "words": [
+    {
+     "w": "Pak",
+     "s": 72.74,
+     "e": 72.92
+    },
+    {
+     "w": "Wiryo",
+     "s": 72.92,
+     "e": 73.16
+    },
+    {
+     "w": "menggeleng",
+     "s": 73.16,
+     "e": 73.56
+    },
+    {
+     "w": "memutar",
+     "s": 73.56,
+     "e": 73.84
+    },
+    {
+     "w": "tasbih",
+     "s": 73.84,
+     "e": 74.1
+    },
+    {
+     "w": "nasihatnya",
+     "s": 74.54,
+     "e": 74.96
+    },
+    {
+     "w": "panjang",
+     "s": 74.96,
+     "e": 75.42
+    },
+    {
+     "w": "sanksinya",
+     "s": 75.72,
+     "e": 76.12
+    },
+    {
+     "w": "tidak",
+     "s": 76.12,
+     "e": 76.54
+    },
+    {
+     "w": "ada",
+     "s": 76.54,
+     "e": 76.88
+    }
+   ]
+  },
+  {
+   "n": 20,
+   "text": "Bu Painem mengangkat karung terakhir itu.",
+   "start": 76.88,
+   "end": 78.98,
+   "words": [
+    {
+     "w": "Bu",
+     "s": 76.88,
+     "e": 77.4
+    },
+    {
+     "w": "Painem",
+     "s": 77.4,
+     "e": 77.92
+    },
+    {
+     "w": "mengangkat",
+     "s": 77.92,
+     "e": 78.26
+    },
+    {
+     "w": "karung",
+     "s": 78.26,
+     "e": 78.48
+    },
+    {
+     "w": "terakhir",
+     "s": 78.48,
+     "e": 78.82
+    },
+    {
+     "w": "itu",
+     "s": 78.82,
+     "e": 78.98
+    }
+   ]
+  },
+  {
+   "n": 21,
+   "text": "Niatnya sampai, Pak, berasnya yang tidak.",
+   "start": 79.42,
+   "end": 81.34,
+   "words": [
+    {
+     "w": "Niatnya",
+     "s": 79.42,
+     "e": 79.76
+    },
+    {
+     "w": "sampai",
+     "s": 79.76,
+     "e": 80.06
+    },
+    {
+     "w": "Pak",
+     "s": 80.06,
+     "e": 80.36
+    },
+    {
+     "w": "berasnya",
+     "s": 80.74,
+     "e": 81.08
+    },
+    {
+     "w": "yang",
+     "s": 81.08,
+     "e": 81.14
+    },
+    {
+     "w": "tidak",
+     "s": 81.14,
+     "e": 81.34
+    }
+   ]
+  },
+  {
+   "n": 22,
+   "text": "Malam itu kami masak bersama, bau nasi hangat dari dapur Bu Sari.",
+   "start": 82.06,
+   "end": 85.54,
+   "words": [
+    {
+     "w": "Malam",
+     "s": 82.06,
+     "e": 82.32
+    },
+    {
+     "w": "itu",
+     "s": 82.32,
+     "e": 82.52
+    },
+    {
+     "w": "kami",
+     "s": 82.84,
+     "e": 83.02
+    },
+    {
+     "w": "masak",
+     "s": 83.02,
+     "e": 83.32
+    },
+    {
+     "w": "bersama",
+     "s": 83.32,
+     "e": 83.66
+    },
+    {
+     "w": "bau",
+     "s": 83.66,
+     "e": 84.26
+    },
+    {
+     "w": "nasi",
+     "s": 84.26,
+     "e": 84.48
+    },
+    {
+     "w": "hangat",
+     "s": 84.48,
+     "e": 84.76
+    },
+    {
+     "w": "dari",
+     "s": 84.76,
+     "e": 84.96
+    },
+    {
+     "w": "dapur",
+     "s": 84.96,
+     "e": 85.22
+    },
+    {
+     "w": "Bu",
+     "s": 85.22,
+     "e": 85.27
+    },
+    {
+     "w": "Sari",
+     "s": 85.22,
+     "e": 85.54
+    }
+   ]
+  },
+  {
+   "n": 23,
+   "text": "Lima miliar di spanduk, satu karung di perut warga.",
+   "start": 86.02,
+   "end": 88.5,
+   "words": [
+    {
+     "w": "Lima",
+     "s": 86.02,
+     "e": 86.26
+    },
+    {
+     "w": "miliar",
+     "s": 86.26,
+     "e": 86.6
+    },
+    {
+     "w": "di",
+     "s": 86.6,
+     "e": 86.72
+    },
+    {
+     "w": "spanduk",
+     "s": 86.72,
+     "e": 87.06
+    },
+    {
+     "w": "satu",
+     "s": 87.34,
+     "e": 87.58
+    },
+    {
+     "w": "karung",
+     "s": 87.58,
+     "e": 87.92
+    },
+    {
+     "w": "di",
+     "s": 87.92,
+     "e": 88.04
+    },
+    {
+     "w": "perut",
+     "s": 88.04,
+     "e": 88.09
+    },
+    {
+     "w": "warga",
+     "s": 88.04,
+     "e": 88.5
+    }
+   ]
+  }
+ ],
+ "unmatched": [
+  {
+   "w": "saudara",
+   "s": 16.9,
+   "e": 17.18
+  },
+  {
+   "w": "bi.",
+   "s": 74.1,
+   "e": 74.24
+  }
+ ]
+}
