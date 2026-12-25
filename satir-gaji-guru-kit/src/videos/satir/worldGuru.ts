@@ -130,7 +130,7 @@ const drawHendraTea = (expr: Expr, spill: boolean | number, look = -0.5) => (p: 
     armR: armTo(1, hand, [472, 646], true, HENDRA.skin),
     armL: armTo(-1, [172 - 34 * k, 638 - 26 * k], [148, 556], false, HENDRA.skin),
   })(p);
-  const g = p.g; g.save(); g.translate(hand[0], hand[1] - 6); g.rotate(0.12 + 0.55 * k); g.scale(1.5, 1.5);
+  const g = p.g; g.save(); g.translate(hand[0], hand[1] - 6); g.rotate(0.12 - 0.72 * k); g.scale(1.5, 1.5);
   const q = new Pen(g);
   q.poly([[-30, -92], [30, -92], [24, 24], [-24, 24]], "#dceef2", 6); // glass
   q.poly([[-27, -62], [27, -62], [23, 20], [-23, 20]], "#b06a28", 3); // tea
@@ -139,10 +139,10 @@ const drawHendraTea = (expr: Expr, spill: boolean | number, look = -0.5) => (p: 
   p.dot(hand[0], hand[1], 14, HENDRA.skin);
   if (k > 0.2) { // amber arc + droplets, grows with the spill
     const pts: [number, number][] = [];
-    for (let i = 0; i <= 14; i++) { const t = i / 14; pts.push([hand[0] + 48 + 150 * k * t, hand[1] - 150 - 70 * Math.sin(t * Math.PI * 0.72) + 260 * t * t]); }
+    for (let i = 0; i <= 14; i++) { const t = i / 14; pts.push([hand[0] - 48 - 150 * k * t, hand[1] - 150 - 70 * Math.sin(t * Math.PI * 0.72) + 260 * t * t]); }
     p.stroke(pts, 10 + 10 * k, "#b06a28");
     for (const [dx, dy, r] of [[72, -132, 11], [104, -104, 9], [122, -48, 10], [128, 30, 8], [92, -152, 7]] as const)
-      p.dot(hand[0] + dx * (0.7 + 0.9 * k), hand[1] + dy * 1.25, r * (0.8 + 0.8 * k), "#c07a30");
+      p.dot(hand[0] - dx * (0.7 + 0.9 * k), hand[1] + dy * 1.25, r * (0.8 + 0.8 * k), "#c07a30");
   }
 };
 
@@ -1277,7 +1277,7 @@ export class GuruWorld {
           places: [
             { key: `proof-hendra-tumpah-${q}-${spill}`,
               draw: drawHendraTea(q % 3 === 2 ? "dazed" : "shock", spill, -0.55),
-              x: CLS + 0.98, z: 2.35, scale: 1.62, bob: "idle",
+              x: CLS + 0.78, z: 2.35, scale: 1.6, bob: "idle",
               rotZ: -0.06 + Math.sin(pf / 6) * 0.03 },
             this.tini(`proof-tini-tumpah-${q}`, "stern",
               { pose: "pointL", hand: [104, 402 + tap], look: 0.8, tremble: true },
@@ -1286,7 +1286,7 @@ export class GuruWorld {
               { look: 0.8, tilt: q % 2 ? 3.5 : -3.5,
                 armL: armTo(-1, [148, 338 + tap], [126, 502], false, "#c99067"),
                 armR: armTo(1, [454, 330 - tap], [478, 494], false, "#c99067") },
-              CLS - 0.42, 3.8, 1.16, { y: jump, bob: "none" }),
+              CLS - 0.58, 3.8, 1.14, { y: jump, bob: "none" }),
           ],
         };
       }
