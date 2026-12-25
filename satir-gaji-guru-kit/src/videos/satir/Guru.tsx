@@ -19,6 +19,9 @@ import { Caption } from "./Satir";
 import { TOTAL, captionAt, sentenceAt } from "./story";
 
 export const GURU_FRAMES = TOTAL; // 2303f, VO timing from timing.ts
+/** RicksClips-fix proof: sentences 7-8, global frames 991..1278 (288f) */
+export const GURU_PROOF_FRAMES = 288;
+export const GURU_PROOF_OFFSET = 991;
 
 const makeBloom = () => {
   const b = new BloomEffect({ blendFunction: BlendFunction.ADD, intensity: 0.5, luminanceThreshold: 1.0, luminanceSmoothing: 0.2, mipmapBlur: true, levels: 6, radius: 0.6 });
@@ -35,10 +38,10 @@ const useKit = () => {
   return kit;
 };
 
-const Inner: React.FC<{ kit: Kit }> = ({ kit }) => {
+const Inner: React.FC<{ kit: Kit; proof?: boolean }> = ({ kit, proof = false }) => {
   const f = useCurrentFrame();
   const { camera, scene, gl } = useThree();
-  const world = useMemo(() => new GuruWorld(kit), [kit]);
+  const world = useMemo(() => new GuruWorld(kit, proof), [kit, proof]);
   const fx = useMemo(() => ({
     ink: new InkPass(scene, camera as THREE.PerspectiveCamera),
     lens: new LensBlur({ maxCoC: 24, nearScale: 1.2 }),
@@ -73,11 +76,11 @@ const Inner: React.FC<{ kit: Kit }> = ({ kit }) => {
   cam.getWorldDirection(fwd);
   fx.lens.focus = Math.max(0.3, focus.clone().sub(cam.position).dot(fwd));
   fx.lens.cInf = 9; // demo DOF, mild enough that signs stay readable
-  gradeFor(fx.grade, sentenceAt(f) >= 14 ? "golden" : "day");
+  gradeFor(fx.grade, !proof && sentenceAt(f) >= 14 ? "golden" : "day");
   return <primitive object={world.root} dispose={null} />;
 };
 
-export const SatirGajiGuru: React.FC = () => {
+const GuruScene: React.FC<{ proof?: boolean }> = ({ proof = false }) => {
   const f = useCurrentFrame();
   const kit = useKit();
   if (!kit) return null;
@@ -86,9 +89,12 @@ export const SatirGajiGuru: React.FC = () => {
       <ThreeCanvas width={1080} height={1920} shadows
         gl={{ antialias: false, stencil: false, powerPreference: "high-performance", toneMappingExposure: 1.0 }}
         camera={{ fov: 45, near: 0.2, far: 900 }}>
-        <Inner kit={kit} />
+        <Inner kit={kit} proof={proof} />
       </ThreeCanvas>
-      <Caption text={captionAt(f)} />
+      <Caption text={captionAt(proof ? GURU_PROOF_OFFSET + f : f)} />
     </AbsoluteFill>
   );
 };
+
+export const SatirGajiGuru: React.FC = () => <GuruScene />;
+export const SatirGajiGuruProof: React.FC = () => <GuruScene proof />;

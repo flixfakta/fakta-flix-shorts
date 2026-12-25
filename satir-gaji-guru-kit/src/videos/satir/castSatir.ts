@@ -2,7 +2,7 @@
 // Base body from bridge/toon.ts bodyFront(); identity details (Galih's headband,
 // held props) are overlaid in the same 600x1000 design space, props in the card
 // hand — never floating, no separate 3D hands (bos standing rule).
-import { Pen, bodyFront, headBlob, INK, Outfit, Expr } from "../bridge/toon";
+import { Pen, bodyFront, headBlob, INK, Outfit, Expr, ArmPose } from "../bridge/toon";
 
 /** head geometry bodyFront uses for an adult standing card (seed-fixed) */
 const headGeom = (seed: number) => {
@@ -21,10 +21,15 @@ export const GALIH_SEED = 3;
 
 /** Kang Galih: black hair cap, white headband with white oval + small triangle
  *  centre, white long-sleeve shirt black buttons, dark blue pants. */
-export const drawGalih = (expr: Expr, opts: { receipt?: boolean; smell?: boolean; look?: number; phone?: boolean; bowl?: boolean } = {}) => (p: Pen) => {
+export const drawGalih = (expr: Expr, opts: {
+  receipt?: boolean; smell?: boolean; look?: number; phone?: boolean; bowl?: boolean;
+  armL?: ArmPose; armR?: ArmPose; tilt?: number; headTilt?: number;
+} = {}) => (p: Pen) => {
   bodyFront(p, GALIH, {
     expr, mode: "stand", seed: GALIH_SEED, facing: -1, look: opts.look ?? -0.7,
-    headTilt: opts.smell ? -6 : 0, tilt: opts.smell ? 3 : 0,
+    headTilt: opts.headTilt ?? (opts.smell ? -6 : 0), tilt: opts.tilt ?? (opts.smell ? 3 : 0),
+    armL: opts.armL,
+    armR: opts.armR ?? (opts.phone ? { elbow: [448, 600], hand: [404, 520], front: true, handCol: GALIH.skin } : undefined),
   });
   const { H, HH, hc } = headGeom(GALIH_SEED);
   const u = (2 * H.a) / 100;
@@ -61,7 +66,7 @@ export const drawGalih = (expr: Expr, opts: { receipt?: boolean; smell?: boolean
     g.restore();
     p.dot(hx, hy, 13); // hand over the paper's lower edge
   }
-  if (opts.phone) phoneInHand(p, GALIH.jacket);
+  if (opts.phone) phoneInHand(p);
   if (opts.bowl) bowlInHand(p);
   if (opts.smell) {
     // scent wisps curling toward the nose (Galih smells the air first)
@@ -80,23 +85,12 @@ type P2 = [number, number];
 const HAND_L: P2 = [184, 651], HAND_R: P2 = [416, 651];
 const SH_L: P2 = [228, 452], SH_R: P2 = [372, 452];
 
-/** erase a hanging arm from the card so a posed arm can replace it (no extra limbs) */
-const eraseArm = (p: Pen, side: -1 | 1) => {
-  const g = p.g; g.save();
-  g.globalCompositeOperation = "destination-out";
-  g.lineWidth = 22; g.lineCap = "round"; g.beginPath();
-  const sh = side < 0 ? SH_L : SH_R, hd = side < 0 ? HAND_L : HAND_R;
-  g.moveTo(sh[0], sh[1]); g.quadraticCurveTo(sh[0] + side * -38, 555, hd[0], hd[1]); g.stroke();
-  g.restore();
-};
-const posedArm = (p: Pen, side: -1 | 1, hand: P2, col: string, elbow?: P2) => {
-  eraseArm(p, side);
-  const sh = side < 0 ? SH_L : SH_R;
-  const el = elbow ?? [(sh[0] + hand[0]) / 2 + side * 42, (sh[1] + hand[1]) / 2 + 26];
-  p.stroke([sh, el, hand], 13, col);
-  p.dot(hand[0], hand[1], 13);
-};
-
+/** posed-arm spec for bodyFront (arm drawn with the body, solid — the old
+ *  destination-out eraseArm cut transparent holes through the torso). */
+export const armTo = (side: -1 | 1, hand: P2, elbow?: P2, front = false, handCol?: string): ArmPose => ({
+  elbow: elbow ?? [(side < 0 ? SH_L[0] : SH_R[0]) + side * 92, (hand[1] + 452) / 2 + 30],
+  hand, front, handCol,
+});
 const peci = (p: Pen, seed: number, facing = 0) => {
   const { H, HH, hc } = headGeom(seed); void facing;
   const top = hc - H.b - 26, bot = hc - 0.34 * HH, hw = 0.86 * H.a;
@@ -164,8 +158,7 @@ const tasbihInHand = (p: Pen) => {
   p.dot(HAND_R[0], HAND_R[1] + 118, 10, "#c0353a");
   p.dot(HAND_R[0], HAND_R[1], 13);
 };
-const phoneInHand = (p: Pen, armCol: string) => {
-  posedArm(p, 1, [404, 520], armCol, [448, 600]);
+const phoneInHand = (p: Pen) => {
   const g = p.g; g.save(); g.translate(404, 478); g.rotate(-0.08);
   const q = new Pen(g);
   q.poly([[-34, -58], [34, -58], [34, 58], [-34, 58]], "#1d2430", 5);
@@ -174,15 +167,11 @@ const phoneInHand = (p: Pen, armCol: string) => {
   g.fillText("5", 0, 2);
   g.restore(); p.dot(404, 520, 13);
 };
-const clapHands = (p: Pen, armCol: string) => {
-  posedArm(p, -1, [282, 560], armCol, [196, 620]);
-  posedArm(p, 1, [322, 548], armCol, [408, 612]);
+const clapHands = (p: Pen) => {
   for (const [x, y] of [[258, 520], [346, 512], [302, 492]] as P2[])
     p.stroke([[x - 16, y + 12], [x, y - 12], [x + 16, y + 12]], 5, "#e8a13a");
 };
-const sackOverhead = (p: Pen, armCol: string) => {
-  posedArm(p, -1, [196, 216], armCol, [142, 400]);
-  posedArm(p, 1, [404, 216], armCol, [458, 400]);
+const sackOverhead = (p: Pen) => {
   const g = p.g; g.save(); g.translate(300, 128); g.rotate(-0.04);
   const q = new Pen(g);
   q.poly([[-152, 96], [-164, -8], [-118, -78], [-42, -104], [42, -104], [118, -78], [164, -8], [152, 96]], "#e8dcc0", 7);
@@ -206,14 +195,27 @@ export type PersonOpts = {
   head?: "peci" | "hijab" | "bun" | "bunGrey" | null;
   prop?: "folder" | "paper" | "book" | "tasbih" | "phone" | "clap" | "liftSack" | "bowl" | null;
   paperLines?: string[];
+  armL?: ArmPose; armR?: ArmPose;
 };
 export const drawPerson = (outfit: Outfit, expr: Expr, opts: PersonOpts = {}) => (p: Pen) => {
   const seed = opts.seed ?? 5;
+  const skin = outfit.skin;
+  const propArms: { armL?: ArmPose; armR?: ArmPose } =
+    opts.prop === "phone" ? { armR: { elbow: [448, 600], hand: [404, 520], front: true, handCol: skin } }
+    : opts.prop === "clap" ? {
+        armL: { elbow: [196, 620], hand: [282, 560], front: true, handCol: skin },
+        armR: { elbow: [408, 612], hand: [322, 548], front: true, handCol: skin },
+      }
+    : opts.prop === "liftSack" ? {
+        armL: { elbow: [142, 400], hand: [196, 216], handCol: skin },
+        armR: { elbow: [458, 400], hand: [404, 216], handCol: skin },
+      }
+    : {};
   bodyFront(p, outfit, {
     expr, mode: "stand", seed, facing: opts.facing ?? 0, look: opts.look ?? 0,
     wave: opts.wave, headTilt: opts.headTilt ?? 0, tilt: opts.tilt ?? 0,
+    armL: opts.armL ?? propArms.armL, armR: opts.armR ?? propArms.armR,
   });
-  const armCol = outfit.jacket;
   if (opts.head === "peci") peci(p, seed);
   else if (opts.head === "hijab") hijab(p, seed, "#7a2436");
   else if (opts.head === "bun") bun(p, seed);
@@ -223,9 +225,9 @@ export const drawPerson = (outfit: Outfit, expr: Expr, opts: PersonOpts = {}) =>
     case "paper": paperInHand(p, opts.paperLines ?? ["KLARIFIKASI"]); break;
     case "book": bookFront(p); break;
     case "tasbih": tasbihInHand(p); break;
-    case "phone": phoneInHand(p, armCol); break;
-    case "clap": clapHands(p, armCol); break;
-    case "liftSack": sackOverhead(p, armCol); break;
+    case "phone": phoneInHand(p); break;
+    case "clap": clapHands(p); break;
+    case "liftSack": sackOverhead(p); break;
     case "bowl": bowlInHand(p); break;
   }
 };

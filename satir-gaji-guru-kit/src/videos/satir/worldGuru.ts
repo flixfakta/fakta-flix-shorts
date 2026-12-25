@@ -15,7 +15,7 @@ import { TONE, CHAR, untone } from "../bridge/shade";
 import { NOINK } from "../bridge/ink";
 import { ctex, grassHD, cobbleHD, cloudHD, roofHD, stoneHD } from "../bridge/paint";
 import { Pen, Expr, Outfit, INK, headBlob } from "../bridge/toon";
-import { drawGalih, drawPerson, HENDRA, SARI, PAINEM, WIRYO, WARGA } from "./castSatir";
+import { drawGalih, drawPerson, armTo, HENDRA, SARI, PAINEM, WIRYO, WARGA } from "./castSatir";
 import { textPlane, signDraw, glide, M } from "./hookV2";
 import { sentenceAt, sentenceLocal, sentenceDur } from "./story";
 import { SENT_START } from "./timing";
@@ -50,23 +50,7 @@ const hijabTini = (p: Pen) => {
   }
   p.dot(300, chin + 0.3 * HH, 11, "#c0353a"); // bros
 };
-const HAND_L: [number, number] = [184, 651], HAND_R: [number, number] = [416, 651];
-const SH_L: [number, number] = [228, 452], SH_R: [number, number] = [372, 452];
-const eraseArm = (p: Pen, side: -1 | 1) => {
-  const g = p.g; g.save();
-  g.globalCompositeOperation = "destination-out";
-  g.lineWidth = 24; g.lineCap = "round"; g.beginPath();
-  const sh = side < 0 ? SH_L : SH_R, hd = side < 0 ? HAND_L : HAND_R;
-  g.moveTo(sh[0], sh[1]); g.quadraticCurveTo(sh[0] + side * -38, 555, hd[0], hd[1]); g.stroke();
-  g.restore();
-};
-const posedArm = (p: Pen, side: -1 | 1, hand: [number, number], col: string) => {
-  eraseArm(p, side);
-  const sh = side < 0 ? SH_L : SH_R;
-  const el: [number, number] = [(sh[0] + hand[0]) / 2 + side * 46, (sh[1] + hand[1]) / 2 + 30];
-  p.line([sh, el, hand], col, 15);
-  p.dot(hand[0], hand[1], 14, "#d9a06b");
-};
+const HAND_R: [number, number] = [416, 651];
 const chalkInHand = (p: Pen, hand: [number, number], ang = -0.7, tremble = false) => {
   const g = p.g; g.save(); g.translate(hand[0], hand[1]); g.rotate(ang);
   const q = new Pen(g);
@@ -82,23 +66,41 @@ const chalkInHand = (p: Pen, hand: [number, number], ang = -0.7, tremble = false
   }
 };
 
-/** Bu Tini: guru hijab + kebaya sopan, kapur selalu di tangan kartu. */
+/** Bu Tini: guru hijab + kebaya sopan, kapur selalu di tangan kartu.
+ *  Arm poses are integrated into bodyFront (solid body, no erased holes);
+ *  `hand` lets the proof animate pointing/writing frame by frame. */
 export const drawTini = (expr: Expr, opts: {
-  pose?: "chalk" | "pointL" | "pointR" | "circle" | "read"; look?: number; tremble?: boolean;
+  pose?: "chalk" | "pointL" | "pointR" | "circle" | "read" | "write";
+  look?: number; tremble?: boolean; hand?: [number, number];
+  headTilt?: number; tilt?: number;
 } = {}) => (p: Pen) => {
-  drawPerson(TINI, expr, { seed: 21, head: null, look: opts.look ?? 0 })(p);
-  hijabTini(p);
   const pose = opts.pose ?? "chalk";
-  if (pose === "pointR" || pose === "circle") {
-    const hand: [number, number] = pose === "circle" ? [486, 372] : [492, 420];
-    posedArm(p, 1, hand, TINI.jacket);
-    chalkInHand(p, hand, -1.15, opts.tremble);
-    if (pose === "circle") p.arc(hand[0] + 6, hand[1] - 66, 52, 40, -30, 300, 7, "#c0353a");
+  let armL, armR;
+  let chalkHand: [number, number] = HAND_R, chalkAng = -0.7;
+  if (pose === "pointR" || pose === "circle" || pose === "write") {
+    chalkHand = opts.hand ?? (pose === "circle" ? [486, 372] : [492, 420]);
+    armR = armTo(1, chalkHand, undefined, pose === "write", TINI.skin);
+    chalkAng = -1.15;
   } else if (pose === "pointL") {
-    const hand: [number, number] = [108, 420];
-    posedArm(p, -1, hand, TINI.jacket);
-    chalkInHand(p, hand, 1.15, opts.tremble);
+    chalkHand = opts.hand ?? [108, 420];
+    armL = armTo(-1, chalkHand, undefined, false, TINI.skin);
+    chalkAng = 1.15;
   } else if (pose === "read") {
+    armL = armTo(-1, [186, 652], [148, 612], true, TINI.skin);
+    armR = armTo(1, HAND_R, [452, 612], true, TINI.skin);
+  }
+  drawPerson(TINI, expr, {
+    seed: 21, head: null, look: opts.look ?? 0, armL, armR,
+    headTilt: opts.headTilt ?? 0, tilt: opts.tilt ?? 0,
+  })(p);
+  hijabTini(p);
+  const posed = armR ?? armL;
+  if (posed && pose !== "read") { // arm in front of the hijab drape, solid
+    const sh: [number, number] = armR ? [372, 452] : [228, 452];
+    p.line([sh, posed.elbow, posed.hand], TINI.jacket, 15);
+    p.dot(posed.hand[0], posed.hand[1], 14, TINI.skin);
+  }
+  if (pose === "read") {
     // pantun paper held in both card hands, chalk still in the right hand
     const g = p.g; g.save(); g.translate(300, 618); g.rotate(-0.03);
     const q = new Pen(g);
@@ -111,28 +113,36 @@ export const drawTini = (expr: Expr, opts: {
     p.dot(186, 652, 14, "#d9a06b");
     chalkInHand(p, HAND_R, -0.7, opts.tremble);
   } else {
-    chalkInHand(p, HAND_R, -0.7, opts.tremble ?? true);
+    chalkInHand(p, chalkHand, chalkAng, opts.tremble ?? pose === "chalk");
+    if (pose === "circle") p.arc(chalkHand[0] + 6, chalkHand[1] - 66, 52, 40, -30, 300, 7, "#c0353a");
+    if (pose === "write") // chalk underline stroke trailing the moving hand
+      p.stroke([[chalkHand[0] - 118, chalkHand[1] + 34], [chalkHand[0] - 40, chalkHand[1] + 42], [chalkHand[0] + 8, chalkHand[1] + 30]], 8, "#f2d492");
   }
 };
 
-/** Pak Hendra membawa teh di tangan kartu; spill = teh tumpah terlihat. */
-const drawHendraTea = (expr: Expr, spill: boolean) => (p: Pen) => {
-  drawPerson(HENDRA, expr, { seed: 7, head: "peci", look: -0.5, tilt: spill ? -3 : 0 })(p);
-  const hand: [number, number] = [438, 566];
-  posedArm(p, 1, hand, HENDRA.jacket);
-  const g = p.g; g.save(); g.translate(hand[0], hand[1] - 6); g.rotate(spill ? 0.5 : 0.12);
+/** Pak Hendra membawa teh di tangan kartu; spill 0..1 = teh makin tumpah,
+ *  tangan + gelas bergerak mengikuti (proof animasi per kata). */
+const drawHendraTea = (expr: Expr, spill: boolean | number, look = -0.5) => (p: Pen) => {
+  const k = typeof spill === "number" ? Math.max(0, Math.min(1, spill)) : spill ? 1 : 0;
+  const hand: [number, number] = [438 + 22 * k, 566 - 18 * k];
+  drawPerson(HENDRA, expr, {
+    seed: 7, head: "peci", look, tilt: -3.5 * k,
+    armR: armTo(1, hand, [472, 646], true, HENDRA.skin),
+    armL: armTo(-1, [172 - 34 * k, 638 - 26 * k], [148, 556], false, HENDRA.skin),
+  })(p);
+  const g = p.g; g.save(); g.translate(hand[0], hand[1] - 6); g.rotate(0.12 + 0.55 * k);
   const q = new Pen(g);
   q.poly([[-30, -92], [30, -92], [24, 24], [-24, 24]], "#dceef2", 6); // glass
   q.poly([[-27, -62], [27, -62], [23, 20], [-23, 20]], "#b06a28", 3); // tea
   q.ell(0, -92, 30, 9, "#e8a13a", 4);
   g.restore();
   p.dot(hand[0], hand[1], 14, HENDRA.skin);
-  if (spill) { // amber arc + droplets flying off the glass rim
+  if (k > 0.2) { // amber arc + droplets, grows with the spill
     const pts: [number, number][] = [];
-    for (let i = 0; i <= 14; i++) { const t = i / 14; pts.push([hand[0] + 36 + 82 * t, hand[1] - 100 - 58 * Math.sin(t * Math.PI * 0.72) + 168 * t * t]); }
-    p.stroke(pts, 13, "#b06a28");
+    for (let i = 0; i <= 14; i++) { const t = i / 14; pts.push([hand[0] + 36 + 96 * k * t, hand[1] - 100 - 58 * Math.sin(t * Math.PI * 0.72) + 190 * t * t]); }
+    p.stroke(pts, 7 + 7 * k, "#b06a28");
     for (const [dx, dy, r] of [[72, -132, 11], [104, -104, 9], [122, -48, 10], [128, 30, 8], [92, -152, 7]] as const)
-      p.dot(hand[0] + dx, hand[1] + dy, r, "#c07a30");
+      p.dot(hand[0] + dx * (0.5 + 0.6 * k), hand[1] + dy, r * (0.5 + 0.6 * k), "#c07a30");
   }
 };
 
@@ -171,9 +181,8 @@ const drawMaling = (p: Pen) => {
   g.restore();
 };
 const drawBrush = (outfit: Outfit, expr: Expr, seed: number, head: "bun" | null) => (p: Pen) => {
-  drawPerson(outfit, expr, { seed, head, look: -0.4 })(p);
   const hand: [number, number] = [470, 470];
-  posedArm(p, 1, hand, outfit.jacket);
+  drawPerson(outfit, expr, { seed, head, look: -0.4, armR: armTo(1, hand, undefined, true, outfit.skin) })(p);
   const g = p.g; g.save(); g.translate(hand[0], hand[1]); g.rotate(-0.9);
   const q = new Pen(g);
   q.poly([[-9, -96], [9, -96], [9, 18], [-9, 18]], "#8a5a34", 4);
@@ -508,9 +517,11 @@ export class GuruWorld {
   private puddle!: THREE.Mesh;
   private borgol = new THREE.Group();
   private kit: Kit;
+  private proof: boolean;
 
-  constructor(kit: Kit) {
+  constructor(kit: Kit, proof = false) {
     this.kit = kit;
+    this.proof = proof;
     const R = this.root;
     this.skyMat = new THREE.ShaderMaterial({
       uniforms: {
@@ -597,6 +608,22 @@ export class GuruWorld {
     this.buildClass(b);
     b.build(R);
     this.buildPanels();
+    if (proof) {
+      // foreground depth for the RicksClips-fix proof: near plant + hanging
+      // lamp at the frame edges, desks already sit at z=6 in the classroom
+      const fgPlant = kitClone(kit, "plant_bushDetailed", 1.35);
+      if (fgPlant) { fgPlant.position.set(CLS - 3.1, 0, 5.3); R.add(fgPlant); }
+      const fgFlower = kitClone(kit, "flower_redA", 0.95);
+      if (fgFlower) { fgFlower.position.set(CLS + 3.0, 0, 5.0); R.add(fgFlower); }
+      const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 1.7, 8), M.woodDark());
+      cord.position.set(CLS + 2.15, 5.85, 4.4); R.add(cord);
+      const shade = new THREE.Mesh(new THREE.ConeGeometry(0.52, 0.5, 20, 1, true),
+        lam("lampShadeProof", () => ({ color: "#1f6f5b", side: THREE.DoubleSide })));
+      shade.position.set(CLS + 2.15, 4.95, 4.4); shade.castShadow = true; R.add(shade);
+      const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.17, 16, 12),
+        new THREE.MeshBasicMaterial({ color: new THREE.Color(2.6, 2.0, 1.2), fog: false }));
+      bulb.position.set(CLS + 2.15, 4.78, 4.4); bulb.layers.set(NOINK); R.add(bulb);
+    }
     // tea puddle (sentence 8, grows as the tea spills)
     const pudTex = ctex("teaPuddle", 128, 128, (g) => {
       g.fillStyle = "rgba(150,92,36,0.85)";
@@ -1123,11 +1150,156 @@ export class GuruWorld {
     }
   }
 
-  /** pose frame f (0..2302); returns DOF focus point */
-  update(f: number, cam: THREE.PerspectiveCamera, scene: THREE.Scene) {
+
+  /** RicksClips-fix proof (bos 2026-12-25): one classroom scene, VO segment
+   *  sentences 7-8 (global frames 991..1278). Solid characters (integrated
+   *  arm poses), camera never still (orbit/push/crane/roll per beat),
+   *  characters act the spoken word (write/point/react/enter/back/spill),
+   *  new visual every ~1.5 s. Pose variants quantised to 4-frame steps. */
+  private proofShot(pf: number): Shot {
+    const q = Math.floor(pf / 4);
+    const beat = pf < 36 ? 0 : pf < 72 ? 1 : pf < 118 ? 2 : pf < 166 ? 3 : pf < 220 ? 4 : 5;
+    const starts = [0, 36, 72, 118, 166, 220], ends = [36, 72, 118, 166, 220, 288];
+    const lin = clamp01((pf - starts[beat]) / (ends[beat] - starts[beat]));
+    const u = 0.3 * lin + 0.7 * glide(lin); // never fully still at beat ends
+    const tap = q % 2 ? -16 : 12;
+    switch (beat) {
+      case 0: { // "Bu Tini menunjuk kata nanti" — writing underline, hand travels
+        const step = Math.floor(clamp01(pf / 34) * 8) / 8;
+        const hand: [number, number] = [452 + 82 * step, 462 - 68 * step + (q % 2 ? -7 : 7)];
+        return {
+          u,
+          a: K([CLS + 2.9, 3.0, 10.3], [CLS + 0.05, 2.1, 0.7], 48, -0.055),
+          b: K([CLS - 2.5, 2.2, 8.7], [CLS - 0.2, 2.0, 0.6], 43, 0.045),
+          places: [
+            this.tini(`proof-tini-write-${q}`, pf < 18 ? "stern" : "shock",
+              { pose: "write", hand, look: 0.75, tremble: true, headTilt: Math.sin(q * 1.3) * 3 },
+              CLS - 0.82, 2.0, 1.58, { rotZ: Math.sin(pf / 7) * 0.018 }),
+            this.galih(`proof-galih-write-${q}`, "nervous",
+              { look: -0.8, headTilt: -4 + (q % 3) * 2, armR: armTo(1, [432, 318 + tap], [474, 478], true, "#c99067") },
+              CLS + 1.08, 3.15, 1.0, { bob: "idle" }),
+          ],
+        };
+      }
+      case 1: { // "nanti itu tanggal berapa?" — board insert, tapping point, Galih jumps
+        const jump = pf >= 44 && pf < 58 ? Math.sin((pf - 44) / 14 * Math.PI) * 0.16 : 0;
+        return {
+          u,
+          a: K([CLS - 2.7, 1.7, 9.0], [CLS + 0.2, 2.5, -1.3], 45, 0.055),
+          b: K([CLS + 2.1, 3.2, 10.4], [CLS + 0.05, 2.3, -0.8], 50, -0.045),
+          places: [
+            this.tini(`proof-tini-tap-${q}`, "stern",
+              { pose: "pointR", hand: [498, 408 + tap], look: 0.8, tremble: true, headTilt: q % 2 ? 3 : -2 },
+              CLS - 1.08, 2.3, 1.44),
+            this.galih(`proof-galih-jump-${q}`, "shock",
+              { look: -0.7, tilt: q % 2 ? 3 : -3, armL: armTo(-1, [150, 330 + tap], [128, 500], false, "#c99067"),
+                armR: armTo(1, [452, 322 - tap], [476, 492], false, "#c99067") },
+              CLS + 1.18, 3.3, 1.2, { y: jump, bob: "none" }),
+          ],
+        };
+      }
+      case 2: { // "Pak Hendra membawa teh" — enters walking, camera orbits opposite
+        const enter = glide((pf - 72) / 44);
+        return {
+          u,
+          a: K([CLS + 3.3, 3.3, 11.0], [CLS + 0.25, 1.9, 1.6], 52, -0.04),
+          b: K([CLS - 3.0, 2.0, 9.3], [CLS + 0.1, 2.0, 1.2], 46, 0.05),
+          places: [
+            { key: `proof-hendra-enter-${q}`, draw: drawHendraTea("grin", 0.04, -0.65),
+              x: lerp(CLS + 2.75, CLS + 0.78, enter), z: lerp(4.7, 2.7, enter), scale: 1.52,
+              bob: "step", rotZ: Math.sin(pf / 5.5) * 0.03 },
+            this.tini(`proof-tini-enter-${q}`, "stern",
+              { pose: "pointR", hand: [492, 416 + tap], look: 0.85, tremble: true },
+              CLS - 1.42, 2.1, 1.44),
+            this.galih(`proof-galih-enter-${q}`, "neutral", { look: 0.75 },
+              CLS - 0.15, 0.75, 1.0, { bob: "idle" }),
+          ],
+        };
+      }
+      case 3: { // "tenang, ini proses" — Hendra CU, palm wave, grin curdles
+        const waveHand: [number, number] = [150 + (q % 4) * 26, 356 + (q % 2 ? -22 : 14)];
+        return {
+          u,
+          a: K([CLS - 2.3, 2.0, 9.7], [CLS + 0.45, 2.05, 1.3], 47, 0.05),
+          b: K([CLS + 1.85, 2.9, 7.9], [CLS + 0.55, 2.1, 1.4], 41, -0.04),
+          places: [
+            { key: `proof-hendra-proses-${q}`,
+              draw: (p: Pen) => {
+                drawPerson(HENDRA, pf < 142 ? "grin" : "nervous", {
+                  seed: 7, head: "peci", look: -0.65, tilt: Math.sin(q * 1.1) * 2.4,
+                  armR: armTo(1, [446, 548 + tap], [474, 646], true, HENDRA.skin),
+                  armL: armTo(-1, waveHand, [132, 540], false, HENDRA.skin),
+                })(p);
+                const g = p.g; g.save(); g.translate(446, 542 + tap); g.rotate(0.16);
+                const qq = new Pen(g);
+                qq.poly([[-30, -92], [30, -92], [24, 24], [-24, 24]], "#dceef2", 6);
+                qq.poly([[-27, -62], [27, -62], [23, 20], [-23, 20]], "#b06a28", 3);
+                qq.ell(0, -92, 30, 9, "#e8a13a", 4);
+                g.restore(); p.dot(446, 548 + tap, 14, HENDRA.skin);
+              },
+              x: CLS + 0.55, z: 2.6, scale: 1.64, bob: "idle", rotZ: Math.sin(pf / 8) * 0.016 },
+            this.tini(`proof-tini-proses-${q}`, "stern",
+              { pose: "pointR", hand: [496, 410 + tap], look: 0.85, tremble: true },
+              CLS - 1.26, 2.25, 1.4),
+            this.galih(`proof-galih-proses-${q}`, "shock", { look: 0.7 },
+              CLS + 1.95, 1.15, 1.02, { bob: "idle" }),
+          ],
+        };
+      }
+      case 4: { // "katanya sambil mundur" — steps back, arms windmill, spill starts
+        const back = glide((pf - 166) / 52);
+        const spill = Math.round((0.22 + 0.46 * back) * 10) / 10;
+        return {
+          u,
+          a: K([CLS + 3.1, 2.7, 10.1], [CLS + 0.4, 2.0, 1.4], 48, -0.06),
+          b: K([CLS - 2.8, 1.8, 8.7], [CLS + 0.55, 1.9, 1.0], 44, 0.055),
+          places: [
+            { key: `proof-hendra-mundur-${q}-${spill}`,
+              draw: drawHendraTea("nervous", spill, -0.7),
+              x: lerp(CLS + 0.55, CLS + 1.3, back), z: lerp(2.6, 1.1, back), scale: 1.58,
+              bob: "step", rotZ: -0.03 - back * 0.07 + Math.sin(pf / 5) * 0.028 },
+            this.tini(`proof-tini-mundur-${q}`, "stern",
+              { pose: "pointR", hand: [500, 404 + tap], look: 0.85, tremble: true },
+              lerp(CLS - 1.55, CLS - 0.85, back), lerp(2.25, 2.85, back), 1.5, { bob: "step" }),
+            this.galih(`proof-galih-mundur-${q}`, "shock",
+              { look: 0.75, armR: armTo(1, [450, 330 + tap], [474, 492], false, "#c99067") },
+              CLS - 2.0, 3.65, 1.16, { bob: "idle" }),
+          ],
+        };
+      }
+      default: { // "tehnya tumpah" — spill CU, reactions, push-in roll
+        const spill = Math.round((0.72 + 0.28 * clamp01((pf - 220) / 40)) * 10) / 10;
+        const jump = pf >= 228 && pf < 244 ? Math.sin((pf - 228) / 16 * Math.PI) * 0.13 : 0;
+        return {
+          u,
+          a: K([CLS - 2.7, 1.65, 9.6], [CLS + 0.25, 2.0, 1.2], 46, 0.06),
+          b: K([CLS + 0.35, 2.8, 8.3], [CLS + 0.35, 2.05, 1.35], 41, -0.035),
+          places: [
+            { key: `proof-hendra-tumpah-${q}-${spill}`,
+              draw: drawHendraTea(q % 3 === 2 ? "dazed" : "shock", spill, -0.55),
+              x: CLS + 0.98, z: 2.35, scale: 1.62, bob: "idle",
+              rotZ: -0.06 + Math.sin(pf / 6) * 0.03 },
+            this.tini(`proof-tini-tumpah-${q}`, "stern",
+              { pose: "pointL", hand: [104, 402 + tap], look: 0.8, tremble: true },
+              CLS - 1.42, 2.55, 1.44),
+            this.galih(`proof-galih-tumpah-${q}`, "shock",
+              { look: 0.8, tilt: q % 2 ? 3.5 : -3.5,
+                armL: armTo(-1, [148, 338 + tap], [126, 502], false, "#c99067"),
+                armR: armTo(1, [454, 330 - tap], [478, 494], false, "#c99067") },
+              CLS - 0.42, 3.8, 1.16, { y: jump, bob: "none" }),
+          ],
+        };
+      }
+    }
+  }
+
+  /** pose frame f (0..2302; proof mode: f 0..287 maps to global 991..1278);
+   *  returns DOF focus point */
+  update(fIn: number, cam: THREE.PerspectiveCamera, scene: THREE.Scene) {
+    const f = this.proof ? 991 + fIn : fIn;
     const si = sentenceAt(f);
     const local = sentenceLocal(f);
-    const shot = this.shot(si, f, local);
+    const shot = this.proof ? this.proofShot(fIn) : this.shot(si, f, local);
     // ---- light: day -> golden over the first 45f of the last sentence ----
     const goldK = si >= 14 ? clamp01((f - SENT_START[14]) / 45) : 0;
     const Ld = LIGHTS.day, Lg = LIGHTS.golden;
@@ -1154,6 +1326,11 @@ export class GuruWorld {
     this.sun.color.set(Ld.sunCol).lerp(new THREE.Color(Lg.sunCol), goldK);
     this.hemi.intensity = lerp(Ld.hemiI, Lg.hemiI, goldK);
     this.hemi.color.set(Ld.sky).lerp(new THREE.Color(Lg.sky), goldK);
+    if (this.proof) { // light breathes with the beats, never flat
+      const swell = 1 + 0.1 * Math.sin(fIn / 23) + (fIn >= 220 ? -0.06 : 0);
+      this.sun.intensity *= swell;
+      this.hemi.intensity *= 2 - swell;
+    }
     // ---- camera glide ----
     const dur = Math.max(1, sentenceDur(si));
     const uu = shot.u ?? glide(local / (dur * 0.92));
@@ -1187,14 +1364,14 @@ export class GuruWorld {
       5: f < 748 ? "pantun" : f < 796 ? "pantun0" : f < 841 ? "pantun1" : f < 914 ? "pantun2" : "pantun3",
       12: f < 1830 ? "boardWarga" : f < 1866 ? "boardWargaA" : f < 1895 ? "boardWargaB" : "boardWargaC",
     };
-    for (const [name, g] of this.panels) g.visible = visible[si] === name;
-    this.borgol.visible = si === 9;
+    for (const [name, g] of this.panels) g.visible = this.proof ? name === "boardNanti" : visible[si] === name;
+    this.borgol.visible = !this.proof && si === 9;
     if (this.borgol.visible) this.borgol.rotation.z = Math.sin(f / 9) * 0.05;
     // tea puddle grows under Hendra as he backs away spilling (sentence 8)
-    const spillK = si === 7 ? clamp01((local - 80) / 60) : 0;
+    const spillK = this.proof ? clamp01((fIn - 196) / 60) : si === 7 ? clamp01((local - 80) / 60) : 0;
     this.puddle.visible = spillK > 0;
     if (this.puddle.visible) {
-      this.puddle.position.set(1.32, 0.04, 1.9);
+      this.puddle.position.set(this.proof ? CLS + 1.55 : 1.32, 0.04, this.proof ? 2.35 : 1.9);
       this.puddle.scale.setScalar(0.4 + spillK * 0.9);
     }
     // ---- actors + blobs ----
