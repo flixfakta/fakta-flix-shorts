@@ -1,0 +1,853 @@
+{
+ "vo_duration": 65.29,
+ "sentences": [
+  {
+   "n": 1,
+   "text": "Jalan ini katanya sudah diperbaiki.",
+   "start": 0.0,
+   "end": 2.26,
+   "words": [
+    {
+     "w": "Jalan",
+     "s": 0.0,
+     "e": 0.3
+    },
+    {
+     "w": "ini",
+     "s": 0.3,
+     "e": 0.68
+    },
+    {
+     "w": "katanya",
+     "s": 1.04,
+     "e": 1.52
+    },
+    {
+     "w": "sudah",
+     "s": 1.52,
+     "e": 1.68
+    },
+    {
+     "w": "diperbaiki",
+     "s": 1.68,
+     "e": 2.26
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "text": "Kemarin kami panen pisang di tengahnya.",
+   "start": 3.06,
+   "end": 4.98,
+   "words": [
+    {
+     "w": "Kemarin",
+     "s": 3.06,
+     "e": 3.64
+    },
+    {
+     "w": "kami",
+     "s": 3.64,
+     "e": 3.84
+    },
+    {
+     "w": "panen",
+     "s": 3.84,
+     "e": 4.08
+    },
+    {
+     "w": "pisang",
+     "s": 4.08,
+     "e": 4.46
+    },
+    {
+     "w": "di",
+     "s": 4.46,
+     "e": 4.6
+    },
+    {
+     "w": "tengahnya",
+     "s": 4.6,
+     "e": 4.98
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "text": "Pagi ini aku mengendus bau tanah basah, lubangnya sudah tiga bulan menganga di depan warung Bu Sari, jadi aku dan Dimas menanam pohon pisang di tengah jalan, supaya motor tidak masuk lubang lagi.",
+   "start": 5.66,
+   "end": 16.52,
+   "words": [
+    {
+     "w": "Pagi",
+     "s": 5.66,
+     "e": 6.02
+    },
+    {
+     "w": "ini",
+     "s": 6.02,
+     "e": 6.3
+    },
+    {
+     "w": "aku",
+     "s": 6.3,
+     "e": 6.54
+    },
+    {
+     "w": "mengendus",
+     "s": 6.54,
+     "e": 7.06
+    },
+    {
+     "w": "bau",
+     "s": 7.06,
+     "e": 7.11
+    },
+    {
+     "w": "tanah",
+     "s": 7.06,
+     "e": 7.52
+    },
+    {
+     "w": "basah",
+     "s": 7.52,
+     "e": 7.96
+    },
+    {
+     "w": "lubangnya",
+     "s": 8.58,
+     "e": 9.14
+    },
+    {
+     "w": "sudah",
+     "s": 9.14,
+     "e": 9.3
+    },
+    {
+     "w": "tiga",
+     "s": 9.3,
+     "e": 9.66
+    },
+    {
+     "w": "bulan",
+     "s": 9.66,
+     "e": 10.14
+    },
+    {
+     "w": "menganga",
+     "s": 10.14,
+     "e": 10.56
+    },
+    {
+     "w": "di",
+     "s": 10.56,
+     "e": 10.64
+    },
+    {
+     "w": "depan",
+     "s": 10.64,
+     "e": 10.82
+    },
+    {
+     "w": "warung",
+     "s": 10.82,
+     "e": 11.0
+    },
+    {
+     "w": "Bu",
+     "s": 11.0,
+     "e": 11.05
+    },
+    {
+     "w": "Sari",
+     "s": 11.0,
+     "e": 11.32
+    },
+    {
+     "w": "jadi",
+     "s": 11.98,
+     "e": 12.48
+    },
+    {
+     "w": "aku",
+     "s": 12.48,
+     "e": 13.02
+    },
+    {
+     "w": "dan",
+     "s": 13.02,
+     "e": 13.16
+    },
+    {
+     "w": "Dimas",
+     "s": 13.16,
+     "e": 13.38
+    },
+    {
+     "w": "menanam",
+     "s": 13.62,
+     "e": 13.64
+    },
+    {
+     "w": "pohon",
+     "s": 13.64,
+     "e": 13.9
+    },
+    {
+     "w": "pisang",
+     "s": 13.9,
+     "e": 14.2
+    },
+    {
+     "w": "di",
+     "s": 14.2,
+     "e": 14.3
+    },
+    {
+     "w": "tengah",
+     "s": 14.3,
+     "e": 14.46
+    },
+    {
+     "w": "jalan",
+     "s": 14.46,
+     "e": 14.8
+    },
+    {
+     "w": "supaya",
+     "s": 15.08,
+     "e": 15.36
+    },
+    {
+     "w": "motor",
+     "s": 15.36,
+     "e": 15.56
+    },
+    {
+     "w": "tidak",
+     "s": 15.56,
+     "e": 15.76
+    },
+    {
+     "w": "masuk",
+     "s": 15.76,
+     "e": 15.98
+    },
+    {
+     "w": "lubang",
+     "s": 15.98,
+     "e": 16.22
+    },
+    {
+     "w": "lagi",
+     "s": 16.22,
+     "e": 16.52
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "text": "Motor pertama menghindar ke kiri, motor kedua menghindar ke kanan, yang ketiga berhenti lalu memotret pisangnya sambil tertawa.",
+   "start": 17.5,
+   "end": 24.72,
+   "words": [
+    {
+     "w": "Motor",
+     "s": 17.5,
+     "e": 17.86
+    },
+    {
+     "w": "pertama",
+     "s": 17.86,
+     "e": 18.16
+    },
+    {
+     "w": "menghindar",
+     "s": 18.16,
+     "e": 18.72
+    },
+    {
+     "w": "ke",
+     "s": 18.72,
+     "e": 18.84
+    },
+    {
+     "w": "kiri",
+     "s": 18.84,
+     "e": 19.06
+    },
+    {
+     "w": "motor",
+     "s": 19.62,
+     "e": 19.86
+    },
+    {
+     "w": "kedua",
+     "s": 19.86,
+     "e": 20.24
+    },
+    {
+     "w": "menghindar",
+     "s": 20.24,
+     "e": 20.64
+    },
+    {
+     "w": "ke",
+     "s": 20.64,
+     "e": 20.74
+    },
+    {
+     "w": "kanan",
+     "s": 20.74,
+     "e": 21.06
+    },
+    {
+     "w": "yang",
+     "s": 21.78,
+     "e": 21.94
+    },
+    {
+     "w": "ketiga",
+     "s": 21.94,
+     "e": 22.28
+    },
+    {
+     "w": "berhenti",
+     "s": 22.6,
+     "e": 22.92
+    },
+    {
+     "w": "lalu",
+     "s": 23.18,
+     "e": 23.34
+    },
+    {
+     "w": "memotret",
+     "s": 23.34,
+     "e": 23.64
+    },
+    {
+     "w": "pisangnya",
+     "s": 23.64,
+     "e": 24.1
+    },
+    {
+     "w": "sambil",
+     "s": 24.1,
+     "e": 24.3
+    },
+    {
+     "w": "tertawa",
+     "s": 24.3,
+     "e": 24.72
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "text": "Pak Hendra datang membawa teh, berkata tenang, ini proses, sambil mundur selangkah, tehnya tumpah.",
+   "start": 24.72,
+   "end": 32.6,
+   "words": [
+    {
+     "w": "Pak",
+     "s": 24.72,
+     "e": 25.6
+    },
+    {
+     "w": "Hendra",
+     "s": 25.6,
+     "e": 26.14
+    },
+    {
+     "w": "datang",
+     "s": 26.14,
+     "e": 26.38
+    },
+    {
+     "w": "membawa",
+     "s": 26.38,
+     "e": 26.64
+    },
+    {
+     "w": "teh",
+     "s": 26.64,
+     "e": 26.88
+    },
+    {
+     "w": "berkata",
+     "s": 27.44,
+     "e": 27.86
+    },
+    {
+     "w": "tenang",
+     "s": 28.32,
+     "e": 28.9
+    },
+    {
+     "w": "ini",
+     "s": 29.14,
+     "e": 29.36
+    },
+    {
+     "w": "proses",
+     "s": 29.36,
+     "e": 29.82
+    },
+    {
+     "w": "sambil",
+     "s": 30.42,
+     "e": 30.76
+    },
+    {
+     "w": "mundur",
+     "s": 30.76,
+     "e": 31.0
+    },
+    {
+     "w": "selangkah",
+     "s": 31.0,
+     "e": 31.54
+    },
+    {
+     "w": "tehnya",
+     "s": 31.86,
+     "e": 32.1
+    },
+    {
+     "w": "tumpah",
+     "s": 32.1,
+     "e": 32.6
+    }
+   ]
+  },
+  {
+   "n": 6,
+   "text": "Dimas mengangkat tangan, Pak, ini jalan atau kebun?",
+   "start": 33.24,
+   "end": 36.76,
+   "words": [
+    {
+     "w": "Dimas",
+     "s": 33.24,
+     "e": 33.72
+    },
+    {
+     "w": "mengangkat",
+     "s": 33.72,
+     "e": 34.04
+    },
+    {
+     "w": "tangan",
+     "s": 34.04,
+     "e": 34.34
+    },
+    {
+     "w": "Pak",
+     "s": 34.92,
+     "e": 35.02
+    },
+    {
+     "w": "ini",
+     "s": 35.74,
+     "e": 35.88
+    },
+    {
+     "w": "jalan",
+     "s": 35.88,
+     "e": 36.26
+    },
+    {
+     "w": "atau",
+     "s": 36.26,
+     "e": 36.4
+    },
+    {
+     "w": "kebun",
+     "s": 36.4,
+     "e": 36.76
+    }
+   ]
+  },
+  {
+   "n": 7,
+   "text": "Semua langsung diam.",
+   "start": 37.44,
+   "end": 38.36,
+   "words": [
+    {
+     "w": "Semua",
+     "s": 37.44,
+     "e": 37.86
+    },
+    {
+     "w": "langsung",
+     "s": 37.86,
+     "e": 38.12
+    },
+    {
+     "w": "diam",
+     "s": 38.12,
+     "e": 38.36
+    }
+   ]
+  },
+  {
+   "n": 8,
+   "text": "Pak Hendra tertawa, lalu mobilnya lewat pelan-pelan, dan rodanya nyangkut di lubang sebelahnya.",
+   "start": 38.36,
+   "end": 44.62,
+   "words": [
+    {
+     "w": "Pak",
+     "s": 38.36,
+     "e": 39.18
+    },
+    {
+     "w": "Hendra",
+     "s": 39.18,
+     "e": 39.56
+    },
+    {
+     "w": "tertawa",
+     "s": 39.56,
+     "e": 39.94
+    },
+    {
+     "w": "lalu",
+     "s": 40.5,
+     "e": 40.74
+    },
+    {
+     "w": "mobilnya",
+     "s": 40.74,
+     "e": 41.08
+    },
+    {
+     "w": "lewat",
+     "s": 41.08,
+     "e": 41.28
+    },
+    {
+     "w": "pelan-pelan",
+     "s": 41.5,
+     "e": 41.82
+    },
+    {
+     "w": "dan",
+     "s": 42.36,
+     "e": 42.74
+    },
+    {
+     "w": "rodanya",
+     "s": 42.74,
+     "e": 43.4
+    },
+    {
+     "w": "nyangkut",
+     "s": 43.4,
+     "e": 43.82
+    },
+    {
+     "w": "di",
+     "s": 43.82,
+     "e": 43.96
+    },
+    {
+     "w": "lubang",
+     "s": 43.96,
+     "e": 44.12
+    },
+    {
+     "w": "sebelahnya",
+     "s": 44.12,
+     "e": 44.62
+    }
+   ]
+  },
+  {
+   "n": 9,
+   "text": "Ia turun masih memegang teh, menatap pisang itu, lalu berkata, prosesnya kita percepat hari ini.",
+   "start": 45.62,
+   "end": 51.74,
+   "words": [
+    {
+     "w": "Ia",
+     "s": 45.62,
+     "e": 46.0
+    },
+    {
+     "w": "turun",
+     "s": 46.0,
+     "e": 46.24
+    },
+    {
+     "w": "masih",
+     "s": 46.24,
+     "e": 46.54
+    },
+    {
+     "w": "memegang",
+     "s": 46.54,
+     "e": 46.92
+    },
+    {
+     "w": "teh",
+     "s": 46.92,
+     "e": 47.16
+    },
+    {
+     "w": "menatap",
+     "s": 47.66,
+     "e": 48.02
+    },
+    {
+     "w": "pisang",
+     "s": 48.02,
+     "e": 48.24
+    },
+    {
+     "w": "itu",
+     "s": 48.24,
+     "e": 48.46
+    },
+    {
+     "w": "lalu",
+     "s": 49.04,
+     "e": 49.24
+    },
+    {
+     "w": "berkata",
+     "s": 49.24,
+     "e": 49.6
+    },
+    {
+     "w": "prosesnya",
+     "s": 50.22,
+     "e": 50.82
+    },
+    {
+     "w": "kita",
+     "s": 50.82,
+     "e": 51.02
+    },
+    {
+     "w": "percepat",
+     "s": 51.02,
+     "e": 51.34
+    },
+    {
+     "w": "hari",
+     "s": 51.34,
+     "e": 51.54
+    },
+    {
+     "w": "ini",
+     "s": 51.54,
+     "e": 51.74
+    }
+   ]
+  },
+  {
+   "n": 10,
+   "text": "Sore itu warga mengurug lubang bersama, pohon pisangnya kami pindah ke pinggir jalan.",
+   "start": 52.74,
+   "end": 56.98,
+   "words": [
+    {
+     "w": "Sore",
+     "s": 52.74,
+     "e": 53.1
+    },
+    {
+     "w": "itu",
+     "s": 53.1,
+     "e": 53.3
+    },
+    {
+     "w": "warga",
+     "s": 53.36,
+     "e": 53.54
+    },
+    {
+     "w": "mengurug",
+     "s": 53.54,
+     "e": 53.82
+    },
+    {
+     "w": "lubang",
+     "s": 53.82,
+     "e": 54.14
+    },
+    {
+     "w": "bersama",
+     "s": 54.14,
+     "e": 54.58
+    },
+    {
+     "w": "pohon",
+     "s": 55.1,
+     "e": 55.34
+    },
+    {
+     "w": "pisangnya",
+     "s": 55.34,
+     "e": 55.8
+    },
+    {
+     "w": "kami",
+     "s": 55.92,
+     "e": 56.04
+    },
+    {
+     "w": "pindah",
+     "s": 56.04,
+     "e": 56.34
+    },
+    {
+     "w": "ke",
+     "s": 56.34,
+     "e": 56.44
+    },
+    {
+     "w": "pinggir",
+     "s": 56.44,
+     "e": 56.64
+    },
+    {
+     "w": "jalan",
+     "s": 56.64,
+     "e": 56.98
+    }
+   ]
+  },
+  {
+   "n": 11,
+   "text": "Besok pagi motor lewat lurus, pisangnya berbuah di tempat yang benar.",
+   "start": 57.64,
+   "end": 61.5,
+   "words": [
+    {
+     "w": "Besok",
+     "s": 57.64,
+     "e": 58.02
+    },
+    {
+     "w": "pagi",
+     "s": 58.02,
+     "e": 58.5
+    },
+    {
+     "w": "motor",
+     "s": 58.6,
+     "e": 58.74
+    },
+    {
+     "w": "lewat",
+     "s": 58.74,
+     "e": 59.1
+    },
+    {
+     "w": "lurus",
+     "s": 59.14,
+     "e": 59.6
+    },
+    {
+     "w": "pisangnya",
+     "s": 60.02,
+     "e": 60.4
+    },
+    {
+     "w": "berbuah",
+     "s": 60.4,
+     "e": 60.76
+    },
+    {
+     "w": "di",
+     "s": 60.76,
+     "e": 60.84
+    },
+    {
+     "w": "tempat",
+     "s": 60.84,
+     "e": 61.06
+    },
+    {
+     "w": "yang",
+     "s": 61.06,
+     "e": 61.14
+    },
+    {
+     "w": "benar",
+     "s": 61.14,
+     "e": 61.5
+    }
+   ]
+  },
+  {
+   "n": 12,
+   "text": "Lubangnya sudah ditutup, jangan ditanam lagi di tengah jalan.",
+   "start": 62.52,
+   "end": 65.04,
+   "words": [
+    {
+     "w": "Lubangnya",
+     "s": 62.52,
+     "e": 62.98
+    },
+    {
+     "w": "sudah",
+     "s": 62.98,
+     "e": 63.1
+    },
+    {
+     "w": "ditutup",
+     "s": 63.1,
+     "e": 63.54
+    },
+    {
+     "w": "jangan",
+     "s": 63.92,
+     "e": 64.14
+    },
+    {
+     "w": "ditanam",
+     "s": 64.14,
+     "e": 64.38
+    },
+    {
+     "w": "lagi",
+     "s": 64.38,
+     "e": 64.58
+    },
+    {
+     "w": "di",
+     "s": 64.58,
+     "e": 64.66
+    },
+    {
+     "w": "tengah",
+     "s": 64.66,
+     "e": 64.82
+    },
+    {
+     "w": "jalan",
+     "s": 64.82,
+     "e": 65.04
+    }
+   ]
+  }
+ ],
+ "unmatched": [
+  {
+   "w": "benar",
+   "s": 13.38,
+   "e": 13.62
+  },
+  {
+   "w": "pelan",
+   "s": 41.28,
+   "e": 41.5
+  }
+ ]
+}
