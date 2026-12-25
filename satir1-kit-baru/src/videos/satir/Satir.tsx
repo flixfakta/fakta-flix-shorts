@@ -76,7 +76,7 @@ const Inner: React.FC<{ kit: Kit }> = ({ kit }) => {
 
 /** Caption style bos approved, full script rotating in chunks (story.ts
  *  CAPTION_CHUNKS): centre bottom, white bold outline, orange punch word. */
-const Caption: React.FC<{ text: string }> = ({ text }) => {
+export const Caption: React.FC<{ text: string }> = ({ text }) => {
   const parts = text.split(/(\*[^*]+\*)/g).filter(Boolean);
   const plainLen = text.replace(/\*/g, "").length;
   const fontSize = plainLen <= 20 ? 92 : plainLen <= 26 ? 84 : 74; // max 2 lines at phone size
