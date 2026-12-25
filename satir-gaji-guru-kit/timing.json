@@ -1,0 +1,957 @@
+{
+ "vo_duration": 75.65,
+ "sentences": [
+  {
+   "n": 1,
+   "text": "Gaji Bu Tini katanya mau naik.",
+   "start": 0.0,
+   "end": 2.9,
+   "words": [
+    {
+     "w": "Gaji",
+     "s": 0.0,
+     "e": 0.32
+    },
+    {
+     "w": "Bu",
+     "s": 0.32,
+     "e": 0.58
+    },
+    {
+     "w": "Tini",
+     "s": 0.58,
+     "e": 0.9
+    },
+    {
+     "w": "katanya",
+     "s": 0.9,
+     "e": 2.0
+    },
+    {
+     "w": "mau",
+     "s": 2.0,
+     "e": 2.42
+    },
+    {
+     "w": "naik",
+     "s": 2.42,
+     "e": 2.9
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "text": "Tanggalnya ditulis nanti, nantinya orang Jawa.",
+   "start": 3.34,
+   "end": 6.24,
+   "words": [
+    {
+     "w": "Tanggalnya",
+     "s": 3.34,
+     "e": 3.9
+    },
+    {
+     "w": "ditulis",
+     "s": 3.9,
+     "e": 4.3
+    },
+    {
+     "w": "nanti",
+     "s": 4.3,
+     "e": 4.82
+    },
+    {
+     "w": "nantinya",
+     "s": 5.18,
+     "e": 5.6
+    },
+    {
+     "w": "orang",
+     "s": 5.6,
+     "e": 5.82
+    },
+    {
+     "w": "Jawa",
+     "s": 5.82,
+     "e": 6.24
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "text": "Aku masuk sekolah, mengendus bau kapur.",
+   "start": 7.06,
+   "end": 9.6,
+   "words": [
+    {
+     "w": "Aku",
+     "s": 7.06,
+     "e": 7.32
+    },
+    {
+     "w": "masuk",
+     "s": 7.32,
+     "e": 7.54
+    },
+    {
+     "w": "sekolah",
+     "s": 7.54,
+     "e": 8.1
+    },
+    {
+     "w": "mengendus",
+     "s": 8.44,
+     "e": 8.94
+    },
+    {
+     "w": "bau",
+     "s": 8.94,
+     "e": 9.16
+    },
+    {
+     "w": "kapur",
+     "s": 9.16,
+     "e": 9.6
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "text": "Kalendernya penuh coretan tiga puluh hari, pengumuman kenaikan kosong, besarannya kosong, tanggalnya kosong.",
+   "start": 10.08,
+   "end": 16.36,
+   "words": [
+    {
+     "w": "Kalendernya",
+     "s": 10.08,
+     "e": 10.62
+    },
+    {
+     "w": "penuh",
+     "s": 10.62,
+     "e": 10.67
+    },
+    {
+     "w": "coretan",
+     "s": 10.62,
+     "e": 11.16
+    },
+    {
+     "w": "tiga",
+     "s": 11.16,
+     "e": 11.21
+    },
+    {
+     "w": "puluh",
+     "s": 11.16,
+     "e": 11.6
+    },
+    {
+     "w": "hari",
+     "s": 11.6,
+     "e": 12.08
+    },
+    {
+     "w": "pengumuman",
+     "s": 12.6,
+     "e": 12.9
+    },
+    {
+     "w": "kenaikan",
+     "s": 12.9,
+     "e": 13.28
+    },
+    {
+     "w": "kosong",
+     "s": 13.28,
+     "e": 13.84
+    },
+    {
+     "w": "besarannya",
+     "s": 14.18,
+     "e": 14.64
+    },
+    {
+     "w": "kosong",
+     "s": 14.64,
+     "e": 15.14
+    },
+    {
+     "w": "tanggalnya",
+     "s": 15.46,
+     "e": 15.88
+    },
+    {
+     "w": "kosong",
+     "s": 15.88,
+     "e": 16.36
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "text": "Bu Tini membetulkan ucapanku, bukan naik gaji, Galih, baru katanya mau naik.",
+   "start": 16.88,
+   "end": 22.8,
+   "words": [
+    {
+     "w": "Bu",
+     "s": 16.88,
+     "e": 17.16
+    },
+    {
+     "w": "Tini",
+     "s": 17.16,
+     "e": 17.3
+    },
+    {
+     "w": "membetulkan",
+     "s": 17.3,
+     "e": 17.72
+    },
+    {
+     "w": "ucapanku",
+     "s": 17.72,
+     "e": 18.28
+    },
+    {
+     "w": "bukan",
+     "s": 18.96,
+     "e": 19.18
+    },
+    {
+     "w": "naik",
+     "s": 19.18,
+     "e": 19.46
+    },
+    {
+     "w": "gaji",
+     "s": 19.46,
+     "e": 19.96
+    },
+    {
+     "w": "Galih",
+     "s": 19.96,
+     "e": 20.34
+    },
+    {
+     "w": "baru",
+     "s": 20.84,
+     "e": 21.22
+    },
+    {
+     "w": "katanya",
+     "s": 21.22,
+     "e": 21.98
+    },
+    {
+     "w": "mau",
+     "s": 21.98,
+     "e": 22.28
+    },
+    {
+     "w": "naik",
+     "s": 22.28,
+     "e": 22.8
+    }
+   ]
+  },
+  {
+   "n": 6,
+   "text": "Ia membaca pantunnya, beli semangka di hari Rabu, makan bersama di atas papan, selamat Hari Guru untuk Bapak dan Ibu, saatnya nanti kita naikin gaji guru.",
+   "start": 23.32,
+   "end": 32.38,
+   "words": [
+    {
+     "w": "Ia",
+     "s": 23.32,
+     "e": 23.56
+    },
+    {
+     "w": "membaca",
+     "s": 23.56,
+     "e": 23.82
+    },
+    {
+     "w": "pantunnya",
+     "s": 23.82,
+     "e": 24.22
+    },
+    {
+     "w": "beli",
+     "s": 24.94,
+     "e": 25.18
+    },
+    {
+     "w": "semangka",
+     "s": 25.18,
+     "e": 25.6
+    },
+    {
+     "w": "di",
+     "s": 25.6,
+     "e": 25.72
+    },
+    {
+     "w": "hari",
+     "s": 25.72,
+     "e": 25.84
+    },
+    {
+     "w": "Rabu",
+     "s": 25.84,
+     "e": 26.26
+    },
+    {
+     "w": "makan",
+     "s": 26.54,
+     "e": 26.8
+    },
+    {
+     "w": "bersama",
+     "s": 26.8,
+     "e": 27.3
+    },
+    {
+     "w": "di",
+     "s": 27.3,
+     "e": 27.5
+    },
+    {
+     "w": "atas",
+     "s": 27.5,
+     "e": 27.72
+    },
+    {
+     "w": "papan",
+     "s": 27.72,
+     "e": 28.06
+    },
+    {
+     "w": "selamat",
+     "s": 28.06,
+     "e": 28.76
+    },
+    {
+     "w": "Hari",
+     "s": 28.76,
+     "e": 29.0
+    },
+    {
+     "w": "Guru",
+     "s": 29.0,
+     "e": 29.24
+    },
+    {
+     "w": "untuk",
+     "s": 29.24,
+     "e": 29.44
+    },
+    {
+     "w": "Bapak",
+     "s": 29.44,
+     "e": 29.66
+    },
+    {
+     "w": "dan",
+     "s": 29.66,
+     "e": 29.84
+    },
+    {
+     "w": "Ibu",
+     "s": 29.84,
+     "e": 30.14
+    },
+    {
+     "w": "saatnya",
+     "s": 30.48,
+     "e": 30.9
+    },
+    {
+     "w": "nanti",
+     "s": 30.9,
+     "e": 31.3
+    },
+    {
+     "w": "kita",
+     "s": 31.3,
+     "e": 31.56
+    },
+    {
+     "w": "naikin",
+     "s": 31.56,
+     "e": 31.94
+    },
+    {
+     "w": "gaji",
+     "s": 31.94,
+     "e": 32.12
+    },
+    {
+     "w": "guru",
+     "s": 32.12,
+     "e": 32.38
+    }
+   ]
+  },
+  {
+   "n": 7,
+   "text": "Bu Tini menunjuk kata nanti, nanti itu tanggal berapa?",
+   "start": 33.04,
+   "end": 36.12,
+   "words": [
+    {
+     "w": "Bu",
+     "s": 33.04,
+     "e": 33.28
+    },
+    {
+     "w": "Tini",
+     "s": 33.28,
+     "e": 33.42
+    },
+    {
+     "w": "menunjuk",
+     "s": 33.42,
+     "e": 33.64
+    },
+    {
+     "w": "kata",
+     "s": 33.64,
+     "e": 33.92
+    },
+    {
+     "w": "nanti",
+     "s": 33.92,
+     "e": 34.28
+    },
+    {
+     "w": "nanti",
+     "s": 34.46,
+     "e": 35.16
+    },
+    {
+     "w": "itu",
+     "s": 35.16,
+     "e": 35.38
+    },
+    {
+     "w": "tanggal",
+     "s": 35.38,
+     "e": 35.6
+    },
+    {
+     "w": "berapa?",
+     "s": 35.6,
+     "e": 36.12
+    }
+   ]
+  },
+  {
+   "n": 8,
+   "text": "Pak Hendra membawa teh, tenang, ini proses, katanya sambil mundur, tehnya tumpah.",
+   "start": 36.94,
+   "end": 42.1,
+   "words": [
+    {
+     "w": "Pak",
+     "s": 36.94,
+     "e": 37.2
+    },
+    {
+     "w": "Hendra",
+     "s": 37.2,
+     "e": 37.42
+    },
+    {
+     "w": "membawa",
+     "s": 37.42,
+     "e": 37.7
+    },
+    {
+     "w": "teh",
+     "s": 37.7,
+     "e": 37.94
+    },
+    {
+     "w": "tenang",
+     "s": 38.38,
+     "e": 38.9
+    },
+    {
+     "w": "ini",
+     "s": 39.16,
+     "e": 39.26
+    },
+    {
+     "w": "proses",
+     "s": 39.26,
+     "e": 39.84
+    },
+    {
+     "w": "katanya",
+     "s": 40.38,
+     "e": 40.74
+    },
+    {
+     "w": "sambil",
+     "s": 40.74,
+     "e": 41.0
+    },
+    {
+     "w": "mundur",
+     "s": 41.0,
+     "e": 41.36
+    },
+    {
+     "w": "tehnya",
+     "s": 41.52,
+     "e": 41.72
+    },
+    {
+     "w": "tumpah",
+     "s": 41.72,
+     "e": 42.1
+    }
+   ]
+  },
+  {
+   "n": 9,
+   "text": "Kenaikan itu menunggu uang negara selamat dari koruptor.",
+   "start": 42.68,
+   "end": 44.9,
+   "words": [
+    {
+     "w": "Kenaikan",
+     "s": 42.68,
+     "e": 43.02
+    },
+    {
+     "w": "itu",
+     "s": 43.02,
+     "e": 43.2
+    },
+    {
+     "w": "menunggu",
+     "s": 43.2,
+     "e": 43.52
+    },
+    {
+     "w": "uang",
+     "s": 43.52,
+     "e": 43.7
+    },
+    {
+     "w": "negara",
+     "s": 43.7,
+     "e": 43.98
+    },
+    {
+     "w": "selamat",
+     "s": 43.98,
+     "e": 44.3
+    },
+    {
+     "w": "dari",
+     "s": 44.3,
+     "e": 44.48
+    },
+    {
+     "w": "koruptor",
+     "s": 44.48,
+     "e": 44.9
+    }
+   ]
+  },
+  {
+   "n": 10,
+   "text": "Berarti gaji saya menunggu malingnya tertangkap dulu, kata Bu Tini.",
+   "start": 45.68,
+   "end": 48.8,
+   "words": [
+    {
+     "w": "Berarti",
+     "s": 45.68,
+     "e": 46.12
+    },
+    {
+     "w": "gaji",
+     "s": 46.12,
+     "e": 46.36
+    },
+    {
+     "w": "saya",
+     "s": 46.36,
+     "e": 46.56
+    },
+    {
+     "w": "menunggu",
+     "s": 46.56,
+     "e": 46.88
+    },
+    {
+     "w": "malingnya",
+     "s": 46.88,
+     "e": 47.24
+    },
+    {
+     "w": "tertangkap",
+     "s": 47.24,
+     "e": 47.54
+    },
+    {
+     "w": "dulu",
+     "s": 47.54,
+     "e": 47.8
+    },
+    {
+     "w": "kata",
+     "s": 48.2,
+     "e": 48.44
+    },
+    {
+     "w": "Bu",
+     "s": 48.44,
+     "e": 48.58
+    },
+    {
+     "w": "Tini",
+     "s": 48.58,
+     "e": 48.8
+    }
+   ]
+  },
+  {
+   "n": 11,
+   "text": "Ia tetap mengajar, coretan bertambah, besok, lusa, mbesok.",
+   "start": 49.56,
+   "end": 54.66,
+   "words": [
+    {
+     "w": "Ia",
+     "s": 49.56,
+     "e": 49.8
+    },
+    {
+     "w": "tetap",
+     "s": 49.8,
+     "e": 50.02
+    },
+    {
+     "w": "mengajar",
+     "s": 50.02,
+     "e": 50.44
+    },
+    {
+     "w": "coretan",
+     "s": 50.9,
+     "e": 51.26
+    },
+    {
+     "w": "bertambah",
+     "s": 51.26,
+     "e": 51.76
+    },
+    {
+     "w": "besok",
+     "s": 52.4,
+     "e": 52.8
+    },
+    {
+     "w": "lusa",
+     "s": 53.34,
+     "e": 53.68
+    },
+    {
+     "w": "mbesok",
+     "s": 54.14,
+     "e": 54.66
+    }
+   ]
+  },
+  {
+   "n": 12,
+   "text": "Anak-anak tidak bisa belajar membaca nanti orang Jawa, katanya.",
+   "start": 55.66,
+   "end": 58.48,
+   "words": [
+    {
+     "w": "Anak-anak",
+     "s": 55.66,
+     "e": 55.82
+    },
+    {
+     "w": "tidak",
+     "s": 55.82,
+     "e": 55.96
+    },
+    {
+     "w": "bisa",
+     "s": 55.96,
+     "e": 56.18
+    },
+    {
+     "w": "belajar",
+     "s": 56.18,
+     "e": 56.54
+    },
+    {
+     "w": "membaca",
+     "s": 56.54,
+     "e": 56.88
+    },
+    {
+     "w": "nanti",
+     "s": 56.88,
+     "e": 57.24
+    },
+    {
+     "w": "orang",
+     "s": 57.24,
+     "e": 57.4
+    },
+    {
+     "w": "Jawa",
+     "s": 57.4,
+     "e": 57.96
+    },
+    {
+     "w": "katanya",
+     "s": 58.14,
+     "e": 58.48
+    }
+   ]
+  },
+  {
+   "n": 13,
+   "text": "Warga lalu membuat kalender baru, bekal bergilir, antar jemput, perbaikan atap.",
+   "start": 59.14,
+   "end": 63.92,
+   "words": [
+    {
+     "w": "Warga",
+     "s": 59.14,
+     "e": 59.46
+    },
+    {
+     "w": "lalu",
+     "s": 59.46,
+     "e": 59.68
+    },
+    {
+     "w": "membuat",
+     "s": 59.68,
+     "e": 59.92
+    },
+    {
+     "w": "kalender",
+     "s": 59.92,
+     "e": 60.18
+    },
+    {
+     "w": "baru",
+     "s": 60.18,
+     "e": 60.52
+    },
+    {
+     "w": "bekal",
+     "s": 61.02,
+     "e": 61.28
+    },
+    {
+     "w": "bergilir",
+     "s": 61.28,
+     "e": 61.88
+    },
+    {
+     "w": "antar",
+     "s": 62.2,
+     "e": 62.52
+    },
+    {
+     "w": "jemput",
+     "s": 62.52,
+     "e": 62.96
+    },
+    {
+     "w": "perbaikan",
+     "s": 63.18,
+     "e": 63.52
+    },
+    {
+     "w": "atap",
+     "s": 63.52,
+     "e": 63.92
+    }
+   ]
+  },
+  {
+   "n": 14,
+   "text": "Kolom tanggal kenaikan tetap kosong, Bu Tini melingkari hari ini, kalau nanti tidak punya tanggal, warga memberi tanggal untuk saling menjaga.",
+   "start": 64.52,
+   "end": 71.72,
+   "words": [
+    {
+     "w": "Kolom",
+     "s": 64.52,
+     "e": 64.72
+    },
+    {
+     "w": "tanggal",
+     "s": 64.72,
+     "e": 65.06
+    },
+    {
+     "w": "kenaikan",
+     "s": 65.06,
+     "e": 65.34
+    },
+    {
+     "w": "tetap",
+     "s": 65.34,
+     "e": 65.64
+    },
+    {
+     "w": "kosong",
+     "s": 65.64,
+     "e": 65.98
+    },
+    {
+     "w": "Bu",
+     "s": 66.5,
+     "e": 66.76
+    },
+    {
+     "w": "Tini",
+     "s": 66.76,
+     "e": 66.9
+    },
+    {
+     "w": "melingkari",
+     "s": 66.9,
+     "e": 67.28
+    },
+    {
+     "w": "hari",
+     "s": 67.28,
+     "e": 67.44
+    },
+    {
+     "w": "ini",
+     "s": 67.44,
+     "e": 67.72
+    },
+    {
+     "w": "kalau",
+     "s": 68.22,
+     "e": 68.4
+    },
+    {
+     "w": "nanti",
+     "s": 68.4,
+     "e": 68.8
+    },
+    {
+     "w": "tidak",
+     "s": 68.8,
+     "e": 68.98
+    },
+    {
+     "w": "punya",
+     "s": 68.98,
+     "e": 69.2
+    },
+    {
+     "w": "tanggal",
+     "s": 69.2,
+     "e": 69.66
+    },
+    {
+     "w": "warga",
+     "s": 69.96,
+     "e": 70.3
+    },
+    {
+     "w": "memberi",
+     "s": 70.3,
+     "e": 70.64
+    },
+    {
+     "w": "tanggal",
+     "s": 70.64,
+     "e": 70.9
+    },
+    {
+     "w": "untuk",
+     "s": 70.9,
+     "e": 71.02
+    },
+    {
+     "w": "saling",
+     "s": 71.02,
+     "e": 71.36
+    },
+    {
+     "w": "menjaga",
+     "s": 71.36,
+     "e": 71.72
+    }
+   ]
+  },
+  {
+   "n": 15,
+   "text": "Besok pagi tertulis besar, mbesok kami tetap mengajar.",
+   "start": 72.44,
+   "end": 75.54,
+   "words": [
+    {
+     "w": "Besok",
+     "s": 72.44,
+     "e": 72.62
+    },
+    {
+     "w": "pagi",
+     "s": 72.62,
+     "e": 72.84
+    },
+    {
+     "w": "tertulis",
+     "s": 72.84,
+     "e": 73.14
+    },
+    {
+     "w": "besar",
+     "s": 73.14,
+     "e": 73.4
+    },
+    {
+     "w": "mbesok",
+     "s": 73.88,
+     "e": 74.36
+    },
+    {
+     "w": "kami",
+     "s": 74.36,
+     "e": 74.58
+    },
+    {
+     "w": "tetap",
+     "s": 74.58,
+     "e": 75.1
+    },
+    {
+     "w": "mengajar",
+     "s": 75.1,
+     "e": 75.54
+    }
+   ]
+  }
+ ],
+ "unmatched": [
+  {
+   "w": "Anak",
+   "s": 55.26,
+   "e": 55.66
+  }
+ ]
+}
