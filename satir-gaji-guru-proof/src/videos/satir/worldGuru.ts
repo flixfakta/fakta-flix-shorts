@@ -124,13 +124,13 @@ export const drawTini = (expr: Expr, opts: {
  *  tangan + gelas bergerak mengikuti (proof animasi per kata). */
 const drawHendraTea = (expr: Expr, spill: boolean | number, look = -0.5) => (p: Pen) => {
   const k = typeof spill === "number" ? Math.max(0, Math.min(1, spill)) : spill ? 1 : 0;
-  const hand: [number, number] = [438 + 22 * k, 566 - 18 * k];
+  const hand: [number, number] = [442 + 18 * k, 528 - 20 * k];
   drawPerson(HENDRA, expr, {
     seed: 7, head: "peci", look, tilt: -3.5 * k,
     armR: armTo(1, hand, [472, 646], true, HENDRA.skin),
     armL: armTo(-1, [172 - 34 * k, 638 - 26 * k], [148, 556], false, HENDRA.skin),
   })(p);
-  const g = p.g; g.save(); g.translate(hand[0], hand[1] - 6); g.rotate(0.12 + 0.55 * k);
+  const g = p.g; g.save(); g.translate(hand[0], hand[1] - 6); g.rotate(0.12 + 0.55 * k); g.scale(1.5, 1.5);
   const q = new Pen(g);
   q.poly([[-30, -92], [30, -92], [24, 24], [-24, 24]], "#dceef2", 6); // glass
   q.poly([[-27, -62], [27, -62], [23, 20], [-23, 20]], "#b06a28", 3); // tea
@@ -139,10 +139,10 @@ const drawHendraTea = (expr: Expr, spill: boolean | number, look = -0.5) => (p: 
   p.dot(hand[0], hand[1], 14, HENDRA.skin);
   if (k > 0.2) { // amber arc + droplets, grows with the spill
     const pts: [number, number][] = [];
-    for (let i = 0; i <= 14; i++) { const t = i / 14; pts.push([hand[0] + 36 + 96 * k * t, hand[1] - 100 - 58 * Math.sin(t * Math.PI * 0.72) + 190 * t * t]); }
-    p.stroke(pts, 7 + 7 * k, "#b06a28");
+    for (let i = 0; i <= 14; i++) { const t = i / 14; pts.push([hand[0] + 48 + 150 * k * t, hand[1] - 150 - 70 * Math.sin(t * Math.PI * 0.72) + 260 * t * t]); }
+    p.stroke(pts, 10 + 10 * k, "#b06a28");
     for (const [dx, dy, r] of [[72, -132, 11], [104, -104, 9], [122, -48, 10], [128, 30, 8], [92, -152, 7]] as const)
-      p.dot(hand[0] + dx * (0.5 + 0.6 * k), hand[1] + dy, r * (0.5 + 0.6 * k), "#c07a30");
+      p.dot(hand[0] + dx * (0.7 + 0.9 * k), hand[1] + dy * 1.25, r * (0.8 + 0.8 * k), "#c07a30");
   }
 };
 
