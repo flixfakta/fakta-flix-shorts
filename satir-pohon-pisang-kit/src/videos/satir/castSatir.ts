@@ -13,6 +13,25 @@ const headGeom = (seed: number) => {
   return { H, HH, chin, hc: chin - H.b, torsoBot };
 };
 
+/** lipsync mouth overlay (bos 2026-12-26): talk 0..1 openness following VO;
+ *  skin patch covers the expression mouth, open mouth + teeth + tongue drawn
+ *  big enough to read on a phone. facing shifts mouth like faceFront. */
+export const talkMouth = (p: Pen, seed: number, skin: string, talk: number, facing = 0, moustache?: string, build?: string) => {
+  if (talk <= 0.02) return;
+  const Bd = build === "kid" ? { a: 150, torso: 0.5, legs: 0.9 } : build === "stout" ? { a: 160, torso: 0.58, legs: 0.92 } : { a: 160, torso: 0.55, legs: 0.95 };
+  const H = headBlob(seed, Bd.a, 0), HH = 2 * H.b;
+  const hc = 975 - Bd.legs * HH - Bd.torso * HH - H.b;
+  const u = (2 * H.a) / 100;
+  const mx = 300 + 8 * u * facing, my = hc + 20 * u;
+  p.ell(mx, my + 2 * u, 17 * u, 14 * u, skin, 0);
+  const rx = (10 + 5 * talk) * u, ry = (3 + 11 * talk) * u;
+  p.ell(mx, my + 2 * u, rx, ry, "#5a2430", 3.2 * u);
+  p.ell(mx, my + 2 * u - ry * 0.55, rx * 0.82, ry * 0.34, "#ffffff", 0);
+  if (talk > 0.45) p.ell(mx, my + 2 * u + ry * 0.55, rx * 0.5, ry * 0.3, "#d96a7a", 0);
+  if (moustache) for (const sd of [-1, 1])
+    p.stroke([[mx + sd * 2 * u, hc + 12.5 * u],[mx + sd * 18 * u, hc + 10 * u]], 5 * u, moustache);
+};
+
 export const GALIH: Outfit = {
   jacket: "#f5f2ea", pants: "#26355e", boots: INK, hat: null, hair: "#17130f",
   belt: null, buttons: INK, skin: "#c99067",
@@ -23,7 +42,7 @@ export const GALIH_SEED = 3;
  *  centre, white long-sleeve shirt black buttons, dark blue pants. */
 export const drawGalih = (expr: Expr, opts: {
   receipt?: boolean; smell?: boolean; look?: number; phone?: boolean; bowl?: boolean;
-  armL?: ArmPose; armR?: ArmPose; tilt?: number; headTilt?: number; owScale?: number;
+  armL?: ArmPose; armR?: ArmPose; tilt?: number; headTilt?: number; owScale?: number; talk?: number;
 } = {}) => (p: Pen) => {
   bodyFront(p, GALIH, {
     expr, mode: "stand", seed: GALIH_SEED, facing: -1, look: opts.look ?? -0.7,
@@ -32,6 +51,7 @@ export const drawGalih = (expr: Expr, opts: {
     armR: opts.armR ?? (opts.phone ? { elbow: [500, 760], hand: [430, 680], front: true, handCol: GALIH.skin } : undefined),
   });
   const { H, HH, hc } = headGeom(GALIH_SEED);
+  talkMouth(p, GALIH_SEED, GALIH.skin ?? "#c99067", opts.talk ?? 0, -1);
   const u = (2 * H.a) / 100;
   // black hair cap on the crown only (bodyFront hat:null, identity drawn here)
   const hair: [number, number][] = [];
@@ -195,7 +215,7 @@ export type PersonOpts = {
   head?: "peci" | "hijab" | "bun" | "bunGrey" | null;
   prop?: "folder" | "paper" | "book" | "tasbih" | "phone" | "clap" | "liftSack" | "bowl" | null;
   paperLines?: string[];
-  armL?: ArmPose; armR?: ArmPose; owScale?: number;
+  armL?: ArmPose; armR?: ArmPose; owScale?: number; talk?: number;
 };
 export const drawPerson = (outfit: Outfit, expr: Expr, opts: PersonOpts = {}) => (p: Pen) => {
   const seed = opts.seed ?? 5;
@@ -216,6 +236,7 @@ export const drawPerson = (outfit: Outfit, expr: Expr, opts: PersonOpts = {}) =>
     wave: opts.wave, headTilt: opts.headTilt ?? 0, tilt: opts.tilt ?? 0,
     armL: opts.armL ?? propArms.armL, armR: opts.armR ?? propArms.armR, owScale: opts.owScale,
   });
+  talkMouth(p, seed, skin ?? "#c99067", opts.talk ?? 0, opts.facing ?? 0, outfit.moustache, outfit.build);
   if (opts.head === "peci") peci(p, seed);
   else if (opts.head === "hijab") hijab(p, seed, "#7a2436");
   else if (opts.head === "bun") bun(p, seed);

@@ -89,13 +89,13 @@ const Inner: React.FC<{ kit: Kit; wide?: boolean }> = ({ kit, wide }) => {
 const CaptionPop: React.FC<{ text: string; age: number }> = ({ text }) => {
   const parts = text.split(/(\*[^*]+\*)/g).filter(Boolean);
   const plainLen = text.replace(/\*/g, "").length;
-  const fontSize = plainLen <= 14 ? 104 : plainLen <= 20 ? 94 : 84;
+  const fontSize = Math.min(104, Math.floor(900 / (plainLen * 0.60))); // satu baris, tidak wrap
   const scale = 1;
   return (
     <AbsoluteFill style={{ justifyContent: "flex-start", alignItems: "center", paddingTop: 1230 }}>
       <div style={{
         fontFamily: "Arial, Helvetica, sans-serif", fontWeight: 900, fontSize,
-        letterSpacing: 1, textAlign: "center", lineHeight: 1.08, maxWidth: 940,
+        letterSpacing: 1, textAlign: "center", lineHeight: 1.08, maxWidth: 980, whiteSpace: "nowrap",
         WebkitTextStroke: "15px #241726", paintOrder: "stroke fill",
         textShadow: "0 6px 0 rgba(36,23,38,0.55)", transform: `scale(${scale})`,
       }}>
@@ -120,7 +120,7 @@ const PisangScene: React.FC = () => {
       </ThreeCanvas>
       {/* foreground gelap bawah ~28% (vignette alas caption, Garis Pustaka) */}
       <AbsoluteFill style={{ justifyContent: "flex-end", pointerEvents: "none" }}>
-        <div style={{ height: 360, background: "linear-gradient(to bottom, rgba(18,38,20,0) 0%, rgba(18,38,20,0.18) 55%, rgba(12,30,16,0.38) 100%)" }} />
+        <div style={{ height: 240, background: "linear-gradient(to bottom, rgba(18,38,20,0) 0%, rgba(18,38,20,0.10) 55%, rgba(12,30,16,0.26) 100%)" }} />
       </AbsoluteFill>
       <CaptionPop text={captionAt(f)} age={captionAge(f)} />
     </AbsoluteFill>

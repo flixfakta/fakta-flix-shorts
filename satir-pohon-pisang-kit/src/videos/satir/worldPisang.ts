@@ -17,21 +17,53 @@ import { Pen, Expr, Outfit, INK } from "../bridge/toon";
 import { drawGalih, drawPerson, armTo, HENDRA, SARI, WARGA } from "./castSatir";
 import { textPlane, signDraw, glide, M } from "./hookV2";
 import { sentenceAt, sentenceLocal, sentenceDur } from "./storyPisang";
-import { SENT_START } from "./timingPisang";
+import { SENT_START, CHUNK_START } from "./timingPisang";
 
 const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
 const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
 const lerp3 = (a: readonly number[], b: readonly number[], k: number): [number, number, number] =>
   [lerp(a[0], b[0], k), lerp(a[1], b[1], k), lerp(a[2], b[2], k)];
 
+// ---------------- lipsync + aksi per kata (bos 2026-12-26) ----------------
+// Mulut tokoh yang bicara membuka-menutup mengikuti timing kata VO terukur:
+// terbuka di awal chunk, bergetar per suku kata, menutup di jeda antar chunk.
+// Galih = narator; dialog: Hendra "tenang ini proses" + "prosesnya kita
+// percepat", Dimas "Pak, ini jalan atau kebun?"; kalimat 7 semua diam.
+export type Speaker = "galih" | "hendra" | "dimas" | "none";
+export const speakerAt = (f: number): Speaker => {
+  const si = sentenceAt(f);
+  if (si === 6) return "none";
+  if (si === 4 && f >= 823 && f < 930) return "hendra";
+  if (si === 5 && f >= 1048) return "dimas";
+  if (si === 8 && f >= 1471) return "hendra";
+  return "galih";
+};
+export const talkAt = (f: number, who: Speaker): number => {
+  if (speakerAt(f) !== who) return 0;
+  const si = sentenceAt(f), starts = CHUNK_START[si];
+  let ci = 0; for (let i = 0; i < starts.length; i++) if (f >= starts[i]) ci = i;
+  const start = starts[ci];
+  const end = ci + 1 < starts.length ? starts[ci + 1] : (si + 1 < SENT_START.length ? SENT_START[si + 1] : start + 24);
+  const age = f - start, dur = Math.max(6, end - start);
+  if (age > dur - 3) return 0; // jeda antar frasa: mulut menutup
+  const open = 0.45 + 0.55 * Math.abs(Math.sin(age * 0.85));
+  return Math.round(open * 4) / 4; // bucket 0..1 untuk cache tekstur
+};
+export const chunkIdxAt = (f: number): number => {
+  const starts = CHUNK_START[sentenceAt(f)];
+  let ci = 0; for (let i = 0; i < starts.length; i++) if (f >= starts[i]) ci = i;
+  return ci;
+};
+
 // ---------------- card draws (props in hand, never floating) ----------------
 const KID: Outfit = { jacket: "#f5f2ea", pants: "#b02a30", boots: INK, hat: "hair", hair: "#17130f", buttons: "#b02a30", skin: "#c99067", build: "kid" };
-const drawDimas = (expr: Expr, raise = false, owScale?: number) =>
-  drawPerson(KID, expr, { seed: 9, look: raise ? 0.4 : -0.3, owScale, armR: raise ? armTo(1, [482, 270], [505, 500]) : undefined });
-const drawHendraTea = (expr: Expr, spill: number, look = -0.5) => (p: Pen) => {
+const drawDimas = (expr: Expr, raise = false, owScale?: number, talk = 0, wave = 0) =>
+  drawPerson(KID, expr, { seed: 9, look: raise ? 0.4 : -0.3, owScale, talk,
+    armR: raise ? armTo(1, [482 + wave * 26, 250 - Math.abs(wave) * 18], [505, 500]) : undefined });
+const drawHendraTea = (expr: Expr, spill: number, look = -0.5, talk = 0) => (p: Pen) => {
   const k = clamp01(spill);
   const hand: [number, number] = [472 + 16 * k, 660 - 24 * k];
-  drawPerson(HENDRA, expr, { seed: 7, look, armR: { elbow: [500, 760], hand, front: true, handCol: HENDRA.skin } })(p);
+  drawPerson(HENDRA, expr, { seed: 7, look, talk, armR: { elbow: [500, 760], hand, front: true, handCol: HENDRA.skin } })(p);
   const g = p.g; g.save(); g.translate(hand[0], hand[1] - 8); g.rotate(0.1 - 0.75 * k); g.scale(1.7, 1.7);
   const q = new Pen(g);
   q.poly([[-34, -52], [34, -52], [28, 6], [-28, 6]], "#fffdf4", 5);
@@ -53,15 +85,15 @@ const shovelInCard = (p: Pen, hand: [number, number], ang: number) => {
   q.poly([[-42, 120], [42, 120], [30, 230], [0, 262], [-30, 230]], "#7d848c", 5);
   g.restore(); p.dot(hand[0], hand[1], 15);
 };
-const drawGalihDig = (expr: Expr, phase: number) => (p: Pen) => {
-  const hand: [number, number] = [452, 700 + phase * 60];
-  drawGalih(expr, { look: 0.5, tilt: 4 + phase * 3, armR: { elbow: [500, 790], hand, front: true } })(p);
-  shovelInCard(p, hand, -0.35 - phase * 0.25);
+const drawGalihDig = (expr: Expr, phase: number, talk = 0) => (p: Pen) => {
+  const hand: [number, number] = [452, 660 + phase * 110];
+  drawGalih(expr, { look: 0.5, talk, tilt: 2 + phase * 7, armR: { elbow: [500, 790], hand, front: true } })(p);
+  shovelInCard(p, hand, -0.2 - phase * 0.45);
 };
-const drawWargaDig = (outfit: Outfit, expr: Expr, seed: number, phase: number, head?: "bun" | null) => (p: Pen) => {
-  const hand: [number, number] = [452, 700 + phase * 60];
-  drawPerson(outfit, expr, { seed, look: 0.5, tilt: 4 + phase * 3, head: head ?? null, armR: { elbow: [500, 790], hand, front: true } })(p);
-  shovelInCard(p, hand, -0.35 - phase * 0.25);
+const drawWargaDig = (outfit: Outfit, expr: Expr, seed: number, phase: number, head?: "bun" | null, talk = 0) => (p: Pen) => {
+  const hand: [number, number] = [452, 660 + phase * 110];
+  drawPerson(outfit, expr, { seed, look: 0.5, talk, tilt: 2 + phase * 7, head: head ?? null, armR: { elbow: [500, 790], hand, front: true } })(p);
+  shovelInCard(p, hand, -0.2 - phase * 0.45);
 };
 const drawRider = (outfit: Outfit, expr: Expr, seed: number, photo = false) =>
   drawPerson(outfit, expr, {
@@ -73,8 +105,10 @@ const drawRider = (outfit: Outfit, expr: Expr, seed: number, photo = false) =>
 
 type Key = { pos: [number, number, number]; look: [number, number, number]; fov: number; roll: number };
 type Place = {
+  id?: string;
   key: string; draw: (p: Pen) => void; x: number; z: number;
   scale?: number; y?: number; bob?: "idle" | "clap" | "step" | "none"; rotZ?: number;
+  jump?: number; // lompatan aksi 0..1 di kata pukulan
 };
 type Shot = { a: Key; b: Key; focus?: [number, number, number]; places: Place[] };
 const K = (pos: [number, number, number], look: [number, number, number], fov = 46, roll = 0): Key =>
@@ -105,8 +139,8 @@ const CAM_KEYS: CamKey[] = [
   { f: 1060, pos: [-1.3, 2.1, 7.8], look: [-1.05, 1.75, 1.2], fov: 44 },// Dimas angkat tangan
   { f: 1180, pos: [0, 2.3, 12.2], look: [0, 1.65, 0.2], fov: 46 },      // semua diam, tarik mundur
   { f: 1260, pos: [0, 2.5, 14.8], look: [0, 1.55, -0.5], fov: 47 },     // mobil lewat nyangkut
-  { f: 1450, pos: [2.0, 2.2, 9.6], look: [1.6, 1.85, 0.9], fov: 45 },   // Hendra turun, percepat
-  { f: 1582, pos: [1.85, 2.2, 9.3], look: [1.5, 1.85, 0.9], fov: 45 },    // creep akhir beat Hendra
+  { f: 1450, pos: [0.6, 2.45, 14.2], look: [0.3, 1.6, 0], fov: 47 },   // mobil nyangkut tetap wide
+  { f: 1582, pos: [1.2, 2.25, 11.2], look: [0.9, 1.8, 0.7], fov: 46 },    // Hendra percepat mendekat
   { f: 1582, pos: [-1.5, 3.2, 15.5], look: [0, 1.5, 0], fov: 47, cut: true }, // CUT sore
   { f: 1729, pos: [0.8, 2.4, 12.0], look: [0, 1.6, 0], fov: 46 },       // mengurug, pisang pindah
   { f: 1729, pos: [1.5, 3.0, 15.0], look: [0, 1.55, 0], fov: 47, cut: true }, // CUT besok pagi
@@ -145,6 +179,10 @@ export class PisangWorld {
   private motors: THREE.Group[] = [];
   private car = new THREE.Group();
   private dirtPile!: THREE.Mesh;
+  private holeGroup = new THREE.Group();
+  private coneGroup = new THREE.Group();
+  private lineRestore!: THREE.Mesh;
+  private clods: THREE.Mesh[] = [];
   private holePatch!: THREE.Mesh;
   private holePatch2!: THREE.Mesh;
   private puddle!: THREE.Mesh;
@@ -267,31 +305,37 @@ export class PisangWorld {
       if (Math.abs(x) < 2.4 || Math.abs(x - 2.3) < 2.2) continue; // garis putus di lubang
       b.add(boxGeo(V(x, 0.02, 0.42), V(x + 1.7, 0.045, 0.62)), lineM);
     }
-    // lubang utama (tengah) + lubang sebelah (mobil nyangkut)
+    // lubang utama (tengah) + lubang sebelah (mobil nyangkut) — grup
+    // dinamis: bibir/retak/bongkahan ikut hilang saat jalan diperbaiki,
+    // bukan tambalan bercak di atas lubang lama (bos 2026-12-26)
     const holeM = lam("lubangGelap", () => ({ color: "#241a12" }));
     const rimM = lam("bibirLubang", () => ({ map: phTex("park_dirt"), color: "#8a6a48" }));
     const crackM = lam("retakAspal", () => ({ color: "#33363c" }));
     for (const [hx, hz, r] of [[0, 0.6, 1.05], [2.3, 0.7, 0.8]] as const) {
-      const disc = new THREE.CircleGeometry(r, 26);
-      b.add(disc, holeM, new THREE.Matrix4().compose(V(hx, 0.03, hz),
-        new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0)), V(1.25, 0.82, 1)));
-      const rim = new THREE.TorusGeometry(r * 1.08, 0.16, 8, 26);
-      b.add(rim, rimM, new THREE.Matrix4().compose(V(hx, 0.02, hz),
-        new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI / 2, 0, 0)), V(1.25, 0.82, 0.55)));
+      const disc = new THREE.Mesh(new THREE.CircleGeometry(r, 26), holeM);
+      disc.rotation.x = -Math.PI / 2; disc.position.set(hx, 0.03, hz);
+      disc.scale.set(1.25, 0.82, 1); disc.receiveShadow = true;
+      this.holeGroup.add(disc);
+      const rim = new THREE.Mesh(new THREE.TorusGeometry(r * 1.08, 0.16, 8, 26), rimM);
+      rim.rotation.x = Math.PI / 2; rim.position.set(hx, 0.02, hz);
+      rim.scale.set(1.25, 0.82, 0.55); rim.castShadow = true;
+      this.holeGroup.add(rim);
       for (let i = 0; i < 7; i++) {
         const a = (i / 7) * Math.PI * 2 + hx;
         const cx = hx + Math.cos(a) * r * 1.55, cz = hz + Math.sin(a) * r * 1.05;
-        b.add(boxGeo(V(cx - 0.4, 0.025, cz - 0.05), V(cx + 0.4, 0.04, cz + 0.05)), crackM,
-          new THREE.Matrix4().makeRotationY(a));
+        const crack = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.015, 0.1), crackM);
+        crack.position.set(cx, 0.032, cz); crack.rotation.y = -a;
+        this.holeGroup.add(crack);
       }
-      // bongkahan aspal di bibir lubang
       for (let i = 0; i < 6; i++) {
         const a = i * 1.15 + hx * 2;
-        b.add(boxGeo(V(-0.16, 0, -0.13), V(0.16, 0.14, 0.13)), crackM,
-          new THREE.Matrix4().compose(V(hx + Math.cos(a) * r * 1.35, 0.02, hz + Math.sin(a) * r * 0.95),
-            new THREE.Quaternion().setFromEuler(new THREE.Euler(0.2, a, 0.15)), V(1, 1, 1)));
+        const chunk = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.14, 0.26), crackM);
+        chunk.position.set(hx + Math.cos(a) * r * 1.35, 0.07, hz + Math.sin(a) * r * 0.95);
+        chunk.rotation.set(0.2, a, 0.15); chunk.castShadow = true;
+        this.holeGroup.add(chunk);
       }
     }
+    this.root.add(this.holeGroup);
     // tumpukan tanah urugan (muncul saat mengurug, menyusut)
     this.dirtPile = new THREE.Mesh(new THREE.ConeGeometry(1.15, 0.85, 18),
       lam("tumpukanTanah", () => ({ map: phTex("park_dirt"), color: "#a87c50" })));
@@ -299,22 +343,40 @@ export class PisangWorld {
     this.dirtPile.castShadow = true; this.dirtPile.visible = false;
     this.root.add(this.dirtPile);
     // tambalan aspal menutup lubang setelah diurug
-    const patchM = lam("tambalanAspal", () => ({ map: rep(phTex("park_dirt"), 2, 1.4), color: "#666a72" }));
+    // tambalan = aspal yang sama persis dengan jalan (tekstur+warna),
+    // lebih besar dari lubang+bibirnya, garis tengah digambar ulang di atasnya
+    const patchM = lam("tambalanAspal", () => ({ map: rep(aspalTex, 3, 1.6), color: "#c4c8ce" }));
     const mkPatch = (hx: number, hz: number, r: number) => {
       const m = new THREE.Mesh(new THREE.CircleGeometry(r, 26), patchM);
       m.rotation.x = -Math.PI / 2; m.position.set(hx, 0.055, hz);
       m.scale.set(1.3, 0.86, 1); m.receiveShadow = true; m.visible = false;
       this.root.add(m); return m;
     };
-    this.holePatch = mkPatch(0, 0.6, 1.18);
-    this.holePatch2 = mkPatch(2.3, 0.7, 0.92);
-    // kerucut oranye penanda lubang
+    this.holePatch = mkPatch(0, 0.6, 1.42);
+    this.holePatch2 = mkPatch(2.3, 0.7, 1.12);
+    this.lineRestore = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.02, 0.2), lineM);
+    this.lineRestore.position.set(1.15, 0.062, 0.52);
+    this.lineRestore.visible = false;
+    this.root.add(this.lineRestore);
+    // gumpalan tanah beterbangan saat mengurug/menanam (aksi besar)
+    const clodM = lam("gumpalanTanah", () => ({ map: phTex("park_dirt"), color: "#8a6238" }));
+    for (let i = 0; i < 14; i++) {
+      const c = new THREE.Mesh(new THREE.SphereGeometry(0.09 + (i % 3) * 0.035, 8, 6), clodM);
+      c.castShadow = true; c.visible = false;
+      this.clods.push(c); this.root.add(c);
+    }
+    // kerucut oranye penanda lubang (diangkat setelah jalan mulus)
     const coneM = lam("kerucutOranye", () => ({ color: "#e86a1e" }));
     for (const [cx, cz] of [[-2.45, 2.0], [2.5, 2.1], [2.2, -0.9]] as const) {
-      b.add(new THREE.ConeGeometry(0.24, 0.68, 16), coneM, new THREE.Matrix4().makeTranslation(cx, 0.36, cz));
-      b.add(boxGeo(V(cx - 0.27, 0, cz - 0.27), V(cx + 0.27, 0.06, cz + 0.27)), coneM);
-      b.add(new THREE.CylinderGeometry(0.165, 0.205, 0.16, 16), lineM, new THREE.Matrix4().makeTranslation(cx, 0.38, cz));
+      const cone = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.68, 16), coneM);
+      cone.position.set(cx, 0.36, cz); cone.castShadow = true;
+      const base = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.06, 0.54), coneM);
+      base.position.set(cx, 0.03, cz);
+      const band = new THREE.Mesh(new THREE.CylinderGeometry(0.165, 0.205, 0.16, 16), lineM);
+      band.position.set(cx, 0.38, cz);
+      this.coneGroup.add(cone, base, band);
     }
+    this.root.add(this.coneGroup);
     // lapis 2: warung Bu Sari kiri + rumah kanan + pohon + pagar
     const wallM = lam("wallWarungPH", () => ({ map: rep(phTex("clay_plaster"), 2.4, 1.2), color: "#ffe9c4" }));
     const roofM = lam("roofGentengPH", () => ({ map: phTex("clay_roof_tiles_02"), color: "#ffc9a8", side: THREE.DoubleSide }));
@@ -333,17 +395,38 @@ export class PisangWorld {
       b.add(boxGeo(V(wx - 2.45 + i * 0.8, 1.72, wz + 1.26), V(wx - 1.95 + i * 0.8, 2.25, wz + 1.34)),
         lam("toples" + i, () => ({ color: ["#e8a13a", "#c0353a", "#2f7a4a", "#e8dcc0"][i] })));
     b.add(boxGeo(V(wx + 1.5, 0, wz + 1.14), V(wx + 2.6, 2.5, wz + 1.26)), M.wood());
-    const sign = textPlane("signWarungSari", 4.4, 0.82, signDraw(["WARUNG BU SARI"], "#1f6f5b", "#ffffff", 92));
-    sign.position.set(wx + 1.55, wh + 0.55, wz + 1.55); sign.rotation.x = -0.06;
+    const sign = textPlane("signWarungSari", 3.1, 0.62, signDraw(["WARUNG BU SARI"], "#1f6f5b", "#ffffff", 92));
+    sign.position.set(wx + 2.6, wh + 0.42, wz + 1.55); sign.rotation.x = -0.06;
     this.root.add(sign);
     prop(b, kit, "food/banana", wx - 1.9, 1.12, wz + 1.7, 0.34, 0.5);
     prop(b, kit, "food/apple", wx - 1.2, 1.12, wz + 1.75, 0.3);
     prop(b, kit, "food/barrel", wx + 3.1, 0, wz + 2.2, 0.9, 0.6);
     prop(b, kit, "survival/bucket", wx - 3.2, 0, wz + 2.4, 0.46, 0.4);
-    house(b, 8.6, -8.5, -0.22, 7.5, 6.5, 5.2, 2, 0);
-    house(b, -14.5, -13, 0.3, 8, 7, 5.6, 4, 0);
-    house(b, 17, -15, -0.14, 8.5, 7, 6, 1, 0);
-    house(b, 6.5, -19, 0.06, 8, 7, 5.8, 5, 0);
+    // rumah kampung satu lantai: dinding plaster, atap genteng tanah liat
+    // miring lebar, teras + tiang kayu, jendela kayu (bukan rumah Eropa)
+    const kampung = (hx: number, hz: number, w: number, wallCol: string) => {
+      const hw = w / 2, hh = 2.7;
+      const wm = lam("wallKampung" + hx, () => ({ map: rep(phTex("clay_plaster"), 2, 1), color: wallCol }));
+      b.add(boxGeo(V(hx - hw, 0, hz - 1.8), V(hx + hw, hh, hz + 1.4), 0), wm);
+      b.add(quad(V(hx - hw - 0.85, hh - 0.05, hz + 2.35), V(hx + hw + 0.85, hh - 0.05, hz + 2.35), V(hx + hw + 0.85, hh + 1.45, hz - 0.2), V(hx - hw - 0.85, hh + 1.45, hz - 0.2), 3.2, 0.85), roofM);
+      b.add(quad(V(hx + hw + 0.85, hh - 0.05, hz - 2.75), V(hx - hw - 0.85, hh - 0.05, hz - 2.75), V(hx - hw - 0.85, hh + 1.45, hz - 0.2), V(hx + hw + 0.85, hh + 1.45, hz - 0.2), 3.2, 0.85), roofM);
+      b.add(tri(V(hx - hw, hh, hz - 1.8), V(hx - hw, hh, hz + 1.4), V(hx - hw, hh + 1.35, hz - 0.2)), wm);
+      b.add(tri(V(hx + hw, hh, hz + 1.4), V(hx + hw, hh, hz - 1.8), V(hx + hw, hh + 1.35, hz - 0.2)), wm);
+      // teras: lantai + tiang kayu
+      b.add(boxGeo(V(hx - hw, 0, hz + 1.4), V(hx + hw, 0.14, hz + 2.5)), M.wood());
+      for (const dx of [-hw + 0.25, 0, hw - 0.25])
+        b.add(boxGeo(V(hx + dx - 0.07, 0.14, hz + 2.32), V(hx + dx + 0.07, hh - 0.1, hz + 2.46)), M.woodDark());
+      // pintu + jendela kayu
+      b.add(boxGeo(V(hx - 0.45, 0.14, hz + 1.38), V(hx + 0.45, 2.15, hz + 1.48)), M.woodDark());
+      for (const dx of [-hw + 0.95, hw - 0.95]) {
+        b.add(boxGeo(V(hx + dx - 0.5, 1.15, hz + 1.38), V(hx + dx + 0.5, 2.15, hz + 1.48)), M.wood());
+        b.add(boxGeo(V(hx + dx - 0.4, 1.25, hz + 1.46), V(hx + dx + 0.4, 2.05, hz + 1.52)), winM);
+      }
+    };
+    kampung(7.6, -8.2, 6.4, "#ffe3b8");
+    kampung(-13.5, -12, 7, "#ffd9c9");
+    kampung(15.5, -14, 7.4, "#e8f0d8");
+    kampung(4.5, -18, 7, "#ffe9c4");
     const trees: [string, number, number, number][] = [
       ["tree_oak", -9.8, -4.2, 6.8], ["tree_default", 10.6, -3.8, 6.2],
       ["tree_fat", -13, -9, 6.6], ["tree_detailed", 14.5, -10, 7.2],
@@ -361,13 +444,20 @@ export class PisangWorld {
       prop(b, kit, ["flower_redA", "flower_yellowA", "flower_purpleA"][i % 3], x, 0, z, 0.55, i);
     }
     // lapis 4: foreground gelap bawah (gundukan rumput gelap + semak tepi)
-    const fgM = lam("fgGelap", () => ({ map: rep(phTex("leafy_grass"), 6, 2), color: "#2f5c28" }));
-    for (const [fx, fz, sx, sy] of [[-6.8, 8.2, 7.5, 2.7], [7.0, 8.4, 8, 2.9], [0, 10.8, 12, 2.5], [-11, 7.4, 6.5, 3.1], [11.5, 7.6, 7, 3.2]] as const)
-      b.add(hill, fgM, new THREE.Matrix4().compose(V(fx, -1.15, fz), new THREE.Quaternion(), V(sx, sy, 3.2)));
+    const fgM = lam("fgGelap", () => ({ map: rep(phTex("leafy_grass"), 14, 4), color: "#3d7031" }));
+    const fgM2 = lam("fgGelap2", () => ({ map: rep(phTex("leafy_grass"), 10, 3), color: "#2f5c28" }));
+    for (const [fx, fz, sx, sy] of [[-7.5, 8.6, 7.5, 1.55], [7.6, 8.8, 8, 1.65], [0, 11.4, 13, 1.35], [-12, 7.8, 6.5, 1.8], [12.5, 8.0, 7, 1.85]] as const)
+      b.add(hill, fgM, new THREE.Matrix4().compose(V(fx, -1.35, fz), new THREE.Quaternion(), V(sx, sy, 3.2)));
+    for (const [fx, fz, sx, sy] of [[-4.2, 7.6, 4.5, 1.0], [4.4, 7.8, 4.8, 1.05], [0, 9.2, 6, 0.9]] as const)
+      b.add(hill, fgM2, new THREE.Matrix4().compose(V(fx, -1.15, fz), new THREE.Quaternion(), V(sx, sy, 2.6)));
     for (const [gx, gz] of [[-4.4, 6.4], [4.6, 6.6], [-7.2, 6.0], [7.4, 6.2]] as const)
       prop(b, kit, "grass_large", gx, 0, gz, 1.15, gx);
     prop(b, kit, "plant_bushLarge", -5.6, 0, 6.2, 1.7, 1.2);
     prop(b, kit, "plant_bushLarge", 5.8, 0, 6.4, 1.8, 2.4);
+    for (let i = 0; i < 26; i++) {
+      const x = -9 + ((i * 37) % 19), z = 5.7 + ((i * 23) % 10) * 0.16;
+      prop(b, kit, ["grass_large", "flower_redA", "flower_yellowA", "grass"][i % 4], x, 0, z, 0.75 + (i % 3) * 0.22, i * 1.3);
+    }
   }
 
   private buildTree() {
@@ -380,28 +470,50 @@ export class PisangWorld {
       seg.rotation.z = Math.cos(i * 0.55) * 0.07;
       seg.castShadow = true; g.add(seg);
     }
-    const leafM = lam("daunPisang", () => ({ map: rep(phTex("leafy_grass"), 3, 1), color: "#4da653", side: THREE.DoubleSide }));
-    const leafM2 = lam("daunPisang2", () => ({ map: rep(phTex("leafy_grass"), 3, 1), color: "#63bd58", side: THREE.DoubleSide }));
-    for (let i = 0; i < 10; i++) {
-      const a = (i / 10) * Math.PI * 2 + 0.4;
-      const leaf = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 8), i % 2 ? leafM2 : leafM);
-      leaf.scale.set(Math.sin(a) > 0.5 ? 0.72 : 1.3, 0.07, 0.23);
-      leaf.position.set(Math.cos(a) * 0.95, 3.68 + Math.sin(i * 2.3) * 0.18, Math.sin(a) * 0.95);
-      leaf.rotation.set(Math.sin(a) * 0.42, -a, -Math.cos(a) * 0.42 - 0.22);
-      leaf.castShadow = true; g.add(leaf);
+    // daun pisang: bentuk daun memanjang meruncing + tulang tengah +
+    // sobekan tepi, melengkung turun (bukan dayung hijau polos)
+    const leafM = lam("daunPisang", () => ({ map: rep(phTex("leafy_grass"), 3, 1), color: "#63c455", side: THREE.DoubleSide, emissive: "#1d4d1a" }));
+    const leafM2 = lam("daunPisang2", () => ({ map: rep(phTex("leafy_grass"), 3, 1), color: "#7ed45e", side: THREE.DoubleSide, emissive: "#245c1e" }));
+    const ribM = lam("tulangDaun", () => ({ color: "#8fce62" }));
+    const leafShape = new THREE.Shape();
+    leafShape.moveTo(0, 0);
+    for (let i = 1; i <= 10; i++) { const t = i / 10; leafShape.lineTo(t * 2.3, Math.sin(t * Math.PI) * 0.34 * (1 - (i % 2) * 0.35)); }
+    for (let i = 9; i >= 0; i--) { const t = i / 10; leafShape.lineTo(t * 2.3, -Math.sin(t * Math.PI) * 0.34 * (1 - (i % 2) * 0.35)); }
+    const leafGeo = new THREE.ShapeGeometry(leafShape, 6);
+    { // lengkungkan daun ke bawah sepanjang panjangnya
+      const pos = leafGeo.attributes.position;
+      for (let i = 0; i < pos.count; i++) { const x = pos.getX(i); pos.setZ(i, -0.34 * x * x * 0.55); }
+      leafGeo.computeVertexNormals();
     }
-    // tandan pisang + jantung merah
+    for (let i = 0; i < 9; i++) {
+      const a = (i / 9) * Math.PI * 2 + 0.4;
+      const holder = new THREE.Group();
+      holder.position.set(0, 3.55 + Math.sin(i * 2.3) * 0.14, 0);
+      holder.rotation.y = -a;
+      const leaf = new THREE.Mesh(leafGeo, i % 2 ? leafM2 : leafM);
+      leaf.rotation.x = -Math.PI / 2 + 0.38; // rebah melengkung keluar
+      leaf.castShadow = true;
+      const rib = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.035, 2.3, 6), ribM);
+      rib.rotation.z = Math.PI / 2 - 0.32; rib.position.set(1.12, -0.18, 0);
+      holder.add(leaf, rib);
+      g.add(holder);
+    }
+    // tandan pisang: buah melengkung berbaris menghadap ke atas per sisir
+    // (bukan kentang goreng), jantung merah di ujung bawah
     const bananaM = lam("pisangKuning", () => ({ color: "#f7d154" }));
-    for (let ring = 0; ring < 3; ring++)
-      for (let i = 0; i < 6; i++) {
-        const a = (i / 6) * Math.PI * 2 + ring * 0.5;
-        const bn = new THREE.Mesh(new THREE.CapsuleGeometry(0.075, 0.3, 4, 8), bananaM);
-        bn.position.set(Math.cos(a) * 0.2, -ring * 0.24, Math.sin(a) * 0.2);
-        bn.rotation.set(Math.sin(a) * 1.05, 0, -Math.cos(a) * 1.05);
+    const bananaM2 = lam("pisangKuning2", () => ({ color: "#eec93e" }));
+    const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.06, 0.95, 8), ribM);
+    stem.position.y = -0.32; this.bunch.add(stem);
+    for (let ring = 0; ring < 4; ring++)
+      for (let i = 0; i < 7; i++) {
+        const a = (i / 7) * Math.PI * 2 + ring * 0.45;
+        const bn = new THREE.Mesh(new THREE.CapsuleGeometry(0.075, 0.36, 4, 8), ring % 2 ? bananaM2 : bananaM);
+        bn.position.set(Math.cos(a) * 0.27, -ring * 0.2 + 0.05, Math.sin(a) * 0.27);
+        bn.rotation.set(Math.sin(a) * 0.95, 0, -Math.cos(a) * 0.95);
         bn.castShadow = true; this.bunch.add(bn);
       }
     const jantung = new THREE.Mesh(new THREE.ConeGeometry(0.17, 0.5, 12), lam("jantungPisang", () => ({ color: "#a02c46" })));
-    jantung.position.y = -0.78; jantung.scale.setScalar(0.72); jantung.rotation.x = Math.PI; jantung.castShadow = true;
+    jantung.position.y = -1.02; jantung.scale.setScalar(0.72); jantung.rotation.x = Math.PI; jantung.castShadow = true;
     this.bunch.add(jantung);
     this.bunch.position.set(0.42, 3.15, 0.3);
     g.add(this.bunch);
@@ -463,103 +575,121 @@ export class PisangWorld {
   private shot(si: number, f: number, local: number): Shot {
     const wide = K([0, 2.5, 14.8], [0, 1.55, -0.5], 47);
     const med = K([0, 2.25, 11.8], [0, 1.6, 0], 46);
+    // lipsync + gestur per chunk kata: tangan berganti tiap frasa,
+    // lompat di kata pukulan (bos 2026-12-26 aksi diperbesar per kata)
+    const tG = talkAt(f, "galih"), tH = talkAt(f, "hendra"), tD = talkAt(f, "dimas");
+    const g = chunkIdxAt(f) % 2; // gestur bergantian per frasa
+    const punch = (at: number) => { const d = f - at; return d >= 0 && d < 16 ? Math.sin((d / 16) * Math.PI) : 0; };
     const galih = (expr: Expr, x: number, z: number, extra: Partial<Place> = {}): Place =>
-      ({ key: `galih-${expr}-${extra.key ?? ""}`, draw: drawGalih(expr, { look: -0.4 }), x, z, scale: AD, ...extra });
-    const dimas = (expr: Expr, x: number, z: number, raise = false): Place =>
-      ({ key: `dimas-${expr}-${raise}`, draw: drawDimas(expr, raise), x, z, scale: KD });
-    const sari = (expr: Expr): Place =>
-      ({ key: `sari-${expr}`, draw: drawPerson(SARI, expr, { seed: 11, head: "bun", look: 0.5 }), x: -3.5, z: -3.4, scale: AD * 0.92 });
+      ({ id: "galih", key: `galih-${expr}-t${tG}-g${g}-${extra.key ?? ""}`,
+         draw: drawGalih(expr, { look: -0.4, talk: tG,
+           armR: g ? armTo(1, [478, 430], [500, 600]) : armTo(1, [462, 560], [505, 700]),
+           armL: g ? undefined : armTo(-1, [122, 520], [105, 680]) }),
+         x, z, scale: AD, ...extra });
+    const dimas = (expr: Expr, x: number, z: number, raise = false, extra: Partial<Place> = {}): Place =>
+      ({ id: "dimas", key: `dimas-${expr}-${raise}-t${tD}-w${Math.round(Math.sin(f / 5) * 2)}`,
+         draw: drawDimas(expr, raise, undefined, tD, Math.sin(f / 5)), x, z, scale: KD, ...extra });
+    const sari = (expr: Expr, x = -3.4, z = -3.2): Place =>
+      ({ id: "sari", key: `sari-${expr}`, draw: drawPerson(SARI, expr, { seed: 11, head: "bun", look: 0.5 }), x, z, scale: AD * 0.9 });
     const warga = (i: number, expr: Expr, x: number, z: number): Place =>
-      ({ key: `warga${i}-${expr}`, draw: drawPerson(WARGA[i], expr, { seed: 13 + i * 3, look: -0.4, head: i % 2 ? null : "bun" }), x, z, scale: AD * 0.96 });
+      ({ id: `warga${i}`, key: `warga${i}-${expr}-g${g}`,
+         draw: drawPerson(WARGA[i], expr, { seed: 13 + i * 3, look: -0.4, head: i % 2 ? null : "bun",
+           armR: g ? armTo(1, [470, 470], [500, 620]) : undefined }),
+         x, z, scale: AD * 0.94 });
+    const hendra = (expr: Expr, spill: number, x: number, z: number, extra: Partial<Place> = {}): Place =>
+      ({ id: "hendra", key: `hendra-${expr}-${Math.round(spill * 4)}-t${tH}`,
+         draw: drawHendraTea(expr, spill, -0.6, tH), x, z, scale: AD * 0.94, ...extra });
     switch (si) {
-      case 0: { // gaya-diorama-3d: pembuka wide dari atas menukik ke pelaku
-        // utama ~2 detik dalam SATU set (kamera meluncur, bukan potong).
-        // Tokoh medium di sisi, pisang+lubang tengah tidak tertutup.
-        const a = K([0, 7.2, 18.5], [0, 1.1, -0.5], 50);
-        const b = K([0.4, 2.7, 12.4], [0, 1.7, 0.3], 46);
-        return { a, b, focus: [0, 1.8, 1.5], places: [
-          { key: "galih-hook-diorama", draw: drawGalih("shock", { look: -0.8, armL: armTo(-1, [96, 600], [120, 730]) }), x: 1.95, z: 2.0, scale: AD },
-          { key: "dimas-hook-diorama", draw: drawDimas("shock", false), x: -1.95, z: 2.1, scale: KD },
+      case 0:
+        return { a: K([0, 7.2, 18.5], [0, 1.1, -0.5], 50), b: K([0.4, 2.7, 12.4], [0, 1.7, 0.3], 46), focus: [0, 1.8, 1.5], places: [
+          galih("shock", 1.95, 2.0, { jump: punch(50) }),
+          dimas("shock", -1.95, 2.1, false, { jump: punch(56) }),
         ] };
-      }
-      case 1: // panen pisang: Galih memegang tandan? reaksi tertawa + pisang
+      case 1:
         return { a: K([-1.4, 2.3, 10.6], [-0.4, 1.9, 0.4], 46), b: push(K([-1.4, 2.3, 10.6], [-0.4, 1.9, 0.4], 46)), places: [
-          galih("laugh", -1.55, 1.6, { key: "panen", draw: drawGalih("laugh", { look: 0.6, armR: armTo(1, [478, 430], [500, 600]) }) }),
+          galih("laugh", -1.55, 1.6, { jump: punch(134) }),
           warga(0, "laugh", 1.65, 1.8),
+          dimas("laugh", 2.6, 2.3),
         ] };
-      case 2: { // mengendus -> lubang -> menanam (sub-beat per frasa)
+      case 2: {
         if (f < 257) return { a: K([1.6, 2.2, 9.2], [1.1, 1.9, 0.8], 44), b: push(K([1.6, 2.2, 9.2], [1.1, 1.9, 0.8], 44)), places: [
-          { key: "galih-smell", draw: drawGalih("nervous", { smell: true, look: -0.8 }), x: 1.5, z: 1.6, scale: AD },
+          { id: "galih", key: `galih-smell-t${tG}`, draw: drawGalih("nervous", { smell: true, look: -0.8, talk: tG, headTilt: -8 + Math.sin(f / 6) * 3 }), x: 1.5, z: 1.6, scale: AD },
+          dimas("neutral", -1.9, 2.2),
         ] };
         if (f < 374) return { a: wide, b: push(wide), places: [
-          galih("stern", 1.7, 1.7, { key: "tunjuk", draw: drawGalih("stern", { look: -0.7, armL: armTo(-1, [110, 640], [110, 720]) }) }),
+          galih("stern", 1.7, 1.7, { jump: punch(330) }),
           dimas("nervous", -1.8, 1.8), sari("stern"),
         ] };
-        const ph = Math.floor(local / 12) % 2;
+        const ph = Math.floor(local / 7) % 2;
         return { a: med, b: push(med), places: [
-          { key: `galih-dig${ph}`, draw: drawGalihDig("stern", ph), x: 1.45, z: 1.55, scale: AD, bob: "step" },
-          { key: `dimas-dig${1 - ph}`, draw: drawWargaDig(KID, "grin", 9, 1 - ph), x: -1.55, z: 1.7, scale: KD, bob: "step" },
+          { id: "galih", key: `galih-dig${ph}-t${tG}`, draw: drawGalihDig("stern", ph, tG), x: 1.45, z: 1.55, scale: AD, bob: "step", jump: ph * 0.35 },
+          { id: "dimas", key: `dimas-dig${1 - ph}`, draw: drawWargaDig(KID, "grin", 9, 1 - ph), x: -1.55, z: 1.7, scale: KD, bob: "step", jump: (1 - ph) * 0.35 },
+          sari("smile", -3.2, -2.6),
         ] };
       }
-      case 3: { // motor menghindar kiri/kanan/berhenti foto (motor di update)
+      case 3: {
         const riderIdx = f < 589 ? 1 : f < 653 ? 2 : 3;
         return { a: wide, b: push(wide), places: [
-          galih("grin", -2.15, 2.6, { key: "awas", draw: drawGalih("grin", { look: 0.7, armR: armTo(1, [478, 430], [500, 600]) }) }),
-          dimas("laugh", 2.25, 2.7),
-          { key: `rider${riderIdx}`, draw: drawRider(WARGA[riderIdx], riderIdx === 3 ? "laugh" : "shock", 13 + riderIdx * 3, riderIdx === 3), x: 0, z: 1.4, scale: AD * 0.85, y: 0.32, bob: "none" },
+          galih("grin", -2.3, 3.1, { jump: punch(565) + punch(622) }),
+          dimas("laugh", 2.35, 3.2, false, { jump: punch(678) }),
+          { id: "rider", key: `rider${riderIdx}`, draw: drawRider(WARGA[riderIdx], riderIdx === 3 ? "laugh" : "shock", 13 + riderIdx * 3, riderIdx === 3), x: 0, z: 1.0, scale: AD * 0.82, y: 0.32, bob: "none" },
         ] };
       }
-      case 4: { // Pak Hendra teh proses mundur tumpah
-        const spill = clamp01((f - 881) / 60);
-        const hx = lerp(1.35, 1.95, clamp01((f - 881) / 90));
+      case 4: {
+        const spill = clamp01((f - 881) / 45);
+        const hx = lerp(1.15, 2.15, clamp01((f - 874) / 70));
         return { a: K([0.7, 2.3, 10.4], [0.6, 1.85, 0.6], 45), b: push(K([0.7, 2.3, 10.4], [0.6, 1.85, 0.6], 45)), places: [
-          { key: `hendra-tea${Math.round(spill * 4)}`, draw: drawHendraTea(spill > 0.4 ? "shock" : "grin", spill), x: hx, z: 1.7, scale: AD },
-          galih("nervous", -1.65, 1.8, { key: "dengar" }),
-          dimas("neutral", -0.9, 2.2),
+          hendra(spill > 0.35 ? "shock" : "grin", spill, hx, 1.7, { jump: punch(930) * 0.7, rotZ: spill * 0.06 }),
+          galih("nervous", -1.85, 1.9),
+          dimas("neutral", -1.0, 2.4),
         ] };
       }
-      case 5: // Dimas angkat tangan close-up
-        return { a: K([-1.3, 2.1, 7.8], [-1.05, 1.75, 1.2], 44), b: push(K([-1.3, 2.1, 7.8], [-1.05, 1.75, 1.2], 44)), focus: [-1.1, 1.8, 1.2], places: [
-          dimas("neutral", -1.15, 1.5, true),
-          { key: "hendra-dengar", draw: drawHendraTea("nervous", 0.55, -0.8), x: 1.55, z: 1.6, scale: AD },
+      case 5:
+        return { a: K([-1.3, 2.1, 8.6], [-0.7, 1.75, 1.2], 45), b: push(K([-1.3, 2.1, 8.6], [-0.7, 1.75, 1.2], 45)), focus: [-1.1, 1.8, 1.2], places: [
+          dimas("neutral", -1.25, 1.6, true, { jump: punch(1048) }),
+          hendra("nervous", 0.55, 1.35, 1.7),
+          galih("neutral", 2.5, 2.3),
         ] };
-      case 6: // semua diam: reaksi berjejer diam
+      case 6:
         return { a: med, b: push(med), places: [
-          galih("shock", -2.0, 1.9, { key: "diam", bob: "none" }),
-          dimas("shock", -0.9, 2.2, true),
-          { key: "hendra-diam", draw: drawHendraTea("shock", 0.7, -0.6), x: 1.6, z: 1.8, scale: AD, bob: "none" },
-          warga(4, "shock", 2.6, 2.1),
+          galih("shock", -1.95, 2.0, { bob: "none" }),
+          dimas("shock", -1.05, 2.3, true, { bob: "none" }),
+          hendra("shock", 0.7, 1.35, 1.9, { bob: "none" }),
+          warga(4, "shock", 2.3, 2.2),
         ] };
-      case 7: // mobil lewat nyangkut (mobil di update), Hendra tertawa dulu
+      case 7:
         return { a: wide, b: push(wide), places: [
-          galih("laugh", -2.2, 2.6, { key: "lihat-mobil", draw: drawGalih("laugh", { look: 0.8 }) }),
-          dimas("laugh", -1.25, 2.8),
+          galih("laugh", -2.25, 2.9, { jump: punch(1302) }),
+          dimas("laugh", -1.6, 3.1, false, { jump: punch(1319) }),
+          hendra("laugh", 0.3, 2.75, 2.7),
         ] };
-      case 8: // Hendra turun teh, menatap pisang, percepat
-        return { a: K([2.0, 2.2, 9.6], [1.6, 1.85, 0.9], 45), b: push(K([2.0, 2.2, 9.6], [1.6, 1.85, 0.9], 45)), places: [
-          { key: "hendra-percepat", draw: drawHendraTea(f < 1477 ? "nervous" : "grin", 0.25, -0.9), x: 1.75, z: 1.9, scale: AD },
-          galih("grin", -1.6, 1.9, { key: "setuju", draw: drawGalih("grin", { look: 0.7, armR: armTo(1, [478, 430], [500, 600]) }) }),
+      case 8:
+        return { a: K([1.6, 2.2, 10.6], [1.1, 1.85, 0.9], 45), b: push(K([1.6, 2.2, 10.6], [1.1, 1.85, 0.9], 45)), places: [
+          hendra(f < 1477 ? "nervous" : "grin", 0.25, 1.55, 2.0, { jump: punch(1507) * 0.6 }),
+          galih("grin", -1.75, 2.0, { jump: punch(1546) * 0.6 }),
+          dimas("grin", -2.45, 2.5),
         ] };
-      case 9: { // warga mengurug + pisang pindah pinggir
-        const ph = Math.floor(local / 12) % 2;
+      case 9: {
+        const ph = Math.floor(local / 7) % 2;
         return { a: wide, b: push(wide), places: [
-          { key: `galih-urug${ph}`, draw: drawGalihDig("grin", ph), x: 1.5, z: 1.9, scale: AD, bob: "step" },
-          { key: `warga-urug${1 - ph}`, draw: drawWargaDig(WARGA[0], "grin", 13, 1 - ph), x: -1.6, z: 2.0, scale: AD * 0.96, bob: "step" },
-          { key: `sari-urug${ph}`, draw: drawWargaDig(SARI, "smile", 11, ph, "bun"), x: 2.7, z: 2.3, scale: AD * 0.92, bob: "step" },
-          dimas("laugh", -2.7, 2.6),
+          { id: "galih", key: `galih-urug${ph}-t${tG}`, draw: drawGalihDig("grin", ph, tG), x: 1.5, z: 2.0, scale: AD, bob: "step", jump: ph * 0.4 },
+          { id: "warga0", key: `warga-urug${1 - ph}`, draw: drawWargaDig(WARGA[0], "grin", 13, 1 - ph), x: -1.7, z: 2.1, scale: AD * 0.94, bob: "step", jump: (1 - ph) * 0.4 },
+          { id: "sari", key: `sari-urug${ph}`, draw: drawWargaDig(SARI, "smile", 11, ph, "bun"), x: 2.75, z: 2.4, scale: AD * 0.9, bob: "step", jump: ph * 0.3 },
+          dimas("laugh", -2.5, 2.7, false, { jump: punch(1653) }),
+          hendra("grin", 0.1, 3.0, 0.9),
         ] };
       }
-      case 10: // motor lewat lurus + pisang berbuah pinggir
+      case 10:
         return { a: wide, b: push(wide), places: [
-          galih("laugh", 2.0, 2.7, { key: "lurus", draw: drawGalih("laugh", { look: -0.6, armL: armTo(-1, [122, 430], [110, 600]) }) }),
-          dimas("laugh", 2.9, 2.9),
-          { key: "rider-lurus", draw: drawRider(WARGA[1], "laugh", 16), x: 0, z: 1.4, scale: AD * 0.85, y: 0.32, bob: "none" },
+          galih("laugh", 2.15, 3.0, { jump: punch(1774) }),
+          dimas("laugh", 2.95, 3.2, false, { jump: punch(1801) }),
+          { id: "rider", key: "rider-lurus", draw: drawRider(WARGA[1], "laugh", 16), x: 0, z: 1.0, scale: AD * 0.82, y: 0.32, bob: "none" },
+          sari("laugh", -2.45, -2.5),
         ] };
-      default: // penutup loop: komposisi menyerupai pembuka (Galih kanan,
-        // Dimas kiri, kamera kembali wide atas), jalan mulus pisang pinggir
+      default:
         return { a: K([0, 2.3, 11.0], [0, 1.85, 0.4], 46), b: push(K([0, 2.3, 11.0], [0, 1.85, 0.4], 46)), places: [
-          galih("smile", 1.95, 2.0, { key: "tutup", draw: drawGalih("smile", { look: -0.3 }) }),
-          dimas("grin", -1.95, 2.1),
+          galih("smile", 1.95, 2.0, { jump: punch(1918) * 0.7 }),
+          dimas("grin", -1.95, 2.1, false, { jump: punch(1940) * 0.7 }),
         ] };
     }
   }
@@ -616,20 +746,42 @@ export class PisangWorld {
     // pinggir s10, berbuah besar s11+
     const plantK = si < 2 ? 1 : si === 2 ? clamp01((f - 374) / 55) : 1;
     this.tree.visible = plantK > 0.02;
-    const moveK = si < 9 ? 0 : si === 9 ? glide((f - 1653) / 60) : 1;
-    this.tree.position.set(lerp(0, -3.1, moveK), 0, lerp(0.6, 2.9, moveK));
+    const moveK = si < 9 ? 0 : si === 9 ? glide((f - 1653) / 70) : 1;
+    // pinggir jalan seberang warung (bahu tanah), BUKAN tengah jalan lagi
+    this.tree.position.set(lerp(0, -3.45, moveK), Math.sin(moveK * Math.PI) * 0.85, lerp(0.6, -3.35, moveK));
     this.tree.scale.setScalar((0.25 + 0.75 * plantK) * 0.86 * (si === 0 ? 1.12 : 1));
     if (si === 0) this.tree.position.x = -0.12;
-    this.tree.rotation.z = Math.sin(f / 26) * 0.012;
+    this.tree.rotation.z = Math.sin(f / 26) * 0.012 + Math.sin(moveK * Math.PI) * 0.1;
     this.bunch.scale.setScalar(si >= 10 ? 1.45 : si === 0 ? 1.35 : 1);
     this.bunch.position.x = si === 0 ? -0.52 : 0.42;
-    // tumpukan tanah + lubang tertutup (skala lubang tetap; tanah menutup s10+)
+    // jalan diperbaiki benar-benar: lubang+bibir+retak+bongkahan menyusut
+    // lalu hilang, tambalan aspal sama menutup, garis tengah kembali,
+    // kerucut diangkat. Setelah sore tidak ada lubang tersisa.
     this.dirtPile.visible = si === 9;
-    const fillK = si < 9 ? 0 : si === 9 ? clamp01((f - 1606) / 90) : 1;
-    this.holePatch.visible = fillK > 0.02;
+    const fillK = si < 9 ? 0 : si === 9 ? clamp01((f - 1606) / 95) : 1;
+    this.holeGroup.visible = fillK < 0.98;
+    const hs = Math.max(0.02, 1 - fillK * 0.92);
+    this.holeGroup.scale.set(hs, 1, hs);
+    this.holeGroup.position.set(1.15 * (1 - hs), -fillK * 0.05, 0.65 * (1 - hs));
+    this.holePatch.visible = fillK > 0.03;
     this.holePatch.scale.set(1.3 * Math.max(0.05, fillK), 0.86 * Math.max(0.05, fillK), 1);
-    this.holePatch2.visible = si >= 10;
+    this.holePatch2.visible = fillK > 0.25;
+    const fill2 = clamp01((fillK - 0.25) / 0.75);
+    this.holePatch2.scale.set(1.3 * Math.max(0.05, fill2), 0.86 * Math.max(0.05, fill2), 1);
+    this.lineRestore.visible = fillK > 0.75;
+    this.lineRestore.scale.x = clamp01((fillK - 0.75) / 0.25);
+    this.coneGroup.visible = si < 9 || (si === 9 && f < 1680);
     if (si === 9) this.dirtPile.scale.setScalar(1 - clamp01(local / sentenceDur(9)) * 0.55);
+    // gumpalan tanah beterbangan: menanam (s3) + mengurug (s10)
+    const digActive = (si === 2 && f >= 374) || si === 9;
+    this.clods.forEach((c, i) => {
+      c.visible = digActive;
+      if (!digActive) return;
+      const t = ((f * 0.045 + i * 0.37) % 1);
+      const srcX = i % 2 ? -1.55 : 1.45, srcZ = i % 2 ? 1.8 : 1.65;
+      c.position.set(srcX + Math.sin(i * 2.7) * 0.9 * t, 0.25 + Math.sin(t * Math.PI) * (0.85 + (i % 3) * 0.22), srcZ - t * 0.85);
+      c.rotation.set(f * 0.11 + i, i * 1.7, 0);
+    });
     // motor: s4 tiga motor menghindar, s11 lewat lurus
     this.motors.forEach((m) => { m.visible = false; });
     let riderPos: [number, number] | null = null;
@@ -643,9 +795,9 @@ export class PisangWorld {
         const m = this.motors[idx];
         const stop = idx === 2;
         const x = stop ? lerp(-8.5, -1.3, glide(Math.min(1, t))) : lerp(-8.5, 8.5, t);
-        const z = 1.35 + (stop ? 0.55 : Math.sin(Math.min(1, Math.max(0, t)) * Math.PI) * swerve);
+        const z = 1.0 + (stop ? 0.35 : Math.sin(Math.min(1, Math.max(0, t)) * Math.PI) * swerve * 1.35);
         m.position.set(x, Math.abs(Math.sin(f / 3.4)) * 0.03, z);
-        m.rotation.set(0, 0, stop ? 0 : Math.cos(Math.min(1, Math.max(0, t)) * Math.PI) * swerve * 0.14);
+        m.rotation.set(0, 0, stop ? 0 : Math.cos(Math.min(1, Math.max(0, t)) * Math.PI) * swerve * 0.24);
         m.visible = true;
         riderPos = [x - 0.25, z];
       }
@@ -654,19 +806,20 @@ export class PisangWorld {
       const t = clamp01(local / (sentenceDur(10) * 0.92));
       const m = this.motors[1];
       const x = lerp(-8.5, 8.5, t);
-      m.position.set(x, Math.abs(Math.sin(f / 3.4)) * 0.03, 1.35);
+      m.position.set(x, Math.abs(Math.sin(f / 3.4)) * 0.03, 1.0);
       m.rotation.set(0, 0, 0);
       m.visible = true;
-      riderPos = [x - 0.25, 1.35];
+      riderPos = [x - 0.25, 1.0];
     }
     // mobil: masuk s8, roda nyangkut lubang sebelah (x=3.4)
     this.car.visible = si === 7 || si === 8;
     if (this.car.visible) {
       const t = si === 7 ? clamp01((f - 1215) / 105) : 1;
-      const x = lerp(10.5, 3.1, glide(t));
+      const x = lerp(9.5, 2.35, glide(t));
       const stuck = clamp01((t - 0.82) / 0.18);
-      this.car.position.set(x, -0.22 * stuck, 0.7);
-      this.car.rotation.set(0, Math.PI, 0.055 * stuck);
+      const shake = stuck > 0 && si === 7 ? Math.sin(f * 1.4) * 0.035 * (1 - stuck * 0.6) : 0;
+      this.car.position.set(x, -0.24 * stuck + Math.abs(shake), 0.7);
+      this.car.rotation.set(shake, Math.PI, 0.075 * stuck + shake);
     }
     // tea puddle
     const spillK = si === 4 ? clamp01((f - 930) / 50) : 0;
@@ -675,10 +828,18 @@ export class PisangWorld {
       this.puddle.position.set(2.15, 0.04, 2.0);
       this.puddle.scale.setScalar(0.4 + spillK * 0.9);
     }
-    // actors + blobs
+    // actors + blobs — anti-pop: tokoh meluncur dari posisi beat sebelumnya
+    // (masuk dari tepi / keluar ke tepi) selama 26 frame awal kalimat
+    const prevPlaces = si > 0 && local < 26 ? this.shot(si - 1, SENT_START[si] - 1, 999).places : [];
+    const transK = si > 0 && local < 26 ? glide(local / 26) : 1;
+    const merged: Place[] = [...shot.places];
+    for (const pp of prevPlaces) {
+      if (pp.id && pp.id !== "rider" && !merged.some((m) => m.id === pp.id) && transK < 1)
+        merged.push({ ...pp, x: lerp(pp.x, pp.x + (pp.x < 0 ? -4.5 : 4.5), transK) });
+    }
     for (const a of this.actors) a.mesh.visible = false;
     for (const bl of this.blobs) bl.visible = false;
-    shot.places.forEach((pl, i) => {
+    merged.slice(0, this.actors.length).forEach((pl, i) => {
       const a = this.actors[i];
       const isRider = pl.key.startsWith("rider");
       a.r = this.pool.req(pl.key, 1080, 1800, 1.8, pl.draw);
@@ -687,16 +848,22 @@ export class PisangWorld {
         : pl.bob === "step" ? Math.abs(Math.sin(f / 4.6 + i * 2.3)) * 0.055
         : pl.bob === "none" ? 0
         : Math.sin(f / 11 + i * 2.1) * 0.028;
-      const px = isRider && riderPos ? riderPos[0] : pl.x;
-      const pz = isRider && riderPos ? riderPos[1] : pl.z;
-      a.mesh.position.set(px, (pl.y ?? 0) + bob, pz);
+      let px = isRider && riderPos ? riderPos[0] : pl.x;
+      let pz = isRider && riderPos ? riderPos[1] : pl.z;
+      if (!isRider && transK < 1 && pl.id) {
+        const prev = prevPlaces.find((pp) => pp.id === pl.id);
+        if (prev) { px = lerp(prev.x, pl.x, transK); pz = lerp(prev.z, pl.z, transK); }
+        else px = lerp(pl.x + (pl.x < 0 ? -4.5 : 4.5), pl.x, transK); // masuk berjalan dari tepi
+      }
+      const jumpY = (pl.jump ?? 0) * 0.34;
+      a.mesh.position.set(px, (pl.y ?? 0) + bob + jumpY, pz);
       a.mesh.rotation.set(0, Math.atan2(cam.position.x - px, cam.position.z - pz),
-        (pl.rotZ ?? 0) + Math.sin(f / 13 + i * 1.9) * 0.012);
-      a.mesh.scale.setScalar(pl.scale ?? 1);
+        (pl.rotZ ?? 0) + Math.sin(f / 13 + i * 1.9) * 0.012 + (pl.jump ?? 0) * 0.05);
+      a.mesh.scale.setScalar((pl.scale ?? 1) * (1 + (pl.jump ?? 0) * 0.05));
       const bl = this.blobs[i];
       bl.visible = true;
       bl.position.set(px, 0.035, pz + 0.06);
-      bl.scale.setScalar(pl.scale ?? 1);
+      bl.scale.setScalar((pl.scale ?? 1) * (1 - (pl.jump ?? 0) * 0.35));
     });
     this.pool.flush();
     for (const a of this.actors) if (a.mesh.visible) a.bind();
