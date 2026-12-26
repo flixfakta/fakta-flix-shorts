@@ -454,10 +454,6 @@ export class PisangWorld {
       prop(b, kit, "grass_large", gx, 0, gz, 1.15, gx);
     prop(b, kit, "plant_bushLarge", -5.6, 0, 6.2, 1.7, 1.2);
     prop(b, kit, "plant_bushLarge", 5.8, 0, 6.4, 1.8, 2.4);
-    for (let i = 0; i < 26; i++) {
-      const x = -9 + ((i * 37) % 19), z = 5.7 + ((i * 23) % 10) * 0.16;
-      prop(b, kit, ["grass_large", "flower_redA", "flower_yellowA", "grass"][i % 4], x, 0, z, 0.75 + (i % 3) * 0.22, i * 1.3);
-    }
   }
 
   private buildTree() {
@@ -630,8 +626,8 @@ export class PisangWorld {
       case 3: {
         const riderIdx = f < 589 ? 1 : f < 653 ? 2 : 3;
         return { a: wide, b: push(wide), places: [
-          galih("grin", -2.3, 3.1, { jump: punch(565) + punch(622) }),
-          dimas("laugh", 2.35, 3.2, false, { jump: punch(678) }),
+          galih("grin", -1.95, 3.0, { jump: punch(565) + punch(622) }),
+          dimas("laugh", 2.0, 3.1, false, { jump: punch(678) }),
           { id: "rider", key: `rider${riderIdx}`, draw: drawRider(WARGA[riderIdx], riderIdx === 3 ? "laugh" : "shock", 13 + riderIdx * 3, riderIdx === 3), x: 0, z: 1.0, scale: AD * 0.82, y: 0.32, bob: "none" },
         ] };
       }
@@ -659,9 +655,9 @@ export class PisangWorld {
         ] };
       case 7:
         return { a: wide, b: push(wide), places: [
-          galih("laugh", -2.25, 2.9, { jump: punch(1302) }),
-          dimas("laugh", -1.6, 3.1, false, { jump: punch(1319) }),
-          hendra("laugh", 0.3, 2.75, 2.7),
+          galih("laugh", -1.9, 2.8, { jump: punch(1302) }),
+          dimas("laugh", -1.15, 3.0, false, { jump: punch(1319) }),
+          hendra("laugh", 0.3, 2.4, 2.7),
         ] };
       case 8:
         return { a: K([1.6, 2.2, 10.6], [1.1, 1.85, 0.9], 45), b: push(K([1.6, 2.2, 10.6], [1.1, 1.85, 0.9], 45)), places: [
