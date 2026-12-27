@@ -10,6 +10,18 @@
 // gestur per kata. Lipsync HANYA dialog ibu (f856-1000), narasi mulut
 // semua tertutup termasuk Galih. Tanpa kebiasaan karakter, terdakwa anak
 // tidak ditampilkan, pengeroyokan tidak diperagakan.
+// Perbaikan framing (bos 2026-12-27 "kameranya terlalu deket, polisi yang
+// didemosi tidak tampil, lebih banyak tulisan yang dipegang daripada
+// karakter yang disebutkan"): kamera ditarik jauh (subjek utuh 40-55%
+// frame + konteks set), Kapolresta & Kapolres tampil sebagai karakter
+// aparat berbeda saat dicopot/demosi 5 & 7 tahun, karakter yang
+// disebutkan jadi subjek utama, tulisan hanya pendukung kecil (kertas
+// kecil di tangan bawah, papan/peta/kalender dikecilkan di latar).
+// Perbaikan proporsi+tembus (bos 2026-12-27 "karakter kurang proporsional,
+// masih ada yang tembus benda"): build "prop" semua tokoh (kepala 34%,
+// torso/kaki/tangan seimbang, skala dewasa seragam), posisi digeser jauh
+// dari meja-kursi/papan/peta/kalender/pintu, tokoh sebidang dipisah,
+// figur foreground terpotong dihapus.
 import * as THREE from "three";
 import { lam, Kit, V } from "../bridge/build";
 import { Actor, Pool } from "../bridge/cast";
@@ -27,8 +39,39 @@ const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
 const lerp3 = (a: number[], b: number[], k: number): [number, number, number] =>
   [lerp(a[0], b[0], k), lerp(a[1], b[1], k), lerp(a[2], b[2], k)];
 
-const APARAT: Outfit = { jacket: "#31497a", pants: "#232c42", boots: INK, hat: "cap", cap: "#1d2942", hair: "#17130f", buttons: "#ffd97a", skin: "#d9a06b", build: "stout" };
-const IBU: Outfit = { jacket: "#8a5aa8", pants: "#3e3448", boots: INK, hat: null, dress: "#a34d8a", skin: "#e0aa76", build: "stout" };
+const APARAT: Outfit = { jacket: "#31497a", pants: "#232c42", boots: INK, hat: "cap", cap: "#1d2942", hair: "#17130f", buttons: "#ffd97a", skin: "#d9a06b", build: "prop" };
+// Dua pejabat yang didemosi tampil sebagai karakter berbeda (bukan papan):
+// Kapolresta = kekar, kumis hitam, papan bahu emas; Kapolres = lebih
+// ramping, kumis abu, papan bahu perak. Tanpa nama orang asli.
+const KAPOLRESTA: Outfit = { jacket: "#27396b", pants: "#1d2742", boots: INK, hat: "cap", cap: "#16233f", hair: "#17130f", buttons: "#ffd97a", skin: "#c99067", build: "stout", moustache: "#241a14" };
+const KAPOLRES: Outfit = { jacket: "#3d4f78", pants: "#26304c", boots: INK, hat: "cap", cap: "#24365c", hair: "#3a3630", buttons: "#dfe6f0", skin: "#a8734a", moustache: "#6a6258", build: "prop" };
+const IBU: Outfit = { jacket: "#8a5aa8", pants: "#3e3448", boots: INK, hat: null, dress: "#a34d8a", skin: "#e0aa76", build: "prop" };
+
+/** kertas KECIL pendukung di tangan bawah (bos: tulisan jangan mendominasi;
+ *  kata-kata dibawa caption). Tangan diam memegang, tidak diangkat. */
+const smallPaper = (p: Pen, lines: string[], col = "#c0353a") => {
+  const g = p.g; g.save(); g.translate(445, 769); g.rotate(0.1);
+  const q = new Pen(g);
+  q.poly([[-42, -100], [42, -100], [42, 18], [-42, 18]], "#fffdf4", 5);
+  g.textAlign = "center"; g.fillStyle = col;
+  lines.forEach((ln, i) => {
+    const fs = ln.length > 7 ? 14.5 : ln.length > 6 ? 16 : 19;
+    g.font = `900 ${fs}px Arial, sans-serif`;
+    g.fillText(ln, 0, -58 + i * 28);
+  });
+  g.restore(); p.dot(445, 769, 12);
+};
+/** tanda pangkat pejabat: papan bahu + lencana dada; sesudah demosi
+ *  papan bahu jadi kusam (pangkat turun terlihat di badan, bukan papan). */
+const officerMarks = (p: Pen, col: string, demoted: boolean) => {
+  const c = demoted ? "#7d8494" : col;
+  for (const sd of [-1, 1]) {
+    const x0 = 300 + sd * 82, x1 = 300 + sd * 138;
+    p.poly([[x0, 542], [x1, 558], [x1, 582], [x0, 566]], c, 4);
+  }
+  p.ell(362, 632, 16, 19, c, 4);
+  p.poly([[228, 626], [284, 626], [284, 642], [228, 642]], demoted ? "#7d8494" : "#f2d492", 3.5);
+};
 
 type Place = { id: string; key: string; draw: (p: Pen) => void; x: number; z: number; scale: number; rotZ?: number };
 type CamKey = { from: number[]; to: number[]; lookFrom: number[]; lookTo: number[]; fovFrom: number; fovTo: number };
@@ -189,7 +232,7 @@ export class SilvaFullWorld {
       this.ball(gate, 0.36, solid("fullGold", "#d9c27a"), sx, 4.85, 0);
     }
     // papan nama kantor di gerbang (benda dunia, satu-satunya teks set)
-    const sign = textPlane("fullKantorSign", 4.6, 1.0, signDraw(["KANTOR APARAT"], "#22304d", "#f2d492", 96));
+    const sign = textPlane("fullKantorSign", 3.6, 0.8, signDraw(["KANTOR APARAT"], "#22304d", "#f2d492", 96));
     sign.position.set(0, 4.35, 0.12); gate.add(sign);
     for (const [tx, tz, ts] of [[-5.6, -3.2, 1.15], [6.2, -4.4, 1.35], [-8.5, -6.5, 1.6]] as const) {
       this.cyl(g, 0.18 * ts, 0.27 * ts, 2.8 * ts, woodDark, tx, 1.4 * ts, tz);
@@ -241,15 +284,15 @@ export class SilvaFullWorld {
         solid(r % 2 ? "fullLogoGold" : "fullLogoPale", r % 2 ? "#8a7434" : "#5d7396"));
       d.position.set(-5.2 + c * 1.3, 3.1 + r * 1.45, 0.24); back.add(d);
     }
-    const banner = textPlane("fullPersBanner", 4.4, 0.95, signDraw(["KONFERENSI PERS"], "#22304d", "#f2d492", 84));
-    banner.position.set(0.2, 6.6, 0.26); back.add(banner);
+    const banner = textPlane("fullPersBanner", 3.4, 0.74, signDraw(["KONFERENSI PERS"], "#22304d", "#f2d492", 84));
+    banner.position.set(0.2, 6.35, 0.26); back.add(banner);
     for (const sx of [-5.4, 6.2])
       this.box(g, 1.3, 10.5, 0.4, solid("fullCurtain", "#18263f"), sx, 4.9, -3.4, sx < 0 ? 0.45 : -0.45);
     // meja pers miring + mikrofon (benda dunia)
     const table = new THREE.Group(); table.position.set(0.3, 0, -1.5); table.rotation.y = 0.16; g.add(table);
     this.box(table, 6.8, 0.22, 1.6, woodDark, 0, 1.55, 0);
     this.box(table, 6.8, 1.45, 0.24, solid("fullTableFront", "#22304d"), 0, 0.8, 0.68);
-    for (const mx of [-1.9, -0.2, 1.6]) {
+    for (const mx of [-2.6, 0.0, 2.3]) {
       this.cyl(table, 0.035, 0.035, 0.95, solid("fullMicStem", "#20242e"), mx, 2.1, 0.25, 0.18);
       this.ball(table, 0.19, solid("fullMicHead", "#c0353a"), mx + 0.09, 2.62, 0.25);
       this.box(table, 0.36, 0.32, 0.36, solid("fullMicBox", "#fff6df"), mx + 0.04, 2.2, 0.25);
@@ -282,8 +325,8 @@ export class SilvaFullWorld {
     const paper = solid("fullPaper", "#fff6df");
     const back = this.room(g, "fullKelas", [0.5, 0.78, 0.58], [0.9, 0.82, 0.66], "clay_plaster", 0.34);
     // papan tulis miring + jendela cahaya sore + jam
-    const board = textPlane("fullPapanTulis", 5.8, 2.3, signDraw(["KELAS XII"], "#2e4a3e", "#e8f0e4", 150));
-    board.position.set(-0.6, 5.3, 0.28); back.add(board);
+    const board = textPlane("fullPapanTulis", 4.4, 1.75, signDraw(["KELAS XII"], "#2e4a3e", "#e8f0e4", 150));
+    board.position.set(-0.15, 5.3, 0.28); back.add(board);
     for (const wx of [3.9, -4.9]) {
       const win = this.box(back, 1.8, 3.6, 0.14,
         new THREE.MeshBasicMaterial({ color: new THREE.Color(1.45, 1.12, 0.68) }), wx, 5.0, 0.26);
@@ -314,8 +357,8 @@ export class SilvaFullWorld {
       this.box(d, 0.85, 0.17, 0.07, paper, 0.55, 1.16, 0.28);       // kertas di meja
       return d;
     };
-    chairDesk(-0.35, 1.55, 1.45, 0.3);                               // kursi kosong subjek hook
-    chairDesk(-3.6, -0.9, 1.0, 0.42); chairDesk(3.4, -1.3, 1.0, 0.2);
+    chairDesk(-1.15, 1.55, 1.45, 0.3);                               // kursi kosong subjek hook
+    chairDesk(-3.6, -0.9, 1.0, 0.42); chairDesk(4.7, -1.9, 1.0, 0.2);
     chairDesk(-5.8, -2.8, 0.85, 0.5); chairDesk(5.9, -3.0, 0.85, 0.12);
     chairDesk(-4.9, 5.4, 1.55, 0.55);                                 // foreground blur tepi kiri
     // cahaya praktis: bohlam gantung kelas
@@ -342,19 +385,19 @@ export class SilvaFullWorld {
     }
     this.box(back, 1.35, 1.0, 0.1, solid("fullGold2", "#d9c27a"), -3.6, 7.0, 0.28);
     this.box(back, 1.16, 0.84, 0.12, paper, -3.6, 7.0, 0.29);
-    const sign = textPlane("fullKantorSign", 5.0, 1.15, signDraw(["KANTOR APARAT"], "#22304d", "#f2d492", 92));
+    const sign = textPlane("fullKantorSign", 3.8, 0.88, signDraw(["KANTOR APARAT"], "#22304d", "#f2d492", 92));
     sign.position.set(0.3, 6.7, 0.28); back.add(sign);
     // papan nama jabatan yang jatuh saat "dicopot"
-    this.nameplate = new THREE.Group(); this.nameplate.position.set(0.3, 5.15, -3.7); g.add(this.nameplate);
-    const plate = textPlane("fullNameplate", 3.6, 1.05, signDraw(["KEPALA KANTOR"], "#d9c27a", "#241726", 102));
+    this.nameplate = new THREE.Group(); this.nameplate.position.set(3.55, 4.55, -3.85); g.add(this.nameplate);
+    const plate = textPlane("fullNameplate", 2.3, 0.68, signDraw(["KEPALA KANTOR"], "#d9c27a", "#241726", 102));
     this.nameplate.add(plate);
-    this.box(this.nameplate, 3.8, 0.18, 0.1, woodDark, 0, 0.62, -0.05);
+    this.box(this.nameplate, 2.5, 0.14, 0.1, woodDark, 0, 0.42, -0.05);
     // meja kantor miring foreground + buku undang-undang besar di atasnya (insert)
-    const desk = new THREE.Group(); desk.position.set(-3.35, 0, 0.7); desk.rotation.y = 0.34; g.add(desk);
+    const desk = new THREE.Group(); desk.position.set(-3.7, 0, -1.0); desk.rotation.y = 0.34; g.add(desk);
     this.box(desk, 4.6, 0.22, 1.9, woodDark, 0, 1.5, 0);
     this.box(desk, 4.6, 1.42, 0.26, wood, 0, 0.76, 0.82);
     this.box(desk, 0.95, 0.58, 0.6, solid("fullMonitor", "#2c3442"), -1.5, 1.92, -0.25);
-    const bk = new THREE.Group(); bk.position.set(0.85, 1.62, 0.25); bk.scale.setScalar(0.92); bk.rotation.set(-0.32, -0.2, 0); desk.add(bk);
+    const bk = new THREE.Group(); bk.position.set(0.85, 1.62, 0.25); bk.scale.setScalar(0.52); bk.rotation.set(-0.32, -0.2, 0); desk.add(bk);
     this.box(bk, 1.35, 1.95, 0.36, solid("fullBookNavy", "#2e3d5c"), 0, 1.05, 0);
     const bkSign = textPlane("fullBukuUU", 1.22, 1.75, signDraw(["UNDANG-", "UNDANG"], "#2e3d5c", "#f2d492", 150));
     bkSign.position.set(0, 1.05, 0.24); bk.add(bkSign);
@@ -362,14 +405,14 @@ export class SilvaFullWorld {
     // papan antre urutan: JADWAL di depan, KEADILAN di belakang (fisik, miring)
     const mkQueue = (lines: string[], bg: string, fg: string, x: number, z: number, ry: number) => {
       const q = new THREE.Group(); q.position.set(x, 0, z); q.rotation.y = ry; g.add(q);
-      this.cyl(q, 0.07, 0.09, 3.1, woodDark, 0, 1.55, 0);
+      this.cyl(q, 0.06, 0.08, 2.6, woodDark, 0, 1.3, 0);
       this.cyl(q, 0.55, 0.65, 0.22, woodDark, 0, 0.11, 0);
-      const s = textPlane(`fullQueue${lines[0]}`, 3.1, 1.25, signDraw(lines, bg, fg, 118));
-      s.position.set(0, 3.65, 0.1); q.add(s);
+      const s = textPlane(`fullQueue${lines[0]}`, 2.0, 0.82, signDraw(lines, bg, fg, 118));
+      s.position.set(0, 3.0, 0.1); q.add(s);
       return q;
     };
-    this.queueA = mkQueue(["JADWAL UJIAN"], "#fff6df", "#b02a30", -0.65, -0.9, 0.3);
-    this.queueB = mkQueue(["KEADILAN"], "#5d6d86", "#dfe6f0", 1.9, -2.9, -0.22);
+    this.queueA = mkQueue(["JADWAL UJIAN"], "#fff6df", "#b02a30", -1.7, -2.7, 0.3);
+    this.queueB = mkQueue(["KEADILAN"], "#5d6d86", "#dfe6f0", 1.85, -3.6, -0.22);
     // peta Malang->Surabaya di easel miring
     const mapDraw = (cv: CanvasRenderingContext2D, W: number, H: number) => {
       cv.fillStyle = "#eef0e2"; cv.fillRect(0, 0, W, H);
@@ -385,11 +428,11 @@ export class SilvaFullWorld {
       cv.fillStyle = "#241726"; cv.textAlign = "center"; cv.font = "900 78px Arial, sans-serif";
       cv.fillText("MALANG", 275, H - 215); cv.fillText("SURABAYA", W - 245, 105);
     };
-    const easel = new THREE.Group(); easel.position.set(0.2, 0, -1.7); easel.rotation.y = 0.26; g.add(easel);
+    const easel = new THREE.Group(); easel.position.set(1.85, 0, -2.5); easel.rotation.y = 0.26; g.add(easel);
     easel.name = "petaEasel";
-    const map = textPlane("fullPeta", 5.4, 3.6, mapDraw); map.position.set(0, 3.7, 0.12); easel.add(map);
-    this.box(easel, 5.7, 3.9, 0.16, woodDark, 0, 3.7, 0);
-    for (const lx of [-2.2, 2.2]) this.cyl(easel, 0.07, 0.07, 2.4, woodDark, lx, 0.9, -0.25, lx < 0 ? 0.22 : -0.22);
+    const map = textPlane("fullPeta", 3.7, 2.45, mapDraw); map.position.set(0, 3.15, 0.12); easel.add(map);
+    this.box(easel, 3.95, 2.7, 0.16, woodDark, 0, 3.15, 0);
+    for (const lx of [-1.5, 1.5]) this.cyl(easel, 0.06, 0.06, 2.1, woodDark, lx, 0.85, -0.25, lx < 0 ? 0.22 : -0.22);
     // cahaya praktis: lampu meja hijau menyala
     this.cyl(g, 0.05, 0.08, 1.5, solid("fullIron2", "#2c3442"), -4.85, 2.25, 0.1, 0.3);
     this.cyl(g, 0.16, 0.5, 0.45, solid("fullShade2", "#2e6a4a"), -4.63, 3.05, 0.1);
@@ -426,9 +469,9 @@ export class SilvaFullWorld {
       const knob = new THREE.Mesh(new THREE.SphereGeometry(0.16, 14, 10), solid("fullGold3", "#d9c27a"));
       knob.position.set(dx, 3.2, 0.52); knob.castShadow = true; door.add(knob);
     }
-    const sign = textPlane("fullSidangSign", 5.4, 1.15, signDraw(["RUANG SIDANG"], "#22304d", "#f2d492", 88));
+    const sign = textPlane("fullSidangSign", 3.9, 0.85, signDraw(["RUANG SIDANG"], "#22304d", "#f2d492", 88));
     sign.position.set(0, 7.65, 0.3); door.add(sign);
-    const closed = textPlane("fullTertutup", 3.3, 1.15, signDraw(["TERTUTUP"], "#b02a30", "#ffffff", 138));
+    const closed = textPlane("fullTertutup", 2.2, 0.78, signDraw(["TERTUTUP"], "#b02a30", "#ffffff", 138));
     closed.position.set(0, 6.15, 0.46); door.add(closed);
     this.lightSlit = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 6.4),
       new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 2.0, 1.2), transparent: true, opacity: 0 }));
@@ -474,11 +517,11 @@ export class SilvaFullWorld {
         n++;
       }
     };
-    const cal = new THREE.Group(); cal.position.set(0.15, 0, -2.5); cal.rotation.y = -0.24; g.add(cal);
-    const calPlane = textPlane("fullKalender", 4.9, 4.35, calDraw);
-    calPlane.position.set(0, 4.15, 0.14); cal.add(calPlane);
-    this.box(cal, 5.2, 4.65, 0.18, woodDark, 0, 4.15, 0);
-    for (const lx of [-2.1, 2.1]) this.cyl(cal, 0.07, 0.07, 2.3, woodDark, lx, 0.85, -0.2, lx < 0 ? 0.2 : -0.2);
+    const cal = new THREE.Group(); cal.position.set(1.35, 0, -2.85); cal.rotation.y = -0.24; g.add(cal);
+    const calPlane = textPlane("fullKalender", 3.3, 2.95, calDraw);
+    calPlane.position.set(0, 3.5, 0.14); cal.add(calPlane);
+    this.box(cal, 3.55, 3.2, 0.18, woodDark, 0, 3.5, 0);
+    for (const lx of [-1.45, 1.45]) this.cyl(cal, 0.06, 0.06, 2.0, woodDark, lx, 0.8, -0.2, lx < 0 ? 0.2 : -0.2);
     // bangku tunggu miring + tanaman foreground + jam
     for (const [sx, ry] of [[-3.4, 0.45], [3.5, -0.4]] as const) {
       const bench = new THREE.Group(); bench.position.set(sx, 0, 3.9); bench.rotation.y = ry; g.add(bench);
@@ -504,144 +547,172 @@ export class SilvaFullWorld {
     const ibuRaise = f >= 856 && f < 922;          // ibu bertanya "kalau tidak viral"
     const wargaRaise = f >= 608 && f < 645;        // publik marah sebentar
     const galihPoint = f >= 1421 && f < 1470;      // menunjuk Surabaya di peta
+    // Framing baru (bos 2026-12-27): kamera jauh, subjek utama utuh
+    // ~40-55% tinggi frame dengan konteks set; karakter yang disebutkan
+    // jadi subjek, tulisan hanya kertas kecil di tangan bawah / papan
+    // kecil di latar. Skala subjek 1.55-1.72, pendamping 1.42-1.58,
+    // foreground tepi x ±2.6 z 3.6 (blur, tidak menutup subjek).
     const galih = (expr: Expr, x: number, z: number, scale: number, look = -0.4): Place => ({
-      id: "galih", key: `full-galih-${expr}-${galihPoint ? "point" : "rest"}`,
-      draw: drawGalih(expr, { look, talk: 0, tilt: galihPoint ? 2 : 0,
-        armR: galihPoint ? armTo(1, [512, 468], [505, 610]) : undefined }),
+      id: "galih", key: `full2-galih-${expr}-${galihPoint ? "point" : "rest"}`,
+      draw: drawGalih(expr, { look, talk: 0, build: "prop", tilt: galihPoint ? 2 : 0,
+        armR: galihPoint ? armTo(1, [478, 472], [452, 605]) : undefined }),
       x, z, scale,
     });
     const ibu = (expr: Expr, x: number, z: number, scale: number): Place => ({
-      id: "ibu", key: `full-ibu-${expr}-t${talkIbu}-${ibuRaise ? "raise" : "rest"}`,
+      id: "ibu", key: `full2-ibu-${expr}-t${talkIbu}-${ibuRaise ? "raise" : "rest"}`,
       draw: drawPerson(IBU, expr, { seed: 17, head: "hijab", look: 0.55, talk: talkIbu,
         tilt: ibuRaise ? 1.5 : 0,
-        armR: ibuRaise ? armTo(1, [514, 438], [500, 605]) : undefined }),
+        armR: ibuRaise ? armTo(1, [472, 452], [455, 600]) : undefined }),
       x, z, scale,
     });
+    // aparat pengumum: kertas KECIL di tangan bawah, badan utuh subjek
     const aparat = (expr: Expr, x: number, z: number, scale: number, paperLines: string[] | null): Place => ({
-      id: "aparat", key: `full-aparat-${expr}-${paperLines ? paperLines.join("/") : "rest"}`,
-      draw: drawPerson(APARAT, expr, { seed: 21, look: -0.5,
-        prop: paperLines ? "paper" : null, paperLines: paperLines ?? undefined,
-        // memegang kertas: tangan diam di kertas, bukan melambai
-        armR: paperLines ? armTo(1, [458, 836], [520, 720], true, APARAT.skin) : undefined }),
+      id: "aparat", key: `full2-aparat-${expr}-${paperLines ? paperLines.join("/") : "rest"}`,
+      draw: (p: Pen) => {
+        drawPerson(APARAT, expr, { seed: 21, look: -0.5 })(p);
+        if (paperLines) smallPaper(p, paperLines);
+      },
+      x, z, scale,
+    });
+    // pejabat yang didemosi: karakter aparat berbeda tampil utuh jadi
+    // subjek; pangkat kusam sesudah demosi, kertas kecil pendukung saja
+    const pejabat = (who: "resta" | "res", expr: Expr, x: number, z: number,
+      scale: number, paperLines: string[] | null, demoted: boolean, bow = 0): Place => ({
+      id: who, key: `full2-${who}-${expr}-${demoted ? "dem" : "pre"}-${paperLines ? paperLines.join("/") : "rest"}-b${bow}`,
+      draw: (p: Pen) => {
+        drawPerson(who === "resta" ? KAPOLRESTA : KAPOLRES, expr,
+          { seed: who === "resta" ? 31 : 47, look: -0.45, headTilt: bow })(p);
+        officerMarks(p, who === "resta" ? "#e8c25a" : "#c8d2e0", demoted);
+        if (paperLines) smallPaper(p, paperLines);
+      },
       x, z, scale,
     });
     const warga = (i: number, expr: Expr, x: number, z: number, scale: number): Place => ({
-      id: `warga${i}`, key: `full-warga${i}-${expr}-${wargaRaise && i % 2 === 0 ? "raise" : "rest"}`,
-      draw: drawPerson(WARGA[i], expr, { seed: 13 + i * 3, look: -0.4, head: i % 2 ? null : "bun",
-        armR: wargaRaise && i % 2 === 0 ? armTo(1, [492, 415], [508, 595]) : undefined }),
+      id: `warga${i}`, key: `full2-warga${i}-${expr}-${wargaRaise && i % 2 === 0 ? "raise" : "rest"}`,
+      draw: drawPerson({ ...WARGA[i], build: "prop" }, expr, { seed: 13 + i * 3, look: -0.4, head: i % 2 ? null : "bun",
+        armR: wargaRaise && i % 2 === 0 ? armTo(1, [464, 455], [452, 600]) : undefined }),
       x, z, scale,
     });
     const C = (from: number[], to: number[], lookFrom: number[], lookTo: number[],
-      fovFrom = 49, fovTo = 45): CamKey => ({ from, to, lookFrom, lookTo, fovFrom, fovTo });
+      fovFrom = 47, fovTo = 44): CamKey => ({ from, to, lookFrom, lookTo, fovFrom, fovTo });
 
-    // s1 hook kelas: kursi kosong besar, Galih reaksi tangan turun
-    if (f < 98) return { cam: C([-3.9, 2.35, 10.2], [1.5, 2.35, 7.4], [-0.2, 1.9, 1.2], [0.3, 1.95, 1.3], 50, 45),
-      u: f / 98, show: "kelas", focus: [0.2, 1.8, 1.4], places: [
-        galih("stern", 1.95, 1.5, 1.78), ibu("nervous", -3.6, 4.9, 2.05)] };
-    // s2 pers: insert kertas jadwal dipegang aparat
-    if (f < 230) return { cam: C([3.1, 2.5, 7.2], [1.35, 1.85, 4.5], [0.7, 1.7, 1.2], [0.95, 1.35, 1.35], 48, 44),
-      u: (f - 98) / 132, show: "pers", focus: [0.95, 1.4, 1.35], places: [
-        aparat("neutral", 0.42, 1.35, 2.05, ["JADWAL", "UJIAN"]),
-        galih("stern", -3.1, 4.5, 2.0)] };
-    // s3 kantor: insert buku undang-undang di meja, aparat+Galih rest
-    if (f < 344) return { cam: C([-5.2, 2.7, 8.4], [-2.6, 2.3, 5.8], [-2.2, 2.2, 0.9], [-2.35, 2.1, 1.0], 49, 45),
-      u: (f - 230) / 114, show: "kantor", focus: [0.3, 2.0, 1.8], places: [
-        aparat("neutral", 1.9, 0.55, 1.78, null), galih("neutral", -0.6, 1.1, 1.72)] };
-    // s4 urutan: orbit melewati papan JADWAL depan ke KEADILAN belakang
-    if (f < 461) return { cam: C([-4.3, 2.3, 8.6], [2.6, 2.0, 6.4], [-0.6, 2.6, -0.8], [0.9, 2.5, -1.6], 50, 45),
-      u: (f - 344) / 117, show: "kantor", focus: [0, 2.5, -1.0], places: [
-        galih("stern", -2.5, 1.5, 1.8), ibu("nervous", 2.75, 1.1, 1.68)] };
-    if (f < 581) return { cam: C([3.4, 2.2, 7.4], [0.9, 1.95, 5.4], [0.6, 2.2, 0.6], [0.2, 2.05, 0.9], 48, 44),
-      u: (f - 461) / 120, show: "kantor", focus: [0.3, 2.1, 0.9], places: [
-        aparat("nervous", 1.15, 0.85, 1.92, ["JADWAL", "UJIAN"]),
-        ibu("stern", -2.8, 4.2, 2.1)] };
-    // s5 jalan massa (proof): wide berlapis, massa maju, tangan rest kecuali marah sebentar
+    // s1 hook kelas: Galih utuh di samping kursi kosong, konteks kelas
+    if (f < 98) return { cam: C([-4.4, 2.9, 11.6], [-0.6, 2.7, 10.2], [0.5, 1.9, 0.8], [0.7, 1.9, 0.9], 48, 45),
+      u: f / 98, show: "kelas", focus: [0.8, 1.9, 1.0], places: [
+        galih("stern", 2.25, 0.45, 1.7)] };
+    // s2 pers: aparat pengumum utuh subjek, kertas kecil di tangan bawah
+    if (f < 230) return { cam: C([3.9, 2.9, 11.2], [1.2, 2.6, 9.8], [0.2, 1.9, 0.4], [0.35, 1.9, 0.5], 47, 44),
+      u: (f - 98) / 132, show: "pers", focus: [0.4, 1.9, 0.6], places: [
+        aparat("neutral", 0.85, 0.55, 1.72, ["JADWAL", "UJIAN"]),
+        galih("stern", -1.05, 0.75, 1.64)] };
+    // s3 kantor hak pendidikan: aparat + Galih subjek, buku kecil di meja samping
+    if (f < 344) return { cam: C([-4.6, 3.0, 11.4], [-1.4, 2.7, 10.0], [0.1, 1.95, 0.3], [0.3, 1.95, 0.4], 47, 44),
+      u: (f - 230) / 114, show: "kantor", focus: [0.4, 1.95, 0.5], places: [
+        aparat("neutral", 1.05, 0.35, 1.7, null), galih("neutral", -0.85, 0.6, 1.66)] };
+    // s4 urutan: Galih + ibu subjek di depan, papan antre kecil di latar
+    if (f < 461) return { cam: C([-4.2, 2.8, 11.8], [0.8, 2.6, 10.4], [0.0, 1.95, 0.2], [0.15, 1.95, 0.3], 48, 45),
+      u: (f - 344) / 117, show: "kantor", focus: [0.1, 1.95, 0.4], places: [
+        galih("stern", -0.95, 0.6, 1.68), ibu("nervous", 1.05, 0.45, 1.64)] };
+    // s5 jadwal terdengar: aparat utuh + kertas kecil, ibu reaksi samping
+    if (f < 581) return { cam: C([4.1, 2.8, 11.0], [1.5, 2.55, 9.6], [0.15, 1.9, 0.4], [0.3, 1.9, 0.5], 47, 44),
+      u: (f - 461) / 120, show: "kantor", focus: [0.35, 1.9, 0.55], places: [
+        aparat("nervous", 0.85, 0.5, 1.7, ["JADWAL", "UJIAN"]),
+        ibu("stern", -1.1, 0.7, 1.62)] };
+    // s5 massa jalan: wide berlapis utuh, massa maju, tangan rest
     if (f < 671) {
       const adv = glide(clamp01((f - 634) / 34));
-      return { cam: C([-4.6, 1.55, 11.2], [3.2, 2.05, 8.4], [0.4, 2.0, -1.2], [-0.5, 1.95, 0.2], 51, 46),
-        u: (f - 581) / 90, show: "jalan", focus: [-0.5, 2.0, 0.8], places: [
-          warga(0, "stern", -3.8 + adv * 0.3, 4.9 + adv * 0.5, 2.1),
-          ibu("stern", -0.85, 1.15 + adv * 0.85, 1.78),
-          galih("stern", 1.15, 0.55 + adv * 0.7, 1.72),
-          warga(3, "stern", 2.5, 1.5 + adv * 0.6, 1.6),
-          warga(4, "nervous", -2.35, -0.5 + adv * 0.8, 1.45),
-          warga(5, "stern", 0.15, -1.15 + adv * 0.9, 1.38),
-          warga(1, "stern", 4.7, 4.6 + adv * 0.4, 2.05)] };
+      return { cam: C([-4.8, 2.3, 13.2], [2.2, 2.6, 11.4], [0.2, 2.0, -0.6], [-0.2, 1.95, 0.0], 49, 46),
+        u: (f - 581) / 90, show: "jalan", focus: [-0.2, 2.0, 0.6], places: [
+          ibu("stern", -1.15, 0.8 + adv * 0.6, 1.68),
+          galih("stern", 0.6, 0.45 + adv * 0.5, 1.66),
+          warga(3, "stern", 2.05, -0.1 + adv * 0.5, 1.58),
+          warga(4, "nervous", -2.35, -1.2 + adv * 0.6, 1.52),
+          warga(5, "stern", -0.3, -1.9 + adv * 0.7, 1.5)] };
     }
-    // s5b pers: kertas berganti UJIAN DILARANG di kata dilarang (f686)
-    if (f < 780) return { cam: C([-3.4, 2.45, 7.6], [-0.85, 2.05, 5.55], [0.3, 1.9, 0.6], [0.55, 1.85, 0.8], 48, 45),
-      u: (f - 671) / 109, show: "pers", focus: [0.55, 1.9, 0.8], places: [
-        ibu("stern", -2.85, 4.1, 1.95),
-        { ...aparat(f >= 728 ? "nervous" : "neutral", 0.75, 0.75, 1.85,
-          f >= 686 ? ["UJIAN", "DILARANG"] : ["JADWAL", "UJIAN"]), rotZ: f >= 728 ? 0.045 : 0 },
-        galih("stern", 2.45, 0.2, 1.55)] };
-    // s6 jalan medium lalu close ibu dialog (lipsync + satu angkat tangan)
-    if (f < 856) return { cam: C([4.1, 1.65, 9.0], [1.1, 2.05, 6.5], [-0.1, 2.0, 0.2], [-0.55, 1.95, 0.7], 49, 45),
-      u: (f - 780) / 76, show: "jalan", focus: [-0.6, 2.0, 0.8], places: [
-        ibu("nervous", -0.85, 0.85, 1.82), galih("neutral", 1.05, 0.35, 1.7),
-        warga(2, "nervous", -3.2, 4.7, 2.25), warga(4, "stern", 2.7, -0.9, 1.42)] };
-    if (f < 1001) return { cam: C([-2.7, 2.3, 6.6], [0.7, 2.05, 5.45], [-0.4, 2.05, 0.9], [-0.3, 2.0, 1.0], 47, 43),
-      u: (f - 856) / 145, show: "jalan", focus: [-0.32, 2.05, 1.0], places: [
-        ibu(f >= 922 ? "nervous" : "stern", -0.35, 1.0, 1.86),
-        aparat("nervous", 2.55, 3.7, 2.35, null), galih("stern", -2.5, -0.6, 1.5)] };
-    // s7 kantor: papan nama jatuh saat dicopot, lalu insert DEMOSI 5 dipegang
-    if (f < 1068) return { cam: C([-3.8, 2.7, 8.8], [0.4, 2.3, 6.2], [0.2, 3.2, -2.2], [0.3, 2.9, -2.4], 49, 45),
-      u: (f - 1001) / 67, show: "kantor", focus: [0.3, 2.9, -2.2], places: [
-        galih("neutral", -2.3, 1.2, 1.78), warga(1, "nervous", 2.6, 0.9, 1.66)] };
-    if (f < 1159) return { cam: C([3.0, 2.4, 7.0], [1.3, 1.9, 4.6], [0.7, 1.75, 1.2], [0.95, 1.4, 1.35], 48, 44),
-      u: (f - 1068) / 91, show: "kantor", focus: [0.95, 1.45, 1.35], places: [
-        aparat("nervous", 0.02, 1.35, 2.02, ["DEMOSI", "5 TAHUN"]),
-        galih("stern", -2.9, 4.3, 2.1)] };
-    // s8 insert DEMOSI 7, aparat menunduk rest
-    if (f < 1259) return { cam: C([-3.2, 2.5, 7.4], [-1.2, 2.0, 5.0], [-0.5, 1.8, 1.1], [-0.75, 1.5, 1.3], 48, 44),
-      u: (f - 1159) / 100, show: "kantor", focus: [-0.7, 1.55, 1.3], places: [
-        { ...aparat("nervous", -0.85, 1.3, 1.98, ["DEMOSI", "7 TAHUN"]), rotZ: 0.05 },
-        ibu("neutral", 2.85, 4.2, 2.05)] };
-    // s9 banding: kertas BANDING dipegang, kamera orbit pelan
-    if (f < 1379) return { cam: C([3.6, 2.3, 7.8], [0.8, 2.0, 5.6], [0.5, 1.9, 0.9], [0.3, 1.8, 1.1], 48, 45),
-      u: (f - 1259) / 120, show: "kantor", focus: [0.35, 1.85, 1.1], places: [
-        aparat("nervous", 0.35, 1.1, 1.95, ["BANDING", "DIAJUKAN"]),
-        galih("stern", -2.7, 0.7, 1.68)] };
-    // s10 peta: pan mengikuti rute Malang->Surabaya, Galih menunjuk sekali
-    if (f < 1502) return { cam: C([-3.9, 2.4, 8.4], [2.9, 2.15, 6.6], [-0.9, 2.9, -1.6], [1.1, 3.1, -1.7], 50, 45),
-      u: (f - 1379) / 123, show: "kantor", focus: [0.2, 3.0, -1.6], places: [
-        galih("neutral", -2.45, 1.3, 1.8), warga(5, "nervous", 2.8, 1.0, 1.62)] };
-    // s11 sidang: pintu tertutup wide lalu insert tanda/gagang
-    if (f < 1573) return { cam: C([-4.2, 2.2, 10.4], [1.8, 2.4, 7.8], [0.2, 3.0, -2.4], [0.35, 3.0, -2.6], 50, 46),
-      u: (f - 1502) / 71, show: "sidang", focus: [0.35, 3.0, -2.4], places: [
-        ibu("nervous", -1.9, 1.2, 1.78), galih("neutral", 2.05, 0.9, 1.72)] };
-    if (f < 1650) return { cam: C([2.8, 3.1, 6.4], [1.1, 2.8, 4.3], [0.5, 3.6, -2.6], [0.45, 3.3, -2.8], 47, 43),
-      u: (f - 1573) / 77, show: "sidang", focus: [0.45, 3.3, -2.6], places: [
-        galih("stern", -2.6, 2.6, 1.95)] };
-    // s12 celah cahaya membuka, ibu+Galih rest
-    if (f < 1782) return { cam: C([-3.5, 2.1, 8.6], [0.9, 2.3, 6.3], [0.1, 2.9, -2.3], [0.35, 2.9, -2.5], 49, 45),
-      u: (f - 1650) / 132, show: "sidang", focus: [0.35, 2.9, -2.4], places: [
-        ibu("stern", -1.95, 1.15, 1.8), galih("stern", 2.1, 0.85, 1.74)] };
-    // s13 kalender: medium lalu insert tanggal 7
-    if (f < 1869) return { cam: C([-3.7, 2.5, 8.8], [0.2, 2.3, 6.4], [0.1, 3.2, -2.0], [0.15, 3.1, -2.2], 49, 45),
-      u: (f - 1782) / 87, show: "kalender", focus: [0.15, 3.1, -2.0], places: [
-        galih("neutral", -2.35, 1.2, 1.78), ibu("neutral", 2.55, 1.0, 1.7)] };
-    if (f < 1915) return { cam: C([2.9, 3.5, 6.6], [1.5, 3.25, 4.9], [0.55, 3.9, -2.2], [0.5, 3.8, -2.3], 46, 43),
-      u: (f - 1869) / 46, show: "kalender", focus: [0.3, 3.8, -2.2], places: [
-        galih("stern", -2.7, 2.8, 2.0)] };
-    // s14 pers aparat diuji: lampu studio, kertas jadwal diturunkan (rest)
-    if (f < 2005) return { cam: C([-3.3, 2.4, 7.5], [-0.7, 2.05, 5.5], [0.4, 1.95, 0.7], [0.6, 1.9, 0.85], 48, 44),
-      u: (f - 1915) / 90, show: "pers", focus: [0.6, 1.95, 0.85], places: [
-        { ...aparat("nervous", 0.85, 0.8, 1.92, null), rotZ: 0.04 },
-        ibu("stern", -2.85, 4.15, 2.0)] };
-    if (f < 2168) return { cam: C([3.8, 2.2, 9.2], [0.6, 2.35, 6.6], [0.3, 2.9, -2.3], [0.35, 2.9, -2.5], 49, 45),
-      u: (f - 2005) / 163, show: "sidang", focus: [0.35, 2.9, -2.4], places: [
-        galih("stern", -1.95, 1.15, 1.8), ibu("stern", 2.1, 0.9, 1.74)] };
-    // s15 kelas kursi kosong kembali, dolly pelan
-    if (f < 2273) return { cam: C([3.9, 1.8, 9.4], [0.9, 2.0, 6.8], [0.3, 1.75, 1.2], [0.1, 1.8, 1.3], 49, 45),
-      u: (f - 2168) / 105, show: "kelas", focus: [0.1, 1.8, 1.4], places: [
-        galih("nervous", 2.25, 1.6, 1.76), ibu("nervous", -2.75, 1.4, 1.7)] };
-    // s16 penutup: push sangat pelan ke kursi kosong, Galih rest, hening
-    return { cam: C([-2.1, 2.3, 8.2], [-0.5, 2.25, 6.5], [0.0, 1.85, 1.3], [0.05, 1.85, 1.35], 47, 44),
-      u: (f - 2273) / 95, show: "kelas", focus: [0.05, 1.72, 1.35], places: [
-        galih("stern", 1.5, 1.55, 1.8)] };
+    // s5b pers ujian dilarang: aparat utuh subjek, teks kertas kecil berganti
+    if (f < 780) return { cam: C([-4.0, 2.9, 11.2], [-1.1, 2.6, 9.9], [0.25, 1.9, 0.4], [0.4, 1.9, 0.5], 47, 44),
+      u: (f - 671) / 109, show: "pers", focus: [0.45, 1.9, 0.55], places: [
+        { ...aparat(f >= 728 ? "nervous" : "neutral", 0.85, 0.5, 1.7,
+          f >= 686 ? ["UJIAN", "DILARANG"] : ["JADWAL", "UJIAN"]), rotZ: f >= 728 ? 0.03 : 0 },
+        galih("stern", -1.05, 0.7, 1.64)] };
+    // s6 jalan: ibu + Galih utuh, konteks gerbang/lampu jalan
+    if (f < 856) return { cam: C([4.3, 2.5, 11.8], [1.4, 2.6, 10.2], [-0.1, 1.95, 0.3], [-0.25, 1.95, 0.45], 47, 44),
+      u: (f - 780) / 76, show: "jalan", focus: [-0.4, 1.95, 0.6], places: [
+        ibu("nervous", -1.0, 0.65, 1.7), galih("neutral", 0.95, 0.45, 1.64),
+        warga(4, "stern", 2.6, -1.0, 1.52)] };
+    // s6b dialog ibu: ibu utuh subjek (lipsync + satu angkat), aparat latar kecil
+    if (f < 1001) return { cam: C([-3.6, 2.8, 10.8], [-0.4, 2.6, 9.6], [-0.25, 1.95, 0.55], [-0.3, 1.95, 0.65], 46, 43),
+      u: (f - 856) / 145, show: "jalan", focus: [-0.35, 1.95, 0.7], places: [
+        ibu(f >= 922 ? "nervous" : "stern", -0.35, 0.65, 1.74),
+        aparat("nervous", 2.3, -1.2, 1.54, null), galih("stern", -1.7, -0.7, 1.56)] };
+    // s7 Kapolresta DICOPOT: pejabatnya tampil utuh subjek, papan nama
+    // jabatan jatuh di sampingnya, Galih saksi samping
+    if (f < 1068) return { cam: C([-4.3, 2.9, 11.6], [-0.9, 2.65, 10.2], [0.35, 2.0, 0.1], [0.5, 1.95, 0.25], 47, 44),
+      u: (f - 1001) / 67, show: "kantor", focus: [0.55, 1.95, 0.35], places: [
+        pejabat("resta", f >= 1043 ? "nervous" : "neutral", 0.85, 0.35, 1.72, null, f >= 1043, f >= 1043 ? 5 : 0),
+        galih("neutral", -1.05, 0.65, 1.62)] };
+    // s7b DEMOSI 5 TAHUN: Kapolresta yang sama utuh subjek, pangkat kusam,
+    // kertas kecil pendukung di tangan bawah, menunduk
+    if (f < 1159) return { cam: C([3.9, 2.85, 11.2], [1.3, 2.6, 9.9], [0.3, 1.95, 0.35], [0.45, 1.95, 0.45], 47, 44),
+      u: (f - 1068) / 91, show: "kantor", focus: [0.5, 1.95, 0.5], places: [
+        pejabat("resta", "nervous", 0.85, 0.45, 1.72, ["DEMOSI", "5 TAHUN"], true, 6),
+        galih("stern", -1.05, 0.7, 1.62)] };
+    // s8 Kapolres DEMOSI 7 TAHUN: pejabat kedua tampil utuh subjek
+    if (f < 1259) return { cam: C([-4.0, 2.85, 11.2], [-1.2, 2.6, 9.9], [0.25, 1.95, 0.35], [0.4, 1.95, 0.45], 47, 44),
+      u: (f - 1159) / 100, show: "kantor", focus: [0.45, 1.95, 0.5], places: [
+        pejabat("res", "nervous", 0.85, 0.45, 1.7, ["DEMOSI", "7 TAHUN"], true, 6),
+        ibu("neutral", -1.1, 0.7, 1.62)] };
+    // s9 sanksi + banding: KEDUA pejabat tampil utuh berdampingan subjek,
+    // kertas banding kecil di tangan Kapolresta
+    if (f < 1379) return { cam: C([4.2, 2.8, 11.8], [1.1, 2.6, 10.4], [0.1, 1.95, 0.3], [0.2, 1.95, 0.4], 47, 44),
+      u: (f - 1259) / 120, show: "kantor", focus: [0.2, 1.95, 0.45], places: [
+        pejabat("resta", "nervous", -0.95, 0.5, 1.7, ["BANDING"], true, 3),
+        pejabat("res", "nervous", 1.05, 0.4, 1.68, null, true, 3)] };
+    // s10 sidang dipindah: Galih utuh subjek menunjuk sekali, peta kecil
+    // di latar samping, warga pendamping
+    if (f < 1502) return { cam: C([-4.4, 2.85, 11.8], [-0.7, 2.65, 10.4], [0.15, 2.0, 0.1], [0.35, 2.0, 0.25], 47, 44),
+      u: (f - 1379) / 123, show: "kantor", focus: [-0.2, 1.95, 0.5], places: [
+        galih("neutral", -0.55, 0.55, 1.7)] };
+    // s11 pemeriksaan tertutup: ibu + Galih utuh subjek, pintu konteks latar
+    if (f < 1573) return { cam: C([-4.5, 2.7, 12.2], [-1.0, 2.6, 10.8], [0.1, 2.05, -0.2], [0.25, 2.05, -0.05], 48, 45),
+      u: (f - 1502) / 71, show: "sidang", focus: [0.0, 2.0, 0.4], places: [
+        ibu("nervous", -1.05, 0.55, 1.66), galih("neutral", 1.05, 0.45, 1.64)] };
+    // s11b masih anak, itu aturan: Galih utuh subjek, ibu samping, pintu latar
+    if (f < 1650) return { cam: C([4.1, 2.75, 11.6], [1.3, 2.6, 10.2], [0.2, 2.0, 0.0], [0.3, 2.0, 0.15], 47, 44),
+      u: (f - 1573) / 77, show: "sidang", focus: [0.35, 2.0, 0.35], places: [
+        galih("stern", 0.75, 0.45, 1.7), ibu("nervous", -1.2, 0.7, 1.62)] };
+    // s12 keadilan jangan ikut tertutup: ibu + Galih subjek, celah cahaya
+    // pintu membuka di latar
+    if (f < 1782) return { cam: C([-4.3, 2.7, 12.0], [-0.8, 2.6, 10.6], [0.1, 2.05, -0.1], [0.25, 2.05, 0.05], 48, 45),
+      u: (f - 1650) / 132, show: "sidang", focus: [0.0, 2.0, 0.4], places: [
+        ibu("stern", -1.05, 0.55, 1.66), galih("stern", 1.05, 0.45, 1.64)] };
+    // s13 putusan 7 Januari: Galih + ibu subjek, kalender kecil latar samping
+    if (f < 1869) return { cam: C([-4.4, 2.85, 11.8], [-0.9, 2.65, 10.4], [0.1, 2.0, 0.1], [0.25, 2.0, 0.25], 47, 44),
+      u: (f - 1782) / 87, show: "kalender", focus: [-0.2, 1.95, 0.5], places: [
+        galih("neutral", -0.05, 0.55, 1.68), ibu("neutral", -1.6, 0.3, 1.6)] };
+    // s13b dibuka untuk umum: Galih + ibu utuh, kalender konteks samping
+    if (f < 1915) return { cam: C([4.0, 2.8, 11.4], [1.4, 2.65, 10.1], [0.15, 2.0, 0.2], [0.3, 2.0, 0.3], 47, 44),
+      u: (f - 1869) / 46, show: "kalender", focus: [-0.1, 1.95, 0.5], places: [
+        galih("stern", -0.05, 0.5, 1.66), ibu("neutral", -1.65, 0.3, 1.6)] };
+    // s14 aparat benar-benar diuji: aparat utuh subjek di pers, ibu samping
+    if (f < 2005) return { cam: C([-4.1, 2.85, 11.4], [-1.0, 2.6, 10.1], [0.25, 1.95, 0.3], [0.4, 1.95, 0.4], 47, 44),
+      u: (f - 1915) / 90, show: "pers", focus: [0.5, 1.95, 0.5], places: [
+        { ...aparat("nervous", 1.05, 0.45, 1.7, null), rotZ: 0.03 },
+        ibu("stern", -0.95, 0.7, 1.62)] };
+    // s14b bukan jadwal ujian, keberanian membuka kebenaran: Galih + ibu
+    // subjek, pintu bercahaya konteks latar
+    if (f < 2168) return { cam: C([4.4, 2.7, 12.2], [1.0, 2.6, 10.8], [0.1, 2.05, -0.1], [0.2, 2.05, 0.05], 48, 45),
+      u: (f - 2005) / 163, show: "sidang", focus: [0.05, 2.0, 0.4], places: [
+        galih("stern", -1.05, 0.55, 1.66), ibu("stern", 1.05, 0.45, 1.64)] };
+    // s15 satu kursi tetap kosong: Galih + ibu utuh, kursi konteks tengah
+    if (f < 2273) return { cam: C([4.3, 2.65, 11.8], [1.1, 2.55, 10.4], [0.2, 1.9, 0.5], [0.35, 1.9, 0.6], 47, 44),
+      u: (f - 2168) / 105, show: "kelas", focus: [0.5, 1.9, 0.7], places: [
+        galih("nervous", 2.2, 0.4, 1.66)] };
+    // s16 penutup: Galih utuh di samping kursi kosong, kamera jauh pelan
+    return { cam: C([-3.9, 2.75, 11.6], [-0.9, 2.6, 10.3], [0.35, 1.9, 0.7], [0.5, 1.9, 0.8], 47, 44),
+      u: (f - 2273) / 95, show: "kelas", focus: [0.7, 1.85, 0.9], places: [
+        galih("stern", 2.2, 0.45, 1.68)] };
   }
-
   update(f: number, cam: THREE.PerspectiveCamera, scene: THREE.Scene) {
     const L = LIGHTS.day;
     TONE.uLitCol.value.set(...L.lit); TONE.uShadeCol.value.set(...L.shade);
@@ -657,8 +728,11 @@ export class SilvaFullWorld {
     const shot = this.shot(f);
     const k = glide(clamp01(shot.u));
     const whip = fullWhipAt(f);
-    const pos = lerp3(shot.cam.from, shot.cam.to, k);
     const look = lerp3(shot.cam.lookFrom, shot.cam.lookTo, k);
+    const posRaw = lerp3(shot.cam.from, shot.cam.to, k);
+    const pos: [number, number, number] = [
+      look[0] + (posRaw[0] - look[0]) * 0.92, posRaw[1],
+      look[2] + (posRaw[2] - look[2]) * 0.92];
     const whipDir = Math.floor(f / 300) % 2 ? -1 : 1;
     pos[0] += whip * whipDir * 1.35;
     look[0] += whip * whipDir * 2.2;
@@ -676,10 +750,10 @@ export class SilvaFullWorld {
 
     for (const [name, g] of Object.entries(this.groups)) g.visible = name === shot.show;
     // properti kantor per beat: tidak menumpuk semua sekaligus
-    this.nameplate.visible = f >= 1001 && f < 1159;
+    this.nameplate.visible = f >= 1001 && f < 1068; // jatuh saat dicopot, lalu hilang
     const fallK = glide(clamp01((f - 1024) / 38)); // jatuh di kata "dicopot"
-    this.nameplate.position.y = lerp(5.15, 1.0, fallK);
-    this.nameplate.position.x = lerp(0.3, 1.7, fallK);
+    this.nameplate.position.y = lerp(4.55, 0.55, fallK);
+    this.nameplate.position.x = lerp(3.55, 3.3, fallK);
     this.nameplate.rotation.z = lerp(0, -0.2, fallK);
     this.queueA.visible = this.queueB.visible = f >= 344 && f < 581;
     const easel = this.groups.kantor.getObjectByName("petaEasel");

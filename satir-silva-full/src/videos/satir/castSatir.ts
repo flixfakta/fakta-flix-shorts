@@ -2,14 +2,19 @@
 // Base body from bridge/toon.ts bodyFront(); identity details (Galih's headband,
 // held props) are overlaid in the same 600x1000 design space, props in the card
 // hand — never floating, no separate 3D hands (bos standing rule).
-import { Pen, bodyFront, headBlob, INK, Outfit, Expr, ArmPose } from "../bridge/toon";
+import { Pen, bodyFront, headBlob, INK, Outfit, Expr, ArmPose, Build } from "../bridge/toon";
 
 /** head geometry bodyFront uses for an adult standing card (seed-fixed) */
-const headGeom = (seed: number) => {
-  const H = headBlob(seed, 160, 0);
+const BUILD_GEOM: Record<Build, { a: number; torso: number; legs: number }> = {
+  adult: { a: 160, torso: 0.55, legs: 0.95 }, stout: { a: 160, torso: 0.58, legs: 0.92 },
+  kid: { a: 150, torso: 0.5, legs: 0.9 }, prop: { a: 128, torso: 0.82, legs: 1.08 },
+};
+const headGeom = (seed: number, build: Build = "adult") => {
+  const Bd = BUILD_GEOM[build];
+  const H = headBlob(seed, Bd.a, 0);
   const HH = 2 * H.b;
-  const torsoBot = 975 - 0.95 * HH;
-  const chin = torsoBot - 0.55 * HH;
+  const torsoBot = 975 - Bd.legs * HH;
+  const chin = torsoBot - Bd.torso * HH;
   return { H, HH, chin, hc: chin - H.b, torsoBot };
 };
 
@@ -18,7 +23,7 @@ const headGeom = (seed: number) => {
  *  big enough to read on a phone. facing shifts mouth like faceFront. */
 export const talkMouth = (p: Pen, seed: number, skin: string, talk: number, facing = 0, moustache?: string, build?: string) => {
   if (talk <= 0.02) return;
-  const Bd = build === "kid" ? { a: 150, torso: 0.5, legs: 0.9 } : build === "stout" ? { a: 160, torso: 0.58, legs: 0.92 } : { a: 160, torso: 0.55, legs: 0.95 };
+  const Bd = BUILD_GEOM[(build as Build) ?? "adult"] ?? BUILD_GEOM.adult;
   const H = headBlob(seed, Bd.a, 0), HH = 2 * H.b;
   const hc = 975 - Bd.legs * HH - Bd.torso * HH - H.b;
   const u = (2 * H.a) / 100;
@@ -42,16 +47,16 @@ export const GALIH_SEED = 3;
  *  centre, white long-sleeve shirt black buttons, dark blue pants. */
 export const drawGalih = (expr: Expr, opts: {
   receipt?: boolean; smell?: boolean; look?: number; phone?: boolean; bowl?: boolean;
-  armL?: ArmPose; armR?: ArmPose; tilt?: number; headTilt?: number; owScale?: number; talk?: number;
+  armL?: ArmPose; armR?: ArmPose; tilt?: number; headTilt?: number; owScale?: number; talk?: number; build?: Build;
 } = {}) => (p: Pen) => {
-  bodyFront(p, GALIH, {
+  bodyFront(p, { ...GALIH, build: opts.build }, {
     expr, mode: "stand", seed: GALIH_SEED, facing: -1, look: opts.look ?? -0.7,
     headTilt: opts.headTilt ?? (opts.smell ? -6 : 0), tilt: opts.tilt ?? (opts.smell ? 3 : 0),
     armL: opts.armL, owScale: opts.owScale,
     armR: opts.armR ?? (opts.phone ? { elbow: [500, 760], hand: [430, 680], front: true, handCol: GALIH.skin } : undefined),
   });
-  const { H, HH, hc } = headGeom(GALIH_SEED);
-  talkMouth(p, GALIH_SEED, GALIH.skin ?? "#c99067", opts.talk ?? 0, -1);
+  const { H, HH, hc } = headGeom(GALIH_SEED, opts.build);
+  talkMouth(p, GALIH_SEED, GALIH.skin ?? "#c99067", opts.talk ?? 0, -1, undefined, opts.build);
   const u = (2 * H.a) / 100;
   // black hair cap on the crown only (bodyFront hat:null, identity drawn here)
   const hair: [number, number][] = [];
@@ -111,13 +116,13 @@ export const armTo = (side: -1 | 1, hand: P2, elbow?: P2, front = false, handCol
   elbow: elbow ?? [(side < 0 ? SH_L[0] : SH_R[0]) + side * 110, (hand[1] + 559) / 2 + 30],
   hand, front, handCol,
 });
-const peci = (p: Pen, seed: number, facing = 0) => {
-  const { H, HH, hc } = headGeom(seed); void facing;
+const peci = (p: Pen, seed: number, facing = 0, build: Build = "adult") => {
+  const { H, HH, hc } = headGeom(seed, build); void facing;
   const top = hc - H.b - 26, bot = hc - 0.34 * HH, hw = 0.86 * H.a;
   p.poly([[300 - hw, bot], [300 - hw * 0.9, top], [300 + hw * 0.9, top], [300 + hw, bot]], "#1d1a24", 5);
 };
-const hijab = (p: Pen, seed: number, col: string) => {
-  const { H, HH, hc, chin } = headGeom(seed);
+const hijab = (p: Pen, seed: number, col: string, build: Build = "adult") => {
+  const { H, HH, hc, chin } = headGeom(seed, build);
   // Kerudung rapi satu siluet utuh (bos 2026-12-26: merah lama aneh,
   // menembus wajah/badan): tudung menutup rambut dan bahu, lubang wajah
   // oval bersih — dahi, mata, mulut, dagu semua terbuka, tidak ada band
@@ -145,8 +150,8 @@ const hijab = (p: Pen, seed: number, col: string) => {
   for (const sd of [-1, 1])
     p.stroke([[300 + sd * 0.94 * H.a, chin + 0.10 * HH], [300 + sd * 0.86 * H.a, chin + 0.44 * HH]], 3.5, "rgba(36,23,38,0.35)");
 };
-const bun = (p: Pen, seed: number, col = "#241a14") => {
-  const { H, hc } = headGeom(seed);
+const bun = (p: Pen, seed: number, col = "#241a14", build: Build = "adult") => {
+  const { H, hc } = headGeom(seed, build);
   p.ell(300 + 0.72 * H.a, hc - 0.86 * H.b, 30, 27, col, 5);
 };
 const folderInHand = (p: Pen, col = "#7a2436") => {
@@ -247,10 +252,11 @@ export const drawPerson = (outfit: Outfit, expr: Expr, opts: PersonOpts = {}) =>
     armL: opts.armL ?? propArms.armL, armR: opts.armR ?? propArms.armR, owScale: opts.owScale,
   });
   talkMouth(p, seed, skin ?? "#c99067", opts.talk ?? 0, opts.facing ?? 0, outfit.moustache, outfit.build);
-  if (opts.head === "peci") peci(p, seed);
+  if (opts.head === "peci") peci(p, seed, 0, outfit.build);
   else if (opts.head === "hijab") {
-    hijab(p, seed, "#66788c");
-    for (const [arm, sh] of [[opts.armR, [452, 600]], [opts.armL, [148, 600]]] as const) {
+    hijab(p, seed, "#66788c", outfit.build);
+    const shY = outfit.build === "prop" ? 562 : 600, shX = outfit.build === "prop" ? 398 : 452;
+    for (const [arm, sh] of [[opts.armR, [shX, shY]], [opts.armL, [600 - shX, shY]]] as const) {
       if (!arm) continue;
       p.stroke([sh as P2, arm.elbow, arm.hand], 26, INK);
       p.stroke([sh as P2, arm.elbow, arm.hand], 18, outfit.jacket);
@@ -258,8 +264,8 @@ export const drawPerson = (outfit: Outfit, expr: Expr, opts: PersonOpts = {}) =>
       p.dot(arm.hand[0], arm.hand[1], 17, skin ?? "#c99067");
     }
   }
-  else if (opts.head === "bun") bun(p, seed);
-  else if (opts.head === "bunGrey") bun(p, seed, "#8d8578");
+  else if (opts.head === "bun") bun(p, seed, "#241a14", outfit.build);
+  else if (opts.head === "bunGrey") bun(p, seed, "#8d8578", outfit.build);
   switch (opts.prop) {
     case "folder": folderInHand(p); break;
     case "paper": paperInHand(p, opts.paperLines ?? ["KLARIFIKASI"]); break;

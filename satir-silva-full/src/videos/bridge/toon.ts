@@ -13,7 +13,7 @@ const SH_SKIN: C3 = [0.96, 0.86, 0.84]; // measured shadow/lit ratio on skin hea
 const SH_CLOTH: C3 = [0.64, 0.66, 0.74]; // torsos: lit side -> far side ~0.65
 const SH_FELT: C3 = [0.62, 0.62, 0.7];
 
-export type Build = "adult" | "stout" | "kid";
+export type Build = "adult" | "stout" | "kid" | "prop";
 export type Outfit = {
   jacket: string; pants: string; boots: string; hat?: string | null; belt?: string | null; buttons?: string; rifle?: boolean;
   sash?: string; sword?: boolean; moustache?: string; skin?: string; head?: number; cap?: string; hair?: string; dress?: string;
@@ -428,10 +428,14 @@ export type Prop = null | "icecream" | "shako" | ["hammer", number];
 
 // Garis Pustaka proportions (bos 2026-12-25): head 40% of height,
 // torso 22%, stick legs 38% — total 2.5 head-heights.
-const BUILD: Record<Build, { a: number; torso: number; legs: number; tw: number }> = {
-  adult: { a: 160, torso: 0.55, legs: 0.95, tw: 0.8 },
-  stout: { a: 160, torso: 0.58, legs: 0.92, tw: 0.95 },
-  kid: { a: 150, torso: 0.5, legs: 0.9, tw: 0.72 },
+const BUILD: Record<Build, { a: number; torso: number; legs: number; tw: number; legW: number; armW: number }> = {
+  adult: { a: 160, torso: 0.55, legs: 0.95, tw: 0.8, legW: 7.6, armW: 8.2 },
+  stout: { a: 160, torso: 0.58, legs: 0.92, tw: 0.95, legW: 7.6, armW: 8.2 },
+  kid: { a: 150, torso: 0.5, legs: 0.9, tw: 0.72, legW: 7.6, armW: 8.2 },
+  // Proporsional (bos 2026-12-27 "karakter kurang proporsional"): kepala
+  // ~34% tinggi (bukan 40%), torso 28% selebar bahu nyata, kaki 37% lebih
+  // tebal, tangan gantung berhenti di paha atas (bukan lutut). ~2.9 HH.
+  prop: { a: 128, torso: 0.82, legs: 1.08, tw: 0.94, legW: 9.6, armW: 9.6 },
 };
 
 /** posed arm in 600x1000 design space, drawn as part of the body (never by
@@ -465,7 +469,7 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   const chin = torsoBot - Bd.torso * HH, hc = chin - H.b, crown = hc - H.b, hipY = torsoBot - 0.12 * HH;
   const thick = thickAngle(light), ow = 6.5 * u * (opts.owScale ?? 1);
   const legCol = mix(o.pants, INK, 0.35), armCol = mix(o.jacket, INK, 0.22), footCol = o.boots;
-  const legW = 7.6 * u, footW = 8.5 * u;
+  const legW = Bd.legW * u, footW = (Bd.legW + 1.4) * u;
   // ---- legs + feet (not rotated) ----
   p.rot = null;
   if (mode === "sit") {
@@ -541,7 +545,7 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
     } else if (armR) arms.push({ pts: [sh(1), armR.elbow, armR.hand], front: !!armR.front, handCol: armR.handCol });
     else arms.push({ pts: hang(1, sw), front: false });
   }
-  const drawArm = (a: Arm) => { p.stroke(curve(a.pts[0], a.pts[1], a.pts[2]), 8.2 * u, INK); p.stroke(curve(a.pts[0], a.pts[1], a.pts[2]), 5.6 * u, armCol); p.dot(a.pts[2][0], a.pts[2][1], 7 * u, INK); p.dot(a.pts[2][0], a.pts[2][1], 5.4 * u, a.handCol ?? skin); };
+  const drawArm = (a: Arm) => { p.stroke(curve(a.pts[0], a.pts[1], a.pts[2]), Bd.armW * u, INK); p.stroke(curve(a.pts[0], a.pts[1], a.pts[2]), (Bd.armW - 2.6) * u, armCol); p.dot(a.pts[2][0], a.pts[2][1], (Bd.armW - 1.2) * u, INK); p.dot(a.pts[2][0], a.pts[2][1], (Bd.armW - 2.8) * u, a.handCol ?? skin); };
   // behind the body: rifle, sword, arms
   if (rifle) {
     p.band([R0, R1], "#7a4b2a", 5 * u, 1.5 * u, "round");
