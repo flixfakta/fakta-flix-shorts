@@ -1,0 +1,24 @@
+{
+ "vo_seconds": 77.73,
+ "last_word_end": 77.62,
+ "tail_terima_kasih": false,
+ "sent_start_frames": [
+  0,
+  98,
+  230,
+  344,
+  581,
+  780,
+  1001,
+  1159,
+  1259,
+  1379,
+  1502,
+  1650,
+  1782,
+  1915,
+  2168,
+  2273
+ ],
+ "total_frames": 2368
+}

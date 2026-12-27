@@ -1,0 +1,24 @@
+{
+  "dependencies": {
+    "@react-three/fiber": "^9.8.2",
+    "@remotion/cli": "4.0.548",
+    "@remotion/three": "4.0.548",
+    "postprocessing": "^6.39.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.548",
+    "three": "^0.187.0"
+  },
+  "description": "Satir dana desa episode 1 in the new cartoon-3d-short kit (bos, 2026-12-24)",
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "@types/three": "^0.187.0",
+    "typescript": "^5.0.0"
+  },
+  "name": "satir1-kit-baru",
+  "private": true,
+  "scripts": {
+    "still1": "node scripts/stills.mjs SatirDanaDesa:30:out/still-01-hook.jpg"
+  },
+  "version": "1.0.0"
+}
