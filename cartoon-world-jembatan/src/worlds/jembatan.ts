@@ -236,7 +236,7 @@ export function makeJembatan(_a: WAssets): World {
   });
   const sign = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 1.35),
     new THREE.MeshStandardMaterial({ map: signTex, roughness: 0.7 }));
-  sign.position.set(2.2, DECK_Y + 0.52, 1.83); bridge.add(sign);
+  sign.position.set(4.6, DECK_Y + 0.52, 1.83); bridge.add(sign);
   // mouth stairs down to the crowd bank
   for (let i = 0; i < 4; i++) bridge.add(box(1.1, 0.34, 3.2, concrete, 12.4 + i * 0.95, DECK_Y - 0.35 - i * 0.42, 0));
   // dirt path from mouth toward foreground
@@ -294,7 +294,7 @@ export function makeJembatan(_a: WAssets): World {
   // ---------- rice fields (left far bank) ----------
   const sawahCols = ["#b9c94e", "#a3bd42", "#cdd45e"];
   [[-17.5, -12.5, 8.5, 5.5, 0.22], [-13.5, -8.5, 6.5, 4.2, 0.3], [-21, -18, 9, 6, 0.15]].forEach(([x, z, w, d, r], i) => {
-    const f = new THREE.Group(); f.position.set(x, gy(x, z) + 0.14, z); f.rotation.y = r;
+    const f = new THREE.Group(); f.position.set(x, gy(x, z) + 0.85, z); f.rotation.y = r;
     const bed = box(w, 0.22, d, std(sawahCols[i % 3], 1), 0, 0, 0); f.add(bed);
     for (let k = 0; k < 7; k++) f.add(box(w * 0.96, 0.1, 0.16, std("#7d9c3a", 1), 0, 0.14, -d / 2 + (k + 0.5) * (d / 7)));
     f.add(box(w + 0.4, 0.3, 0.35, std("#8a6b42", 1), 0, 0.05, d / 2));
@@ -368,6 +368,12 @@ export function makeJembatan(_a: WAssets): World {
     sack.scale.set(1, 0.78, 0.85); sack.position.set(9.6 + i * 0.55, gy(10, 0.4) + 0.3 + (i === 2 ? 0.5 : 0), 0.2 + (i % 2) * 0.4);
     sack.castShadow = sack.receiveShadow = true; root.add(sack);
   }
+  for (let i = 0; i < 7; i++) {
+    const st = new THREE.Mesh(new THREE.CylinderGeometry(0.42 + hash(i, 81) * 0.2, 0.5, 0.16, 9), std("#9a9184", 0.95, { flatShading: true }));
+    const sx = 6.8 - i * 0.55, sz = 13.5 - i * 1.15;
+    st.position.set(sx, gy(sx, sz) + 0.62, sz); st.castShadow = st.receiveShadow = true; root.add(st);
+  }
+  bush(11.5, 13, 1.5, 59); bush(-8.5, 14.5, 1.6, 60);
   const fogCards = [makeFogCard(90, 9, "#e4f0e8", 0.16, 2.2), makeFogCard(130, 14, "#d8ecf4", 0.2, 5.1)];
   fogCards[0].position.set(-4, 5, -34); fogCards[1].position.set(4, 8, -52);
   fogCards.forEach((f) => root.add(f));
@@ -385,7 +391,7 @@ export function makeJembatan(_a: WAssets): World {
     return m;
   };
   const galihTex = personTex("galih", { shirt: "#f7f3ea", pants: "#26355e", headband: true, saw: true, look: -0.75, expr: "focus" });
-  const galih = card(galihTex, 2.9, GALIH.x, GALIH.y, GALIH.z, 0.42);
+  const galih = card(galihTex, 3.15, GALIH.x, GALIH.y, GALIH.z, 0.42);
   const crowd: [PersonOpts, number, number, number][] = [
     [{ shirt: "#3f7d5a", pants: "#4a3a2c", caping: true, look: -0.8, expr: "wow" }, 7.0, 4.6, 1.78],
     [{ shirt: "#b04a3a", pants: "#333a44", look: -0.7, expr: "wow" }, 8.0, 6.0, 1.85],
@@ -398,18 +404,18 @@ export function makeJembatan(_a: WAssets): World {
     [{ shirt: "#e0d6c2", pants: "#54432e", caping: true, look: -0.7 }, 11.9, 5.6, 1.74],
   ];
   const crowdMeshes = crowd.map(([o, x, z, h], i) =>
-    card(personTex("warga" + i, o), h, x, Math.max(0.55, gy(x, z) + 0.55), z, 0.55 + (i % 3) * 0.14));
+    card(personTex("warga" + i, o), h * 1.18, x - 1.3, Math.max(0.55, gy(x, z) + 0.55), z, 0.55 + (i % 3) * 0.14));
 
   return {
     root, fog, exposure: 1.06, bloom: { intensity: 0.32, threshold: 0.88, radius: 0.55 },
     update(t, cam) {
       const k = smoother(Math.min(1, t / 6));
       cam.fov = lerp(60, 57, k); cam.near = 0.15; cam.far = 500; cam.updateProjectionMatrix();
-      cam.position.set(lerp(2.2, 2.8, k), lerp(10.5, 10.0, k), lerp(21.5, 20.4, k));
-      cam.lookAt(lerp(0.8, 1.1, k), 1.0, -4.5);
+      cam.position.set(lerp(4.6, 5.2, k), lerp(10.2, 9.7, k), lerp(21.5, 20.4, k));
+      cam.lookAt(lerp(2.2, 2.5, k), 1.0, -4.5);
       cam.rotateZ(0.008);
       rippleTex.offset.y = -t * 0.045;
-      galih.position.y = GALIH.y + 2.9 / 2 + 0.035 * Math.sin(t * 2.1);
+      galih.position.y = GALIH.y + 3.15 / 2 + 0.035 * Math.sin(t * 2.1);
       galih.rotation.z = 0.02 * Math.sin(t * 2.1);
       crowdMeshes.forEach((m, i) => { m.rotation.z = 0.014 * Math.sin(t * 1.7 + i * 1.3); });
       fogCards.forEach((f) => ((f.material as THREE.ShaderMaterial).uniforms.uTime.value = t));
