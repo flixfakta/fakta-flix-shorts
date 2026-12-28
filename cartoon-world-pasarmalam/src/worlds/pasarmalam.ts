@@ -14,7 +14,7 @@ const GALIH = V(2.35, 0, 4.6);
 
 type PersonOpts = {
   shirt: string; pants: string; skin?: string; hair?: string;
-  hijab?: string; caping?: boolean; headband?: boolean; point?: boolean;
+  hijab?: string; caping?: boolean; headband?: boolean; point?: boolean; stickman?: boolean;
   look?: number; expr?: "smile" | "wow" | "focus"; skirt?: boolean;
 };
 
@@ -36,6 +36,57 @@ function personTex(key: string, o: PersonOpts) {
       g.strokeStyle = ink; g.lineWidth = w + 15; g.stroke();
       g.strokeStyle = fill; g.lineWidth = w; g.stroke();
     };
+    if (o.stickman) {
+      // Benchmark stickman hero: round head, narrow capsule body, stick arms/legs.
+      // Galih markers simplified but readable: white headband, white buttoned shirt, dark-blue legs.
+      const look = o.look ?? -0.6, fx = look * 22;
+      // stick legs (dark blue = celana) + small shoes
+      limb([[272, 630], [262, 790], [256, 928]], o.pants, 17);
+      limb([[338, 630], [350, 790], [360, 928]], o.pants, 17);
+      ell(244, 950, 42, 18, "#2c211a", 10); ell(374, 950, 42, 18, "#2c211a", 10);
+      // far stick arm resting down
+      limb([[368, 408], [438, 540], [430, 668]], o.shirt, 21);
+      ell(430, 684, 23, 25, skin, 10);
+      // narrow capsule shirt body, rounded bottom like benchmark coat
+      g.beginPath();
+      g.moveTo(238, 352); g.lineTo(372, 352);
+      g.quadraticCurveTo(392, 352, 390, 470); g.lineTo(382, 596);
+      g.quadraticCurveTo(380, 656, 305, 656); g.quadraticCurveTo(230, 656, 228, 596);
+      g.lineTo(220, 470); g.quadraticCurveTo(218, 352, 238, 352); g.closePath();
+      g.fillStyle = o.shirt; g.fill(); g.strokeStyle = ink; g.lineWidth = 15; g.stroke();
+      // collar + black buttons down the middle
+      shape([[272, 352], [338, 352], [305, 398]], "#e8e2d2", 9);
+      g.fillStyle = ink;
+      for (const y of [452, 526, 600]) { g.beginPath(); g.arc(305, y, 10, 0, Math.PI * 2); g.fill(); }
+      // near stick arm pointing left at the genset
+      limb([[242, 414], [140, 442], [66, 428]], o.shirt, 23);
+      ell(56, 426, 25, 23, skin, 10);
+      limb([[56, 426], [14, 418]], skin, 15);
+      // round head
+      ell(305, 218, 120, 120, skin, 15);
+      // black hair cap above the headband
+      g.beginPath(); g.ellipse(305, 168, 118, 74, 0, Math.PI * 1.04, Math.PI * 1.96);
+      g.quadraticCurveTo(305, 118, 190, 168); g.closePath();
+      g.fillStyle = hair; g.fill(); g.strokeStyle = ink; g.lineWidth = 11; g.stroke();
+      // white headband with oval + triangle marker
+      shape([[190, 168], [420, 168], [420, 216], [190, 216]], "#f7f3ea", 11);
+      ell(305, 192, 32, 17, "#ffffff", 7);
+      shape([[305, 181], [319, 203], [291, 203]], "#d8d2c4", 5);
+      // face: round surprised eyes, raised brows, blush, O mouth (benchmark expression)
+      const ey = 262;
+      for (const dx of [-44, 42]) {
+        ell(305 + fx + dx, ey, 21, 24, "#ffffff", 8);
+        ell(305 + fx + dx + look * 5, ey + 3, 9, 11, ink, 4);
+      }
+      g.strokeStyle = ink; g.lineWidth = 9;
+      g.beginPath(); g.moveTo(305 + fx - 66, ey - 42); g.lineTo(305 + fx - 26, ey - 52); g.stroke();
+      g.beginPath(); g.moveTo(305 + fx + 22, ey - 52); g.lineTo(305 + fx + 62, ey - 42); g.stroke();
+      g.fillStyle = "rgba(232,120,90,0.5)";
+      g.beginPath(); g.ellipse(305 + fx - 74, ey + 40, 22, 12, 0, 0, Math.PI * 2); g.fill();
+      g.beginPath(); g.ellipse(305 + fx + 72, ey + 40, 22, 12, 0, 0, Math.PI * 2); g.fill();
+      ell(305 + fx, ey + 58, 16, 20, "#7a3a2c", 8);
+      return;
+    }
     // legs / skirt
     if (o.skirt) {
       shape([[238, 600], [368, 600], [398, 920], [212, 920]], o.pants);
@@ -395,7 +446,7 @@ export function makePasarMalam(_a: WAssets): World {
     const blob = contactBlob(h * 0.74, 0.55); blob.position.set(x, y + 0.04, z); root.add(blob);
     return m;
   };
-  const galihTex = personTex("galih-pm", { shirt: "#f7f3ea", pants: "#26355e", headband: true, point: true, look: -0.8, expr: "wow" });
+  const galihTex = personTex("galih-pm-stick", { shirt: "#f7f3ea", pants: "#26355e", headband: true, point: true, stickman: true, look: -0.8, expr: "wow" });
   const GALIH_H = 5.1;
   const galih = card(galihTex, GALIH_H, GALIH.x, 0, GALIH.z, 0.34);
   const visitors: [PersonOpts, number, number, number][] = [
