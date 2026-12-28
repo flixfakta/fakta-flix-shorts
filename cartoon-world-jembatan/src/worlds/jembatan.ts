@@ -167,7 +167,7 @@ export function makeJembatan(_a: WAssets): World {
   { const p = terrGeo.attributes.position;
     for (let i = 0; i < p.count; i++) p.setY(i, groundH(p.getX(i), p.getZ(i) - 8));
     terrGeo.computeVertexNormals(); }
-  const terrain = new THREE.Mesh(terrGeo, new THREE.MeshStandardMaterial({ map: grassTex, roughness: 1 }));
+  const terrain = new THREE.Mesh(terrGeo, new THREE.MeshStandardMaterial({ map: grassTex, color: "#b9c48e", roughness: 1 }));
   terrain.position.z = -8; terrain.receiveShadow = true; root.add(terrain);
   const gy = (x: number, z: number) => groundH(x, z);
 
@@ -293,7 +293,7 @@ export function makeJembatan(_a: WAssets): World {
 
   // ---------- rice fields (left far bank) ----------
   const sawahCols = ["#b9c94e", "#a3bd42", "#cdd45e"];
-  [[-17.5, -12.5, 8.5, 5.5, 0.22], [-13.5, -8.5, 6.5, 4.2, 0.3], [-21, -18, 9, 6, 0.15]].forEach(([x, z, w, d, r], i) => {
+  [[-16.5, -14.5, 8, 5, 0.22], [-9.5, -20.5, 7, 4.5, 0.18], [-21, -19, 9, 6, 0.15]].forEach(([x, z, w, d, r], i) => {
     const f = new THREE.Group(); f.position.set(x, gy(x, z) + 0.85, z); f.rotation.y = r;
     const bed = box(w, 0.22, d, std(sawahCols[i % 3], 1), 0, 0, 0); f.add(bed);
     for (let k = 0; k < 7; k++) f.add(box(w * 0.96, 0.1, 0.16, std("#7d9c3a", 1), 0, 0.14, -d / 2 + (k + 0.5) * (d / 7)));
@@ -369,11 +369,11 @@ export function makeJembatan(_a: WAssets): World {
     sack.castShadow = sack.receiveShadow = true; root.add(sack);
   }
   for (let i = 0; i < 7; i++) {
-    const st = new THREE.Mesh(new THREE.CylinderGeometry(0.42 + hash(i, 81) * 0.2, 0.5, 0.16, 9), std("#9a9184", 0.95, { flatShading: true }));
+    const st = new THREE.Mesh(new THREE.CylinderGeometry(0.27 + hash(i, 81) * 0.13, 0.33, 0.13, 9), std("#9a9184", 0.95, { flatShading: true }));
     const sx = 6.8 - i * 0.55, sz = 13.5 - i * 1.15;
     st.position.set(sx, gy(sx, sz) + 0.62, sz); st.castShadow = st.receiveShadow = true; root.add(st);
   }
-  bush(11.5, 13, 1.5, 59); bush(-8.5, 14.5, 1.6, 60);
+  bush(12, 14.5, 1.6, 59); bush(-4.5, 15.5, 1.5, 60);
   const fogCards = [makeFogCard(90, 9, "#e4f0e8", 0.16, 2.2), makeFogCard(130, 14, "#d8ecf4", 0.2, 5.1)];
   fogCards[0].position.set(-4, 5, -34); fogCards[1].position.set(4, 8, -52);
   fogCards.forEach((f) => root.add(f));
@@ -404,7 +404,7 @@ export function makeJembatan(_a: WAssets): World {
     [{ shirt: "#e0d6c2", pants: "#54432e", caping: true, look: -0.7 }, 11.9, 5.6, 1.74],
   ];
   const crowdMeshes = crowd.map(([o, x, z, h], i) =>
-    card(personTex("warga" + i, o), h * 1.18, x - 1.3, Math.max(0.55, gy(x, z) + 0.55), z, 0.55 + (i % 3) * 0.14));
+    card(personTex("warga" + i, o), h * 1.34, x - 2.1, Math.max(0.55, gy(x, z) + 0.55), z + 0.8, 0.55 + (i % 3) * 0.14));
 
   return {
     root, fog, exposure: 1.06, bloom: { intensity: 0.32, threshold: 0.88, radius: 0.55 },
