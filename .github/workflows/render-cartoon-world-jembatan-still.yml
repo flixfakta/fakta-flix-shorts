@@ -1,0 +1,47 @@
+name: Render Cartoon World Jembatan Still
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  still:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: cartoon-world-jembatan
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: cartoon-world-jembatan/package-lock.json
+      - name: Install Chrome system libraries
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libnss3 libdbus-1-3 libatk1.0-0 libatk-bridge2.0-0 libcups2t64 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64 libpango-1.0-0 libcairo2
+      - name: Install dependencies
+        working-directory: cartoon-world-jembatan
+        run: npm ci --no-audit --no-fund
+      - name: Typecheck
+        working-directory: cartoon-world-jembatan
+        run: npx tsc --noEmit
+      - name: Ensure Remotion browser
+        working-directory: cartoon-world-jembatan
+        run: npx remotion browser ensure
+      - name: Render jembatan still t=2s 720x1280
+        working-directory: cartoon-world-jembatan
+        run: |
+          mkdir -p out
+          echo '{"times":[2]}' > /tmp/props.json
+          time npx remotion render src/index.ts jembatan-stills out/jembatan --sequence --image-format=jpeg --props=/tmp/props.json --gl=swangle --timeout=180000
+          ls -lh out/jembatan/
+          cp out/jembatan/element-0.jpeg out/cartoon-world-jembatan-2s.jpg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cartoon-world-jembatan-2s
+          path: cartoon-world-jembatan/out/cartoon-world-jembatan-2s.jpg
+          if-no-files-found: error
