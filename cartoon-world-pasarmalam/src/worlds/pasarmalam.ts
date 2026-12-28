@@ -24,8 +24,8 @@ const WARM = "#ffb02e", RED = "#ff3b4f", CYAN = "#21e4ff", LIME = "#7dff4a", MAG
 
 export function makePasarMalam(a: WAssets): World {
   const root = new THREE.Group();
-  const fog = new THREE.Fog("#141a33", 10, 70);
-  root.add(makeSky({ bot: "#2c2a52", mid: "#141a33", top: "#05070f" }));
+  const fog = new THREE.Fog("#10142c", 9, 62);
+  root.add(makeSky({ bot: "#1b1e42", mid: "#10142c", top: "#04060e" }));
 
   const hemi = new THREE.HemisphereLight("#5468b8", "#241a14", 0.85);
   const moon = new THREE.DirectionalLight("#93a8ff", 0.65);
@@ -86,10 +86,10 @@ export function makePasarMalam(a: WAssets): World {
     p.position.set(x, y, z); p.rotation.y = ry; p.layers.set(NOINK); p.renderOrder = 6; root.add(p);
     plight(col, 4.5, 7, x + Math.sin(ry) * 0.7, y - 0.3, z + Math.cos(ry) * 0.7);
   };
-  sign(-2.55, 2.55, -3.2, Math.PI / 2, RED, 0);
-  sign(2.75, 2.55, -4.4, -Math.PI / 2, CYAN, 1);
-  sign(-2.75, 2.55, -6.8, Math.PI / 2, WARM, 2);
-  sign(2.95, 2.55, -8.2, -Math.PI / 2, LIME, 0);
+  sign(-2.1, 2.55, -3.2, Math.PI / 2, RED, 0);
+  sign(2.2, 2.55, -4.4, -Math.PI / 2, CYAN, 1);
+  sign(-2.2, 2.55, -6.8, Math.PI / 2, WARM, 2);
+  sign(2.35, 2.55, -8.2, -Math.PI / 2, LIME, 0);
 
   const cableMat = new THREE.MeshStandardMaterial({ color: "#0c0c12", roughness: 0.7 });
   const bulbCols = [WARM, RED, CYAN, LIME, MAGENTA];
@@ -110,7 +110,7 @@ export function makePasarMalam(a: WAssets): World {
   }
 
   put(placeReal(a, "genset", 1.25), 1.25, -0.7, -0.5);
-  put(placeReal(a, "panel", 1.15), 2.25, -1.9, -0.35);
+  put(placeReal(a, "panel", 1.15), 1.95, -1.55, -0.35);
   put(placeReal(a, "panelB", 1), 3.0, -3.1, -0.5);
   put(placeReal(a, "cableCoil", 1), 0.55, -1.7, 0.4);
   put(placeReal(a, "jerrycan", 1), 1.85, -0.25, 0.7);
@@ -133,7 +133,7 @@ export function makePasarMalam(a: WAssets): World {
   for (let i = 0; i < 3; i++) {
     const ind = new THREE.Mesh(new THREE.SphereGeometry(0.035, 10, 8),
       new THREE.MeshBasicMaterial({ color: new THREE.Color(i === 1 ? RED : LIME).multiplyScalar(2.4), fog: false }));
-    ind.position.set(2.02 + i * 0.14, 1.18, -1.62); ind.layers.set(NOINK); root.add(ind);
+    ind.position.set(1.74 + i * 0.14, 1.18, -1.28); ind.layers.set(NOINK); root.add(ind);
   }
 
   const cluster = (x: number, z: number, seed: number) => {
@@ -192,8 +192,8 @@ export function makePasarMalam(a: WAssets): World {
       RIM.uTopTint.value.set(0.95, 0.8, 0.6); RIM.uBotTint.value.set(0.4, 0.4, 0.55);
 
       const k = smoother(Math.min(1, t / 6));
-      cam.fov = lerp(47, 43, k); cam.near = 0.12; cam.far = 400; cam.updateProjectionMatrix();
-      cam.position.set(lerp(0.55, 0.15, k), lerp(1.62, 1.42, k), lerp(5.6, 4.5, k));
+      cam.fov = lerp(50, 46, k); cam.near = 0.12; cam.far = 400; cam.updateProjectionMatrix();
+      cam.position.set(lerp(0.45, 0.1, k), lerp(1.7, 1.5, k), lerp(6.3, 5.3, k));
       tmp.set(lerp(0.1, -0.15, k), lerp(1.5, 1.38, k), -1.2);
       cam.lookAt(tmp);
       cam.rotateZ(lerp(-0.02, 0.008, k));
