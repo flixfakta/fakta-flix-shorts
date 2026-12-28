@@ -43,7 +43,7 @@ jobs:
         run: |
           mkdir -p out
           printf '{\"post\":{\"dpr\":0.66}}' > /tmp/props.json
-          time npx remotion render src/index.ts pasarmalam out/shot.mp4 --codec=h264 --crf=18 --muted --frames=$(( ${{ matrix.shard }} * 100 ))-$(( ${{ matrix.shard }} == 20 ? 2012 : ${{ matrix.shard }} * 100 + 99 )) --props=/tmp/props.json --gl=swangle --timeout=900000 --concurrency=4 --every-nth-frame=2
+          time npx remotion render src/index.ts pasarmalam out/shot.mp4 --codec=h264 --crf=18 --muted --frames=$(( ${{ matrix.shard }} * 100 ))-$(( ${{ matrix.shard }} == 20 ? 2012 : ${{ matrix.shard }} * 100 + 99 )) --props=/tmp/props.json --gl=swangle --timeout=900000 --concurrency=1 --every-nth-frame=2
           ls -lh out/shot.mp4
       - uses: actions/upload-artifact@v4
         with:
