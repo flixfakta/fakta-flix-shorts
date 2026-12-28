@@ -24,11 +24,11 @@ const WARM = "#ffb02e", RED = "#ff3b4f", CYAN = "#21e4ff", LIME = "#7dff4a", MAG
 
 export function makePasarMalam(a: WAssets): World {
   const root = new THREE.Group();
-  const fog = new THREE.Fog("#10142c", 9, 62);
-  root.add(makeSky({ bot: "#1b1e42", mid: "#10142c", top: "#04060e" }));
+  const fog = new THREE.Fog("#14102c", 10, 70);
+  root.add(makeSky({ bot: "#2a1745", mid: "#0d0a24", top: "#020308" }));
 
-  const hemi = new THREE.HemisphereLight("#5468b8", "#241a14", 0.85);
-  const moon = new THREE.DirectionalLight("#93a8ff", 0.65);
+  const hemi = new THREE.HemisphereLight("#3d4a8a", "#1c130e", 0.55);
+  const moon = new THREE.DirectionalLight("#7d92e8", 0.45);
   moon.position.set(-10, 26, 8); moon.castShadow = true; moon.shadow.mapSize.set(2048, 2048);
   Object.assign(moon.shadow.camera, { left: -18, right: 18, top: 18, bottom: -18, near: 1, far: 80 });
   moon.shadow.bias = -0.0005;
@@ -54,20 +54,20 @@ export function makePasarMalam(a: WAssets): World {
 
   const put = (g: THREE.Object3D, x: number, z: number, ry = 0, y = 0) => { g.position.set(x, y, z); g.rotation.y = ry; root.add(g); return g; };
 
-  put(placeReal(a, "ferris", 1), 0.5, -27, 0.15);
+  put(placeReal(a, "ferris", 1.18), 0.4, -23, 0.15);
   put(placeReal(a, "palm", 1), -7.5, -18, 0.6); put(placeReal(a, "palm", 0.85), 8, -15, -0.8);
   put(placeReal(a, "palm", 1.1), -9, -26, 1.2); put(placeReal(a, "palm", 0.9), 9.5, -24, 2.1);
   put(placeReal(a, "gazebo", 1), -5.6, -13.5, 0.5);
 
   const stallRows: [string, number, number, number][] = [
-    ["stall", -3.4, -3.2, Math.PI / 2], ["stallB", 3.6, -4.4, -Math.PI / 2],
-    ["stallB", -3.6, -6.8, Math.PI / 2], ["stall", 3.8, -8.2, -Math.PI / 2],
-    ["stall", -3.8, -10.6, Math.PI / 2], ["stallB", 4.0, -12.2, -Math.PI / 2],
-    ["stallB", -4.0, -14.6, Math.PI / 2], ["stall", 4.2, -16.4, -Math.PI / 2],
+    ["stall", -2.75, -3.0, Math.PI / 2 - 0.45], ["stallB", 2.95, -4.2, -Math.PI / 2 + 0.45],
+    ["stallB", -2.95, -6.4, Math.PI / 2 - 0.4], ["stall", 3.1, -8.0, -Math.PI / 2 + 0.4],
+    ["stall", -3.15, -10.2, Math.PI / 2 - 0.35], ["stallB", 3.3, -12.0, -Math.PI / 2 + 0.35],
+    ["stallB", -3.35, -14.2, Math.PI / 2 - 0.3], ["stall", 3.5, -16.2, -Math.PI / 2 + 0.3],
   ];
   stallRows.forEach(([k, x, z, ry], i) => put(placeReal(a, k, 0.94 + hash(i, 7) * 0.14), x, z, ry + (hash(i, 8) - 0.5) * 0.12));
-  put(placeReal(a, "coffeeCart", 1), -2.9, -5.2, Math.PI / 2 + 0.15);
-  put(placeReal(a, "cart", 1), 3.1, -6.6, -Math.PI / 2 - 0.1);
+  put(placeReal(a, "coffeeCart", 1), -2.35, -5.0, Math.PI / 2 - 0.3);
+  put(placeReal(a, "cart", 1), 2.55, -6.4, -Math.PI / 2 + 0.3);
 
   const signMats: THREE.MeshBasicMaterial[] = [];
   const sign = (x: number, y: number, z: number, ry: number, col: string, shape: number) => {
@@ -82,14 +82,16 @@ export function makePasarMalam(a: WAssets): World {
     });
     const m = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false });
     m.color.setScalar(1.9); signMats.push(m);
-    const p = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 0.64), m);
+    const p = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 0.72), m);
     p.position.set(x, y, z); p.rotation.y = ry; p.layers.set(NOINK); p.renderOrder = 6; root.add(p);
     plight(col, 4.5, 7, x + Math.sin(ry) * 0.7, y - 0.3, z + Math.cos(ry) * 0.7);
   };
-  sign(-2.1, 2.55, -3.2, Math.PI / 2, RED, 0);
-  sign(2.2, 2.55, -4.4, -Math.PI / 2, CYAN, 1);
-  sign(-2.2, 2.55, -6.8, Math.PI / 2, WARM, 2);
-  sign(2.35, 2.55, -8.2, -Math.PI / 2, LIME, 0);
+  sign(-1.75, 2.5, -2.9, 0.5, RED, 0);
+  sign(1.9, 2.5, -4.1, -0.5, CYAN, 1);
+  sign(-1.95, 2.5, -6.3, 0.45, WARM, 2);
+  sign(2.05, 2.5, -7.9, -0.45, LIME, 0);
+  plight(WARM, 9, 8, -2.0, 2.0, -3.2); plight("#ffd9a0", 9, 8, 2.1, 2.0, -4.4);
+  plight(WARM, 7, 8, -2.2, 2.0, -6.6); plight("#ffd9a0", 7, 8, 2.3, 2.0, -8.2);
 
   const cableMat = new THREE.MeshStandardMaterial({ color: "#0c0c12", roughness: 0.7 });
   const bulbCols = [WARM, RED, CYAN, LIME, MAGENTA];
@@ -103,15 +105,16 @@ export function makePasarMalam(a: WAssets): World {
     for (let i = 0; i < n; i++) {
       const p = curve.getPointAt((i + 0.5) / n);
       const isDark = z === -1.6 && i === n - 2;
-      const b = new THREE.Mesh(new THREE.SphereGeometry(0.075, 14, 10), isDark ? darkBulbMat : bulbMats[i % bulbMats.length]);
+      const b = new THREE.Mesh(new THREE.SphereGeometry(isDark ? 0.17 : 0.085, 16, 12), isDark ? darkBulbMat : bulbMats[i % bulbMats.length]);
       b.position.copy(p).add(V(0, -0.13, 0)); b.layers.set(NOINK); root.add(b);
       if (!isDark && z >= -4.6 && i % 3 === 0) { const h = makeHalo(bulbCols[i % bulbCols.length], 0.85, 0.5); h.position.copy(b.position); root.add(h); }
+      if (isDark) { const ring = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.022, 8, 32), new THREE.MeshBasicMaterial({ color: new THREE.Color(RED).multiplyScalar(1.8), fog: false })); ring.position.copy(b.position); ring.layers.set(NOINK); root.add(ring); }
     }
   }
 
-  put(placeReal(a, "genset", 1.25), 1.25, -0.7, -0.5);
-  put(placeReal(a, "panel", 1.15), 1.95, -1.55, -0.35);
-  put(placeReal(a, "panelB", 1), 3.0, -3.1, -0.5);
+  put(placeReal(a, "genset", 1.3), 1.05, -0.7, -0.45);
+  put(placeReal(a, "panel", 1.25), 1.6, -1.9, -0.25);
+  put(placeReal(a, "panelB", 1.05), 2.35, -3.3, -0.4);
   put(placeReal(a, "cableCoil", 1), 0.55, -1.7, 0.4);
   put(placeReal(a, "jerrycan", 1), 1.85, -0.25, 0.7);
   const thickCable = (pts: THREE.Vector3[], r: number, col: string) => {
@@ -133,7 +136,7 @@ export function makePasarMalam(a: WAssets): World {
   for (let i = 0; i < 3; i++) {
     const ind = new THREE.Mesh(new THREE.SphereGeometry(0.035, 10, 8),
       new THREE.MeshBasicMaterial({ color: new THREE.Color(i === 1 ? RED : LIME).multiplyScalar(2.4), fog: false }));
-    ind.position.set(1.74 + i * 0.14, 1.18, -1.28); ind.layers.set(NOINK); root.add(ind);
+    ind.position.set(1.42 + i * 0.15, 1.28, -1.6); ind.layers.set(NOINK); root.add(ind);
   }
 
   const cluster = (x: number, z: number, seed: number) => {
@@ -143,7 +146,7 @@ export function makePasarMalam(a: WAssets): World {
     put(placeReal(a, "cardboard", 1.3), x + 0.3, z - 0.55, hash(seed, 4) * 3);
     put(placeReal(a, "trashbag", 1), x - 0.75, z - 0.4, hash(seed, 5) * 6);
   };
-  cluster(-2.7, -1.6, 11); cluster(2.9, -5.6, 23); cluster(-3.0, -8.9, 37);
+  cluster(-2.2, -1.7, 11); cluster(2.35, -5.6, 23); cluster(-2.45, -8.9, 37); cluster(0.9, -11.5, 51); cluster(-1.1, -13.8, 67);
   put(placeReal(a, "barrel", 1), -2.2, -4.6, 0.4); put(placeReal(a, "barrel", 0.95), 2.5, -7.4, 1.2);
   put(placeReal(a, "propane", 1), -2.35, -5.9, 0.3); put(placeReal(a, "propane", 1), 2.7, -6.1, 1.9);
   for (let i = 0; i < 4; i++) put(placeReal(a, "chair", 1), -1.9 + (i % 2) * 0.75, -6.4 - Math.floor(i / 2) * 0.8, 2.6 + hash(i, 9) * 0.7);
@@ -151,7 +154,7 @@ export function makePasarMalam(a: WAssets): World {
   put(placeReal(a, "cone", 1), -1.5, -2.2, 0.3); put(placeReal(a, "cone", 1), 1.9, -3.6, 1.1);
   put(placeReal(a, "motorcycle", 1), -2.6, 0.9, 2.5);
   put(placeReal(a, "flag", 1), -3.1, -2.4, 0.2); put(placeReal(a, "flag", 0.9), 3.3, -3.4, -0.3);
-  put(placeReal(a, "lantern", 1), -2.45, -3.9, 0.5, 1.55); put(placeReal(a, "lantern", 1), 2.6, -5.1, 1.2, 1.55);
+  put(placeReal(a, "lantern", 1.15), -1.95, -3.9, 0.5, 1.55); put(placeReal(a, "lantern", 1.15), 2.1, -5.1, 1.2, 1.55); put(placeReal(a, "lantern", 1), -2.1, -7.6, 0.9, 1.55); put(placeReal(a, "lantern", 1), 2.2, -9.4, 0.2, 1.55);
 
   put(placeReal(a, "streetLamp", 1), -3.3, -9.8, Math.PI / 2);
   plight("#ffd9a0", 7, 10, -3.0, 3.6, -9.8);
@@ -162,20 +165,20 @@ export function makePasarMalam(a: WAssets): World {
   put(placeReal(a, "cagedLight", 1), -2.5, -6.8, 0.4, 2.2);
   put(placeReal(a, "hangLamp", 0.8), 2.7, -8.2, 0, 1.7);
 
-  put(placeReal(a, "crate", 1.5), -1.85, 2.3, 0.5);
+  put(placeReal(a, "crate", 1.9), -1.7, 2.6, 0.5); put(placeReal(a, "cone", 1.25), 1.75, 2.2, 0.8); put(placeReal(a, "flag", 1.15), -2.05, 1.2, 0.35);
   put(placeReal(a, "trashbag", 1.2), -2.3, 1.7, 1.1);
   const fgBulb = new THREE.Mesh(new THREE.SphereGeometry(0.09, 14, 10), bulbMats[0]);
-  fgBulb.position.set(1.55, 2.9, 1.9); fgBulb.layers.set(NOINK); root.add(fgBulb);
+  fgBulb.position.set(1.45, 2.75, 2.1); fgBulb.layers.set(NOINK); root.add(fgBulb);
   const fgHalo = makeHalo(WARM, 1.1, 0.55); fgHalo.position.copy(fgBulb.position); root.add(fgHalo);
-  thickCable([V(1.55, 4.4, 1.9), V(1.55, 3.0, 1.9)], 0.014, "#0c0c12");
+  thickCable([V(1.45, 4.4, 2.1), V(1.45, 2.85, 2.1)], 0.014, "#0c0c12");
 
   const smoke = new Particles({ count: 70, box: [V(-3.1, 1.2, -5.5), V(-2.6, 4.2, -4.9)], vel: [0.1, 0.5, 0.04], jit: [0.08, 0.14, 0.05], size: 0.42, sizeJit: 0.35,
     color: "#b8b0c8", opacity: 0.05, mode: "dot", wobble: 0.35, additive: false, seed: 91, yFade: 1, grow: 1.5 });
   const dust = new Particles({ count: 700, box: [V(-4, 0.2, -13), V(4, 4.5, 2)], vel: [0.05, -0.03, 0.02], jit: [0.05, 0.04, 0.05], size: 0.016, sizeJit: 0.4,
     color: "#ffd9a0", opacity: 0.5, mode: "speck", flicker: 0.6, additive: true, seed: 93, near: 1.2 });
   root.add(smoke.mesh, dust.mesh);
-  const fogCards = [makeFogCard(18, 6, "#4a3f7a", 0.3, 2.3), makeFogCard(24, 10, "#33406e", 0.36, 5.1), makeFogCard(30, 14, "#3f2f66", 0.42, 8.7)];
-  fogCards[0].position.set(0, 3, -13); fogCards[1].position.set(0, 4.5, -20); fogCards[2].position.set(0, 6, -30);
+  const fogCards = [makeFogCard(16, 3, "#2c2450", 0.16, 2.3), makeFogCard(22, 4.5, "#241d44", 0.2, 5.1), makeFogCard(28, 6, "#2a1e4a", 0.24, 8.7)];
+  fogCards[0].position.set(0, 1.6, -13); fogCards[1].position.set(0, 2.2, -20); fogCards[2].position.set(0, 2.8, -30);
   fogCards.forEach((f) => root.add(f));
 
   const hero = new HeroRig(root, 1.4, 0.5);
@@ -192,9 +195,9 @@ export function makePasarMalam(a: WAssets): World {
       RIM.uTopTint.value.set(0.95, 0.8, 0.6); RIM.uBotTint.value.set(0.4, 0.4, 0.55);
 
       const k = smoother(Math.min(1, t / 6));
-      cam.fov = lerp(50, 46, k); cam.near = 0.12; cam.far = 400; cam.updateProjectionMatrix();
-      cam.position.set(lerp(0.45, 0.1, k), lerp(1.7, 1.5, k), lerp(6.3, 5.3, k));
-      tmp.set(lerp(0.1, -0.15, k), lerp(1.5, 1.38, k), -1.2);
+      cam.fov = lerp(52, 48, k); cam.near = 0.12; cam.far = 400; cam.updateProjectionMatrix();
+      cam.position.set(lerp(0.35, 0.05, k), lerp(1.55, 1.42, k), lerp(5.7, 4.9, k));
+      tmp.set(lerp(0.05, -0.1, k), lerp(1.55, 1.45, k), -1.4);
       cam.lookAt(tmp);
       cam.rotateZ(lerp(-0.02, 0.008, k));
 
