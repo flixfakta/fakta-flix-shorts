@@ -43,7 +43,7 @@ export function makePasarMalam(a: WAssets): World {
 
   a.tex.asphaltDiff.repeat.set(4, 12); a.tex.asphaltNor.repeat.set(4, 12);
   const wet = new WetGround([11, 44], a.tex.asphaltDiff, a.tex.asphaltNor, 1024);
-  wet.mesh.position.set(0, 0, -14); wet.uni.uPuddle.value = 0.55; wet.uni.uPuddleScale.value = 0.3; wet.uni.uDark.value = 0.4;
+  wet.mesh.position.set(0, 0, -14); wet.uni.uPuddle.value = 0.68; wet.uni.uPuddleScale.value = 0.3; wet.uni.uDark.value = 0.4;
   root.add(wet.mesh);
   a.tex.mudDiff.repeat.set(6, 16); a.tex.mudNor.repeat.set(6, 16);
   const mudMat = new THREE.MeshStandardMaterial({ map: a.tex.mudDiff, normalMap: a.tex.mudNor, color: "#7a6a58", roughness: 0.55 });
@@ -54,7 +54,7 @@ export function makePasarMalam(a: WAssets): World {
 
   const put = (g: THREE.Object3D, x: number, z: number, ry = 0, y = 0) => { g.position.set(x, y, z); g.rotation.y = ry; root.add(g); return g; };
 
-  put(placeReal(a, "ferris", 1.18), 0.4, -23, 0.15);
+  put(placeReal(a, "ferris", 1.18, { boost: 1.7 }), 0.4, -23, 0.15);
   put(placeReal(a, "palm", 1), -7.5, -18, 0.6); put(placeReal(a, "palm", 0.85), 8, -15, -0.8);
   put(placeReal(a, "palm", 1.1), -9, -26, 1.2); put(placeReal(a, "palm", 0.9), 9.5, -24, 2.1);
   put(placeReal(a, "gazebo", 1), -5.6, -13.5, 0.5);
@@ -111,6 +111,27 @@ export function makePasarMalam(a: WAssets): World {
       if (isDark) { const ring = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.022, 8, 32), new THREE.MeshBasicMaterial({ color: new THREE.Color(RED).multiplyScalar(1.8), fog: false })); ring.position.copy(b.position); ring.layers.set(NOINK); root.add(ring); }
     }
   }
+
+  // Ferris rim/cabin lights: readable wheel against night sky (practical bulbs on the rim)
+  plight(CYAN, 34, 34, 0.4, 8.6, -18.5); plight(MAGENTA, 26, 34, -3.5, 6.5, -19); plight(WARM, 20, 30, 4, 10, -19);
+  const wheelC = V(0.4, 8.6, -22.35);
+  for (const [radius, n, br] of [[6.35, 30, 0.15], [4.55, 22, 0.11]] as const) {
+    for (let i = 0; i < n; i++) {
+      const ang = (i / n) * Math.PI * 2 + radius;
+      const b = new THREE.Mesh(new THREE.SphereGeometry(br, 12, 10), bulbMats[i % bulbMats.length]);
+      b.position.set(wheelC.x + Math.cos(ang) * radius, wheelC.y + Math.sin(ang) * radius, wheelC.z);
+      b.layers.set(NOINK); root.add(b);
+      if (i % 3 === 0) { const h = makeHalo(bulbCols[i % bulbCols.length], 1.7, 0.65); h.position.copy(b.position); root.add(h); }
+    }
+  }
+  for (let i = 0; i < 8; i++) {
+    const ang = (i / 8) * Math.PI * 2 + 0.39;
+    const cab = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 10), bulbMats[0]);
+    cab.position.set(wheelC.x + Math.cos(ang) * 6.35, wheelC.y + Math.sin(ang) * 6.35 - 0.55, wheelC.z + 0.15);
+    cab.layers.set(NOINK); root.add(cab);
+    const h = makeHalo(WARM, 2.1, 0.7); h.position.copy(cab.position); root.add(h);
+  }
+  const hub = makeHalo(CYAN, 3.2, 0.8); hub.position.copy(wheelC); root.add(hub);
 
   put(placeReal(a, "genset", 1.3), 1.05, -0.7, -0.45);
   put(placeReal(a, "panel", 1.25), 1.6, -1.9, -0.25);
@@ -171,6 +192,26 @@ export function makePasarMalam(a: WAssets): World {
   fgBulb.position.set(1.2, 2.5, 2.4); fgBulb.layers.set(NOINK); root.add(fgBulb);
   const fgHalo = makeHalo(WARM, 1.1, 0.55); fgHalo.position.copy(fgBulb.position); root.add(fgHalo);
   thickCable([V(1.2, 4.2, 2.4), V(1.2, 2.6, 2.4)], 0.014, "#0c0c12");
+
+  // Foreground bottom fill: cable crossing + cover, crate/lantern left, coil/lantern/cone right
+  thickCable([V(-2.6, 0.07, 4.45), V(-1.1, 0.05, 3.85), V(0.45, 0.05, 4.25), V(2.4, 0.07, 3.6)], 0.055, "#101016");
+  thickCable([V(-2.4, 0.06, 3.55), V(-0.7, 0.05, 4.35), V(1.1, 0.05, 3.8), V(2.5, 0.06, 4.4)], 0.04, "#1c1c24");
+  const cover2 = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.11, 0.52),
+    new THREE.MeshStandardMaterial({ color: "#e8b91c", roughness: 0.55 }));
+  cover2.position.set(0.5, 0.055, 4.05); cover2.rotation.y = -0.22; cover2.castShadow = true; cover2.receiveShadow = true; root.add(cover2);
+  for (let i = 0; i < 4; i++) {
+    const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.115, 0.53),
+      new THREE.MeshStandardMaterial({ color: "#1c1c22", roughness: 0.6 }));
+    stripe.position.set(0.5 + (i - 1.5) * 0.42, 0.058, 4.05 + (i - 1.5) * 0.09); stripe.rotation.y = -0.22; root.add(stripe);
+  }
+  put(placeReal(a, "crate", 2.5), -1.95, 3.95, 0.55);
+  put(placeReal(a, "plasticCrate", 1.8), -1.35, 4.35, -0.4);
+  put(placeReal(a, "lantern", 1.35), -1.62, 3.6, 0.4, 0.92);
+  put(placeReal(a, "cableCoil", 1.6), 1.85, 3.85, 0.3);
+  put(placeReal(a, "lantern", 1.3), 1.32, 3.4, 1.1, 0.28);
+  put(placeReal(a, "cone", 1.45), 2.15, 3.15, 0.7);
+  put(placeReal(a, "jerrycan", 1.15), -2.25, 3.3, 0.9);
+  plight(WARM, 7, 8, -1.5, 1.25, 3.5); plight("#ffd9a0", 6, 8, 1.45, 0.8, 3.4); plight(CYAN, 3.5, 7, 0, 0.6, 4.2);
 
   const smoke = new Particles({ count: 70, box: [V(-3.1, 1.2, -5.5), V(-2.6, 4.2, -4.9)], vel: [0.1, 0.5, 0.04], jit: [0.08, 0.14, 0.05], size: 0.42, sizeJit: 0.35,
     color: "#b8b0c8", opacity: 0.05, mode: "dot", wobble: 0.35, additive: false, seed: 91, yFade: 1, grow: 1.5 });
