@@ -204,13 +204,13 @@ export function makePasarMalam(a: WAssets): World {
       new THREE.MeshStandardMaterial({ color: "#1c1c22", roughness: 0.6 }));
     stripe.position.set(0.45 + (i - 1.5) * 0.42, 0.058, 2.62 + (i - 1.5) * 0.09); stripe.rotation.y = -0.22; root.add(stripe);
   }
-  put(placeReal(a, "crate", 2.5), -2.0, 2.65, 0.55);
-  put(placeReal(a, "plasticCrate", 1.8), -1.42, 3.0, -0.4);
-  put(placeReal(a, "lantern", 1.35), -1.72, 2.38, 0.4, 0.92);
-  put(placeReal(a, "cableCoil", 1.6), 1.98, 2.6, 0.3);
-  put(placeReal(a, "lantern", 1.3), 1.48, 2.25, 1.1, 0.28);
-  put(placeReal(a, "cone", 1.45), 2.22, 2.05, 0.7);
-  put(placeReal(a, "jerrycan", 1.15), -2.32, 2.15, 0.9);
+  put(placeReal(a, "crate", 2.5), -1.58, 2.35, 0.55);
+  put(placeReal(a, "plasticCrate", 1.8), -1.15, 2.75, -0.4);
+  put(placeReal(a, "lantern", 1.5), -1.32, 2.08, 0.4, 0.95);
+  put(placeReal(a, "cableCoil", 1.7), 1.58, 2.35, 0.3);
+  put(placeReal(a, "lantern", 1.45), 1.22, 2.02, 1.1, 0.3);
+  put(placeReal(a, "cone", 1.45), 1.85, 1.95, 0.7);
+  put(placeReal(a, "jerrycan", 1.2), -1.88, 2.0, 0.9);
   plight(WARM, 7, 8, -1.6, 1.25, 2.3); plight("#ffd9a0", 6, 8, 1.5, 0.8, 2.2); plight(CYAN, 3.5, 7, 0, 0.6, 2.7);
 
   const smoke = new Particles({ count: 70, box: [V(-3.1, 1.2, -5.5), V(-2.6, 4.2, -4.9)], vel: [0.1, 0.5, 0.04], jit: [0.08, 0.14, 0.05], size: 0.42, sizeJit: 0.35,
