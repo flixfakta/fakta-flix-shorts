@@ -41,7 +41,7 @@ const Inner: React.FC<{ id: WorldId; assets: WAssets; t: number }> = ({ id, asse
   useEffect(() => () => fx.ink.dispose(), [fx]);
 
   const post = useMemo(() => (
-    <EffectComposer multisampling={0}>
+    <EffectComposer multisampling={4}>
       <primitive object={fx.ink} dispose={null} />
       <primitive object={fx.lens.pre} dispose={null} />
       <primitive object={fx.lens.main} dispose={null} />
