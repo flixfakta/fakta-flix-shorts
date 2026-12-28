@@ -9,7 +9,7 @@
 import { Pen, INK, SKIN, mul, blobPts, Blob } from "./toon";
 
 type P2 = [number, number];
-export type WorldOutfit = "jungle" | "general" | "noir" | "pirate" | "roman";
+export type WorldOutfit = "jungle" | "general" | "noir" | "pirate" | "roman" | "galih";
 export type Viseme = "_" | "A" | "O" | "E" | "S" | "M";
 
 export type WorldHeroOpts = {
@@ -54,7 +54,7 @@ export function drawWorldHero(p: Pen, o: WorldHeroOpts) {
   const lk = Math.max(-1, Math.min(1, look));
 
   // ---------------- legs + boots ----------------
-  const legCol = outfit === "general" ? "#2f3a22" : outfit === "noir" ? "#1d2230" : outfit === "roman" ? "#f3c9a0" : "#252936";
+  const legCol = outfit === "galih" ? "#1e3a6e" : outfit === "general" ? "#2f3a22" : outfit === "noir" ? "#1d2230" : outfit === "roman" ? "#f3c9a0" : "#252936";
   const legW = outfit === "general" ? 22 : 18;
   const drawBoot = (fx: number, fy: number, dir: number, ang = 0) => {
     p.rot = [rad(ang), fx, fy];
@@ -101,7 +101,7 @@ export function drawWorldHero(p: Pen, o: WorldHeroOpts) {
   // ---------------- behind the torso: scarf tail, pack, umbrella shaft ----------------
   const w1 = Math.sin(t * 8.5) * 22, w2 = Math.cos(t * 7.2) * 28;
   const scarfDir = o.scarfDir ?? -1; // fixed wind side: never flips when the head turns
-  if (outfit !== "general") {
+  if (outfit !== "general" && outfit !== "galih") {
     const len = outfit === "jungle" ? 0.55 : 1.0;
     const stx0 = 300 + scarfDir * 44, sty0 = chin + 28;
     const tail: P2[] = [
@@ -172,6 +172,15 @@ export function drawWorldHero(p: Pen, o: WorldHeroOpts) {
     const bs = gs > 0 ? lSh : rSh;
     handL = [300 - gs * 118, torsoBot - 92];
     drawArm([bs, [300 - gs * 168, chin + 130], handL], "#7a2c1e", 20);
+  } else if (outfit === "galih") {
+    // pointing arm toward the look side (white long sleeve), other arm resting down
+    const a = arm;
+    const sh = gs > 0 ? rSh : lSh;
+    handR = [300 + gs * lerp(150, 240, a), lerp(chin + 235, chin + 55, a) - tap * 14];
+    drawArm([sh, [300 + gs * lerp(175, 200, a), lerp(chin + 145, chin + 95, a)], handR], "#f5f2ea", 21);
+    const bs = gs > 0 ? lSh : rSh;
+    handL = [300 - gs * 138, chin + 245];
+    drawArm([bs, [300 - gs * 168, chin + 150], handL], "#f5f2ea", 21);
   } else {
     // umbrella hand raised beside the head (left), right hand in the coat pocket
     handL = [lerp(170, 176, arm), chin + 6];
@@ -279,6 +288,15 @@ export function drawWorldHero(p: Pen, o: WorldHeroOpts) {
       p.poly([[280, torsoBot - 58], [320, torsoBot - 58], [320, torsoBot - 22], [280, torsoBot - 22]], "#f2c84b", 6);
       p.poly([[290, torsoBot - 48], [310, torsoBot - 48], [310, torsoBot - 32], [290, torsoBot - 32]], "#3a2214", 0);
     });
+  } else if (outfit === "galih") {
+    // white long-sleeve shirt, black buttons down the front, chest pocket, dark blue trousers below the hem
+    p.gradFill(tp, "#fbf9f2", "#cfc9ba", light, 0.25);
+    p.clip(tp, () => {
+      p.stroke([[300, chin + 34], [300, torsoBot + 12]], 6, "#b9b2a0");
+      for (let k = 0; k < 4; k++) p.ell(300, chin + 78 + k * 40, 7, 7, "#1c1c22", 3);
+      p.poly([[232, chin + 84], [276, chin + 84], [276, chin + 128], [232, chin + 128]], "#f0ebdd", 6);
+      p.stroke([[190, torsoBot - 18], [410, torsoBot - 18]], 14, "#1e3a6e");
+    });
   } else {
     // trench coat: long, belted, wet sheen
     p.gradFill(tp, "#b79660", "#6b5233", light, 0.25);
@@ -311,7 +329,7 @@ export function drawWorldHero(p: Pen, o: WorldHeroOpts) {
       p.poly([[cx - 40, chin + 6], [cx + 40, chin + 6], [cx + 44 * 1, chin + 30], [cx - 44, chin + 30]].map(([x, y]) => [sgn > 0 ? x : x, y] as P2), "#e9bd3c", 8);
       for (let k = 0; k < 7; k++) p.stroke([[cx - 36 + k * 12, chin + 30], [cx - 36 + k * 12, chin + 48]], 5, "#d4a52a");
     }
-  } else {
+  } else if (outfit !== "galih") {
     const colPoly: P2[] = outfit === "jungle"
       ? [[232, chin - 2], [368, chin - 2], [352, chin + 40], [300, chin + 88], [248, chin + 40]]   // neck bandana
       : [[220, chin - 2], [380, chin - 2], [392, chin + 48], [208, chin + 48]];
@@ -368,6 +386,12 @@ export function drawWorldHero(p: Pen, o: WorldHeroOpts) {
     p.band([[hx + dx * 150, hy + dy * 150], [hx + dx * 172, hy + dy * 172]], "#8a5a1a", 32, 4, "butt");
     p.stroke([[hx + dx * 76 - dy * 6, hy + dy * 76 + dx * 6], [hx + dx * 146 - dy * 6, hy + dy * 146 + dx * 6]], 5, "#fff2c0");
     p.dot(hx, hy, 18, INK);
+  } else if (outfit === "galih") {
+    // pointing hand: skin blob + index finger toward the look side
+    const [hx, hy] = handR;
+    p.ell(hx, hy, 19, 21, SKIN, 8);
+    p.stroke([[hx + gs * 8, hy - 6], [hx + gs * 44, hy - 16]], 11, SKIN);
+    p.ell(handL[0], handL[1], 17, 19, SKIN, 8);
   } else {
     // umbrella: J-handle in the left fist beside the head, shaft straight up, canopy right over the cap
     const [hx, hy] = handL;
@@ -450,6 +474,18 @@ export function drawWorldHero(p: Pen, o: WorldHeroOpts) {
     // a small skull-and-bones shape on the crown is letters-free: just a white cockade disc
     p.ell(388, hc - 116, 15, 15, "#efe6d2", 5);
     goggles(hc - 70, 0.8);
+  } else if (outfit === "galih") {
+    // black hair cap + white headband with a white oval and small triangle in the centre (Galih's markers)
+    const hair: P2[] = [];
+    for (let i = 0; i <= 24; i++) { const a = Math.PI + (Math.PI * i) / 24; hair.push([300 + 122 * Math.cos(a), hc - 18 + 112 * Math.sin(a)]); }
+    hair.push([420, hc - 26], [300, hc - 44], [180, hc - 26]);
+    p.gradFill(hair, "#2b2320", "#120e0c", light, 0.2);
+    p.inkRing(hair, ow * 0.92, thick);
+    const band: P2[] = [[186, hc - 58], [414, hc - 58], [418, hc - 14], [182, hc - 14]];
+    p.gradFill(band, "#ffffff", "#d8d2c2", light, 0.2);
+    p.poly(band, null, 10);
+    p.ell(300, hc - 36, 30, 17, "#ffffff", 7);
+    p.poly([[300, hc - 47], [312, hc - 27], [288, hc - 27]], "#2b2320", 4);
   } else {
     // V2 aviator cap + goggles on the forehead
     const capPts: P2[] = [];

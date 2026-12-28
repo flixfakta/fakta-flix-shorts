@@ -1,0 +1,197 @@
+{
+ "models": [
+  {
+   "key": "ferris",
+   "source": "polypizza",
+   "id": "6CepsZjXBw",
+   "num": "1.6",
+   "height_m": 14
+  },
+  {
+   "key": "cagedLight",
+   "source": "polyhaven",
+   "id": "caged_hanging_light",
+   "num": "2.3"
+  },
+  {
+   "key": "securityLight",
+   "source": "polyhaven",
+   "id": "security_light",
+   "num": "2.5"
+  },
+  {
+   "key": "palm",
+   "source": "polypizza",
+   "id": "DsrrAYmucG",
+   "num": "3.7",
+   "height_m": 9
+  },
+  {
+   "key": "stall",
+   "source": "polypizza",
+   "id": "DGIM5HGISb",
+   "num": "4.1",
+   "height_m": 2.4
+  },
+  {
+   "key": "stallB",
+   "source": "polypizza",
+   "id": "hts7l0NZxW",
+   "num": "4.3",
+   "height_m": 2.4
+  },
+  {
+   "key": "gazebo",
+   "source": "polypizza",
+   "id": "xYZB1TmGMv",
+   "num": "5.4",
+   "height_m": 2.6
+  },
+  {
+   "key": "coffeeCart",
+   "source": "polyhaven",
+   "id": "CoffeeCart_01",
+   "num": "6.1"
+  },
+  {
+   "key": "cart",
+   "source": "polypizza",
+   "id": "l7bDe7ak6j",
+   "num": "6.7",
+   "height_m": 1.9
+  },
+  {
+   "key": "crate",
+   "source": "polyhaven",
+   "id": "wooden_crate_01",
+   "num": "8.1"
+  },
+  {
+   "key": "chair",
+   "source": "polyhaven",
+   "id": "plastic_monobloc_chair_01",
+   "num": "9.1"
+  },
+  {
+   "key": "barrel",
+   "source": "polyhaven",
+   "id": "Barrel_02",
+   "num": "10.2"
+  },
+  {
+   "key": "propane",
+   "source": "polypizza",
+   "id": "Fsk9PE6o74",
+   "num": "11.8",
+   "height_m": 0.6
+  },
+  {
+   "key": "jerrycan",
+   "source": "polyhaven",
+   "id": "metal_jerrycan",
+   "num": "11.3"
+  },
+  {
+   "key": "cardboard",
+   "source": "polyhaven",
+   "id": "cardboard_box_01",
+   "num": "12.1"
+  },
+  {
+   "key": "trashbag",
+   "source": "polyhaven",
+   "id": "trashbag",
+   "num": "13.1"
+  },
+  {
+   "key": "cone",
+   "source": "polypizza",
+   "id": "lAx8JytxGD",
+   "num": "14.3",
+   "height_m": 0.55
+  },
+  {
+   "key": "tableSet",
+   "source": "polyhaven",
+   "id": "outdoor_table_chair_set_01",
+   "num": "15.1"
+  },
+  {
+   "key": "genset",
+   "source": "polyhaven",
+   "id": "portable_generator",
+   "num": "17.1"
+  },
+  {
+   "key": "panel",
+   "source": "polyhaven",
+   "id": "utility_box_01",
+   "num": "18.1"
+  },
+  {
+   "key": "panelB",
+   "source": "polyhaven",
+   "id": "utility_box_02",
+   "num": "18.2"
+  },
+  {
+   "key": "cableCoil",
+   "source": "polyhaven",
+   "id": "garden_hose_wall_mounted_01",
+   "num": "19.2"
+  },
+  {
+   "key": "hangLamp",
+   "source": "polyhaven",
+   "id": "hanging_industrial_lamp",
+   "num": "20.1"
+  },
+  {
+   "key": "lantern",
+   "source": "polypizza",
+   "id": "CtHBJ1ufeW",
+   "num": "21.5",
+   "height_m": 0.45
+  },
+  {
+   "key": "flag",
+   "source": "polypizza",
+   "id": "FuOkF3WBrx",
+   "num": "22.5",
+   "height_m": 2.6
+  },
+  {
+   "key": "streetLamp",
+   "source": "polyhaven",
+   "id": "street_lamp_01",
+   "num": "23.2"
+  },
+  {
+   "key": "motorcycle",
+   "source": "polypizza",
+   "id": "j20srJUjpB",
+   "num": "24.1",
+   "height_m": 1.1
+  },
+  {
+   "key": "plasticCrate",
+   "source": "polyhaven",
+   "id": "plastic_crate_02",
+   "num": "25.4"
+  }
+ ],
+ "textures": [
+  {
+   "key": "mud",
+   "id": "brown_mud_02",
+   "res": "2k",
+   "repeat": 8
+  },
+  {
+   "key": "asphalt",
+   "id": "asphalt_02",
+   "res": "2k",
+   "repeat": 7
+  }
+ ]
+}
