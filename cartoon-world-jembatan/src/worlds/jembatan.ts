@@ -9,7 +9,7 @@ export const JEMBATAN_MODELS: string[] = [];
 export const JEMBATAN_TEX: string[] = [];
 
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
-const GALIH = V(4.6, 1.55, 3.4);
+const GALIH = V(5.2, 1.35, 5.2);
 
 type PersonOpts = {
   shirt: string; pants: string; skin?: string; hair?: string;
@@ -229,7 +229,7 @@ export function makeJembatan(_a: WAssets): World {
   });
   const sign = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 1.35),
     new THREE.MeshStandardMaterial({ map: signTex, roughness: 0.7 }));
-  sign.position.set(-1.5, DECK_Y + 0.52, 1.83); bridge.add(sign);
+  sign.position.set(2.2, DECK_Y + 0.52, 1.83); bridge.add(sign);
   // mouth stairs down to the crowd bank
   for (let i = 0; i < 4; i++) bridge.add(box(1.1, 0.34, 3.2, concrete, 12.4 + i * 0.95, DECK_Y - 0.35 - i * 0.42, 0));
   // dirt path from mouth toward foreground
@@ -337,12 +337,12 @@ export function makeJembatan(_a: WAssets): World {
   bush(-7.5, 6.5, 1.5, 51); bush(-11, 11, 1.9, 52); bush(3.2, -6.8, 1.3, 53); bush(12.5, 7.5, 1.6, 54);
   bush(-14, -4, 1.4, 55); bush(6.5, -12.5, 1.2, 56); bush(-3, 13.5, 2.1, 57); bush(15, 1, 1.4, 58);
   // foreground grass tufts (instanced cones, NOINK via scatter rule: small things get no outline)
-  const tuft = new THREE.InstancedMesh(new THREE.ConeGeometry(0.16, 0.62, 5), std("#6da344", 1, { flatShading: true }), 420);
+  const tuft = new THREE.InstancedMesh(new THREE.ConeGeometry(0.13, 0.4, 5), std("#7fae4c", 1, { flatShading: true }), 260);
   { const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
-    for (let i = 0; i < 420; i++) {
+    for (let i = 0; i < 260; i++) {
       const x = -20 + hash(i, 61) * 40, z = -16 + hash(i, 62) * 34;
       e.set((hash(i, 63) - 0.5) * 0.5, hash(i, 64) * 3, (hash(i, 65) - 0.5) * 0.5); q.setFromEuler(e);
-      const s = 0.7 + hash(i, 66) * 1.1;
+      const s = 0.55 + hash(i, 66) * 0.8;
       m4.compose(V(x, gy(x, z) + 0.26 * s, z), q, V(s, s, s)); tuft.setMatrixAt(i, m4);
     } }
   tuft.layers.set(NOINK); root.add(tuft);
@@ -378,17 +378,17 @@ export function makeJembatan(_a: WAssets): World {
     return m;
   };
   const galihTex = personTex("galih", { shirt: "#f7f3ea", pants: "#26355e", headband: true, saw: true, look: -0.75, expr: "focus" });
-  const galih = card(galihTex, 2.45, GALIH.x, GALIH.y, GALIH.z, 0.42);
+  const galih = card(galihTex, 2.9, GALIH.x, GALIH.y, GALIH.z, 0.42);
   const crowd: [PersonOpts, number, number, number][] = [
-    [{ shirt: "#3f7d5a", pants: "#4a3a2c", caping: true, look: -0.8, expr: "wow" }, 6.6, 2.2, 1.78],
-    [{ shirt: "#b04a3a", pants: "#333a44", look: -0.7, expr: "wow" }, 7.7, 3.6, 1.85],
-    [{ shirt: "#e8e0ce", pants: "#5e4a6e", hijab: "#7a8ba8", skirt: true, look: -0.65 }, 8.6, 2.4, 1.72],
-    [{ shirt: "#d9a03c", pants: "#3c4a3a", look: -0.75, expr: "wow" }, 9.4, 4.2, 1.8],
-    [{ shirt: "#4a6ea8", pants: "#2e3440", look: -0.6 }, 10.3, 2.8, 1.88],
-    [{ shirt: "#c97b9a", pants: "#6e3a4e", hijab: "#a85e7d", skirt: true, look: -0.7, expr: "wow" }, 11.1, 4.6, 1.7],
-    [{ shirt: "#5a8c4a", pants: "#4e4234", look: -0.8 }, 8.1, 5.6, 1.76],
-    [{ shirt: "#8c5aa8", pants: "#36303e", look: -0.55 }, 9.9, 6.2, 1.82],
-    [{ shirt: "#e0d6c2", pants: "#54432e", caping: true, look: -0.7 }, 11.8, 3.2, 1.74],
+    [{ shirt: "#3f7d5a", pants: "#4a3a2c", caping: true, look: -0.8, expr: "wow" }, 7.0, 4.6, 1.78],
+    [{ shirt: "#b04a3a", pants: "#333a44", look: -0.7, expr: "wow" }, 8.0, 6.0, 1.85],
+    [{ shirt: "#e8e0ce", pants: "#5e4a6e", hijab: "#7a8ba8", skirt: true, look: -0.65 }, 8.9, 4.8, 1.72],
+    [{ shirt: "#d9a03c", pants: "#3c4a3a", look: -0.75, expr: "wow" }, 9.6, 6.6, 1.8],
+    [{ shirt: "#4a6ea8", pants: "#2e3440", look: -0.6 }, 10.4, 5.2, 1.88],
+    [{ shirt: "#c97b9a", pants: "#6e3a4e", hijab: "#a85e7d", skirt: true, look: -0.7, expr: "wow" }, 11.2, 7.0, 1.7],
+    [{ shirt: "#5a8c4a", pants: "#4e4234", look: -0.8 }, 8.4, 8.0, 1.76],
+    [{ shirt: "#8c5aa8", pants: "#36303e", look: -0.55 }, 10.0, 8.6, 1.82],
+    [{ shirt: "#e0d6c2", pants: "#54432e", caping: true, look: -0.7 }, 11.9, 5.6, 1.74],
   ];
   const crowdMeshes = crowd.map(([o, x, z, h], i) =>
     card(personTex("warga" + i, o), h, x, Math.max(0.55, gy(x, z) + 0.55), z, 0.55 + (i % 3) * 0.14));
@@ -397,12 +397,12 @@ export function makeJembatan(_a: WAssets): World {
     root, fog, exposure: 1.06, bloom: { intensity: 0.32, threshold: 0.88, radius: 0.55 },
     update(t, cam) {
       const k = smoother(Math.min(1, t / 6));
-      cam.fov = lerp(47, 44, k); cam.near = 0.15; cam.far = 500; cam.updateProjectionMatrix();
-      cam.position.set(lerp(9.5, 8.6, k), lerp(8.6, 8.0, k), lerp(21.5, 20.2, k));
-      cam.lookAt(lerp(-2.6, -2.2, k), 1.7, -4.5);
+      cam.fov = lerp(56, 53, k); cam.near = 0.15; cam.far = 500; cam.updateProjectionMatrix();
+      cam.position.set(lerp(-1.5, -0.8, k), lerp(13.5, 12.8, k), lerp(27, 25.8, k));
+      cam.lookAt(lerp(0.4, 0.7, k), 1.2, -5);
       cam.rotateZ(0.008);
       rippleTex.offset.y = -t * 0.045;
-      galih.position.y = GALIH.y + 2.45 / 2 + 0.035 * Math.sin(t * 2.1);
+      galih.position.y = GALIH.y + 2.9 / 2 + 0.035 * Math.sin(t * 2.1);
       galih.rotation.z = 0.02 * Math.sin(t * 2.1);
       crowdMeshes.forEach((m, i) => { m.rotation.z = 0.014 * Math.sin(t * 1.7 + i * 1.3); });
       fogCards.forEach((f) => ((f.material as THREE.ShaderMaterial).uniforms.uTime.value = t));
