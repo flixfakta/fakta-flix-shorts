@@ -10,7 +10,7 @@ export const PASARMALAM_MODELS: string[] = [];
 export const PASARMALAM_TEX: string[] = [];
 
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
-const GALIH = V(2.9, 0, 3.6);
+const GALIH = V(2.35, 0, 4.6);
 
 type PersonOpts = {
   shirt: string; pants: string; skin?: string; hair?: string;
@@ -336,7 +336,7 @@ export function makePasarMalam(_a: WAssets): World {
   root.add(tube([V(1.9, 2.7, -3.0), V(3.8, 4.8, -6), V(6.8, 4.6, -8), V(8.6, 3.4, -8.4)], 0.07, cableMat));
   root.add(tube([V(1.6, 2.85, -3.1), V(0.2, 5.6, -8), V(-1.6, 7.0, -14), V(-2.2, 7.6, -18.4)], 0.06, cableMat));
   // cable ramp crossing the walkway
-  const ramp = box(3.4, 0.22, 0.85, std("#e8c93c", 0.8), 0.2, 0.16, 1.9); ramp.rotation.y = 0.5; root.add(ramp);
+  const ramp = box(3.6, 0.18, 0.8, std("#e8c93c", 0.8), 0.2, 0.12, 1.9); ramp.rotation.y = -0.46; root.add(ramp);
   root.add(tube([V(-1.6, 0.3, 0.9), V(0.2, 0.3, 1.9), V(2.0, 0.28, 2.9)], 0.085, cableMat));
 
   // ---------- THE dead bulb (hook evidence): big, dark, hanging by the panel ----------
@@ -370,10 +370,10 @@ export function makePasarMalam(_a: WAssets): World {
   const cone = new THREE.Mesh(new THREE.ConeGeometry(0.34, 0.85, 16), std("#e8641e", 0.7));
   cone.position.set(5.9, 0.44, 1.4); cone.castShadow = true; root.add(cone);
   root.add(box(0.72, 0.09, 0.72, std("#c94f14", 0.8), 5.9, 0.05, 1.4));
-  const tuft = new THREE.InstancedMesh(new THREE.ConeGeometry(0.13, 0.42, 5), std("#4c6636", 1, { flatShading: true }), 220);
+  const tuft = new THREE.InstancedMesh(new THREE.ConeGeometry(0.1, 0.3, 5), std("#4c6636", 1, { flatShading: true }), 130);
   { const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
-    for (let i = 0; i < 220; i++) {
-      const x = -16 + hash(i, 61) * 32, z = -14 + hash(i, 62) * 24;
+    for (let i = 0; i < 130; i++) {
+      const x = -16 + hash(i, 61) * 32, z = -14 + hash(i, 62) * 17;
       e.set((hash(i, 63) - 0.5) * 0.5, hash(i, 64) * 3, (hash(i, 65) - 0.5) * 0.5); q.setFromEuler(e);
       const s = 0.55 + hash(i, 66) * 0.85;
       m4.compose(V(x, 0.24 * s, z), q, V(s, s, s)); tuft.setMatrixAt(i, m4);
@@ -389,14 +389,14 @@ export function makePasarMalam(_a: WAssets): World {
   // ---------- people: Galih hero large, pointing at the genset; few visitors behind ----------
   const card = (tex: THREE.Texture, h: number, x: number, y: number, z: number, ry: number) => {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(h * 0.6, h),
-      new THREE.MeshLambertMaterial({ map: tex, alphaTest: 0.45, side: THREE.DoubleSide }));
+      new THREE.MeshLambertMaterial({ map: tex, emissive: "#ffffff", emissiveMap: tex, emissiveIntensity: 0.62, alphaTest: 0.45, side: THREE.DoubleSide }));
     m.position.set(x, y + h / 2, z); m.rotation.y = ry; m.layers.set(NOINK); m.renderOrder = 2;
     root.add(m);
     const blob = contactBlob(h * 0.74, 0.55); blob.position.set(x, y + 0.04, z); root.add(blob);
     return m;
   };
   const galihTex = personTex("galih-pm", { shirt: "#f7f3ea", pants: "#26355e", headband: true, point: true, look: -0.8, expr: "wow" });
-  const GALIH_H = 4.35;
+  const GALIH_H = 5.1;
   const galih = card(galihTex, GALIH_H, GALIH.x, 0, GALIH.z, 0.34);
   const visitors: [PersonOpts, number, number, number][] = [
     [{ shirt: "#b04a3a", pants: "#333a44", look: -0.5, expr: "wow" }, -6.9, -5.4, 2.5],
@@ -412,8 +412,8 @@ export function makePasarMalam(_a: WAssets): World {
     update(t, cam) {
       const k = smoother(Math.min(1, t / 6));
       cam.fov = lerp(60, 57, k); cam.near = 0.15; cam.far = 500; cam.updateProjectionMatrix();
-      cam.position.set(lerp(0.6, 0.9, k), lerp(3.6, 3.35, k), lerp(16.5, 15.4, k));
-      cam.lookAt(lerp(-0.4, -0.2, k), 2.9, -5);
+      cam.position.set(lerp(0.4, 0.7, k), lerp(3.1, 2.95, k), lerp(14.6, 13.8, k));
+      cam.lookAt(lerp(-0.5, -0.3, k), 3.1, -5);
       cam.rotateZ(0.006);
       wheelSpin.rotation.z = t * 0.11;
       genset.position.y = 0.16 + 0.012 * Math.sin(t * 31);
