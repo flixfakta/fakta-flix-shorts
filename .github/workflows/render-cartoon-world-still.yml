@@ -1,0 +1,47 @@
+name: Render Cartoon World Still
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  still:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: cartoon-world-neon
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: cartoon-world-neon/package-lock.json
+      - name: Install Chrome system libraries
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libnss3 libdbus-1-3 libatk1.0-0 libatk-bridge2.0-0 libcups2t64 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64 libpango-1.0-0 libcairo2
+      - name: Fetch CC0 assets
+        working-directory: cartoon-world-neon
+        run: time python3 -X utf8 tools/fetch_assets.py examples/neon.picks.json --to public/assets
+      - name: Install dependencies
+        working-directory: cartoon-world-neon
+        run: npm ci --no-audit --no-fund
+      - name: Ensure Remotion browser
+        working-directory: cartoon-world-neon
+        run: npx remotion browser ensure
+      - name: Render neon still t=3s
+        working-directory: cartoon-world-neon
+        run: |
+          mkdir -p out
+          echo '{"times":[3]}' > /tmp/props.json
+          time npx remotion render src/index.ts neon-stills out/neon --sequence --image-format=jpeg --props=/tmp/props.json --gl=swangle --timeout=180000
+          ls -lh out/neon/
+          cp out/neon/element-0.jpeg out/cartoon-world-neon-3s.jpg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cartoon-world-neon-3s
+          path: cartoon-world-neon/out/cartoon-world-neon-3s.jpg
+          if-no-files-found: error

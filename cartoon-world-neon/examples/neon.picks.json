@@ -1,0 +1,149 @@
+{
+ "models": [
+  {
+   "key": "apt",
+   "source": "polyhaven",
+   "id": "modular_urban_apartments_facade"
+  },
+  {
+   "key": "factory",
+   "source": "polyhaven",
+   "id": "modular_factory_facade"
+  },
+  {
+   "key": "fireEscape",
+   "source": "polyhaven",
+   "id": "modular_fire_escape"
+  },
+  {
+   "key": "aircon",
+   "source": "polyhaven",
+   "id": "exterior_aircon_unit"
+  },
+  {
+   "key": "wallLamp",
+   "source": "polyhaven",
+   "id": "industrial_wall_lamp"
+  },
+  {
+   "key": "securityLight",
+   "source": "polyhaven",
+   "id": "security_light"
+  },
+  {
+   "key": "cagedLight",
+   "source": "polyhaven",
+   "id": "caged_hanging_light"
+  },
+  {
+   "key": "trashbag",
+   "source": "polyhaven",
+   "id": "trashbag"
+  },
+  {
+   "key": "trash",
+   "source": "polyhaven",
+   "id": "metal_trash_can"
+  },
+  {
+   "key": "cardboard",
+   "source": "polyhaven",
+   "id": "cardboard_box_01"
+  },
+  {
+   "key": "barrelStove",
+   "source": "polyhaven",
+   "id": "barrel_stove"
+  },
+  {
+   "key": "hydrant",
+   "source": "polyhaven",
+   "id": "fire_hydrant"
+  },
+  {
+   "key": "manhole",
+   "source": "polyhaven",
+   "id": "water_manhole_cover"
+  },
+  {
+   "key": "utilbox",
+   "source": "polyhaven",
+   "id": "utility_box_01"
+  },
+  {
+   "key": "utilbox2",
+   "source": "polyhaven",
+   "id": "utility_box_02"
+  },
+  {
+   "key": "carSedan",
+   "source": "polypizza",
+   "id": "Cz6yDaUcM9",
+   "height_m": 1.5
+  },
+  {
+   "key": "carSuv",
+   "source": "polypizza",
+   "id": "xsMtZhBkxL",
+   "height_m": 1.5
+  },
+  {
+   "key": "carSedanB",
+   "source": "polypizza",
+   "id": "unqqkULtRU",
+   "height_m": 1.5
+  },
+  {
+   "key": "carSport",
+   "source": "polypizza",
+   "id": "1mkmFkAz5v",
+   "height_m": 1.5
+  },
+  {
+   "key": "taxi",
+   "source": "polypizza",
+   "id": "x43lOScTpN",
+   "height_m": 1.6
+  },
+  {
+   "key": "shutterDoor",
+   "source": "polyhaven",
+   "id": "rollershutter_door"
+  },
+  {
+   "key": "rat",
+   "source": "polyhaven",
+   "id": "street_rat"
+  },
+  {
+   "key": "ductRound",
+   "source": "polyhaven",
+   "id": "modular_airduct_circular_01"
+  },
+  {
+   "key": "pipes",
+   "source": "polyhaven",
+   "id": "modular_pipes"
+  }
+ ],
+ "textures": [
+  {
+   "key": "asphalt",
+   "id": "asphalt_02",
+   "res": "2k",
+   "repeat": 7
+  },
+  {
+   "key": "cobble",
+   "id": "cobblestone_floor_04",
+   "res": "2k",
+   "repeat": 6
+  },
+  {
+   "key": "conc",
+   "id": "concrete_floor_worn_001",
+   "res": "2k",
+   "repeat": 10
+  }
+ ]
+}
