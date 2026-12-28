@@ -14,6 +14,7 @@ import { LensBlur } from "./kit/lensblur";
 import { renderDpr } from "./kit/dpr";
 import { FPS, loadWorldAssets, World, WAssets, faceHalos } from "./kit/worldsKit";
 import { WORLDS, WorldId } from "./worlds";
+import { CUES } from "./cues";
 
 const makeBloom = (w: World) => {
   const b = new BloomEffect({
@@ -40,7 +41,7 @@ const Inner: React.FC<{ id: WorldId; assets: WAssets; t: number }> = ({ id, asse
   useEffect(() => () => fx.ink.dispose(), [fx]);
 
   const post = useMemo(() => (
-    <EffectComposer multisampling={4}>
+    <EffectComposer multisampling={0}>
       <primitive object={fx.ink} dispose={null} />
       <primitive object={fx.lens.pre} dispose={null} />
       <primitive object={fx.lens.main} dispose={null} />
@@ -77,6 +78,8 @@ export const WorldScene: React.FC<{ id: WorldId; sampleTimes?: number[] }> = ({ 
   useEffect(() => { loadWorldAssets(WORLDS[id].models, WORLDS[id].tex).then((a) => { setAssets(a); continueRender(handle); }); }, [handle, id]);
   if (!assets) return null;
   const t = sampleTimes ? sampleTimes[Math.min(sampleTimes.length - 1, f)] : f / FPS;
+  const cue = sampleTimes ? undefined : CUES.find((c) => t >= c.start && t < c.end + 0.12);
+  const cueWords = cue ? cue.text.split(" ") : [];
   return (
     <AbsoluteFill style={{ background: "#0b0d14" }}>
       <ThreeCanvas
@@ -89,6 +92,13 @@ export const WorldScene: React.FC<{ id: WorldId; sampleTimes?: number[] }> = ({ 
       >
         <Inner id={id} assets={assets} t={t} />
       </ThreeCanvas>
+      {cue && (
+        <div style={{ position: "absolute", left: 0, right: 0, bottom: 150, textAlign: "center", fontFamily: "Arial Black, Arial, sans-serif", fontWeight: 900, fontSize: 44, lineHeight: 1.15, padding: "0 36px" }}>
+          {cueWords.map((w, i) => (
+            <span key={i} style={{ color: i === cueWords.length - 1 ? "#ffb02e" : "#ffffff", textShadow: "3px 3px 0 #000, -3px 3px 0 #000, 3px -3px 0 #000, -3px -3px 0 #000, 0 4px 0 #000" }}>{w}{i < cueWords.length - 1 ? " " : ""}</span>
+          ))}
+        </div>
+      )}
     </AbsoluteFill>
   );
 };
