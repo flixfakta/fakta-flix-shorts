@@ -16,10 +16,11 @@ import { FPS, loadWorldAssets, World, WAssets, faceHalos } from "./kit/worldsKit
 import { WORLDS, WorldId } from "./worlds";
 import { CUES } from "./cues";
 
+const LITE = (getInputProps() as { post?: { lite?: boolean } }).post?.lite === true;
 const makeBloom = (w: World) => {
   const b = new BloomEffect({
     blendFunction: BlendFunction.ADD, intensity: w.bloom.intensity, luminanceThreshold: w.bloom.threshold,
-    luminanceSmoothing: 0.25, mipmapBlur: true, levels: 6, radius: w.bloom.radius ?? 0.62,
+    luminanceSmoothing: 0.25, mipmapBlur: true, levels: LITE ? 3 : 6, radius: w.bloom.radius ?? 0.62,
   });
   const mip = b.mipmapBlurPass, setSize = mip.setSize.bind(mip);
   mip.setSize = (w2: number, h: number) => setSize(720, Math.round((720 * h) / Math.max(w2, 1)));
@@ -43,8 +44,8 @@ const Inner: React.FC<{ id: WorldId; assets: WAssets; t: number }> = ({ id, asse
   const post = useMemo(() => (
     <EffectComposer multisampling={4}>
       <primitive object={fx.ink} dispose={null} />
-      <primitive object={fx.lens.pre} dispose={null} />
-      <primitive object={fx.lens.main} dispose={null} />
+      {!LITE && <primitive object={fx.lens.pre} dispose={null} />}
+      {!LITE && <primitive object={fx.lens.main} dispose={null} />}
       <primitive object={fx.bloom} dispose={null} />
       <primitive object={fx.tone} dispose={null} />
       <primitive object={fx.vig} dispose={null} />
