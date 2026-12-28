@@ -104,7 +104,7 @@ export function makePasarMalam(a: WAssets): World {
     root.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 40, 0.018, 5), cableMat));
     for (let i = 0; i < n; i++) {
       const p = curve.getPointAt((i + 0.5) / n);
-      const isDark = z === -1.6 && i === n - 2;
+      const isDark = z === -4.6 && i === 5;
       const b = new THREE.Mesh(new THREE.SphereGeometry(isDark ? 0.17 : 0.085, 16, 12), isDark ? darkBulbMat : bulbMats[i % bulbMats.length]);
       b.position.copy(p).add(V(0, -0.13, 0)); b.layers.set(NOINK); root.add(b);
       if (!isDark && z >= -4.6 && i % 3 === 0) { const h = makeHalo(bulbCols[i % bulbCols.length], 0.85, 0.5); h.position.copy(b.position); root.add(h); }
@@ -165,12 +165,12 @@ export function makePasarMalam(a: WAssets): World {
   put(placeReal(a, "cagedLight", 1), -2.5, -6.8, 0.4, 2.2);
   put(placeReal(a, "hangLamp", 0.8), 2.7, -8.2, 0, 1.7);
 
-  put(placeReal(a, "crate", 1.9), -1.7, 2.6, 0.5); put(placeReal(a, "cone", 1.25), 1.75, 2.2, 0.8); put(placeReal(a, "flag", 1.15), -2.05, 1.2, 0.35);
+  put(placeReal(a, "crate", 1.9), -1.45, 2.7, 0.5); put(placeReal(a, "cone", 1.25), 1.5, 2.4, 0.8); put(placeReal(a, "flag", 1.15), -2.05, 1.2, 0.35);
   put(placeReal(a, "trashbag", 1.2), -2.3, 1.7, 1.1);
   const fgBulb = new THREE.Mesh(new THREE.SphereGeometry(0.09, 14, 10), bulbMats[0]);
-  fgBulb.position.set(1.45, 2.75, 2.1); fgBulb.layers.set(NOINK); root.add(fgBulb);
+  fgBulb.position.set(1.2, 2.5, 2.4); fgBulb.layers.set(NOINK); root.add(fgBulb);
   const fgHalo = makeHalo(WARM, 1.1, 0.55); fgHalo.position.copy(fgBulb.position); root.add(fgHalo);
-  thickCable([V(1.45, 4.4, 2.1), V(1.45, 2.85, 2.1)], 0.014, "#0c0c12");
+  thickCable([V(1.2, 4.2, 2.4), V(1.2, 2.6, 2.4)], 0.014, "#0c0c12");
 
   const smoke = new Particles({ count: 70, box: [V(-3.1, 1.2, -5.5), V(-2.6, 4.2, -4.9)], vel: [0.1, 0.5, 0.04], jit: [0.08, 0.14, 0.05], size: 0.42, sizeJit: 0.35,
     color: "#b8b0c8", opacity: 0.05, mode: "dot", wobble: 0.35, additive: false, seed: 91, yFade: 1, grow: 1.5 });
@@ -195,7 +195,7 @@ export function makePasarMalam(a: WAssets): World {
       RIM.uTopTint.value.set(0.95, 0.8, 0.6); RIM.uBotTint.value.set(0.4, 0.4, 0.55);
 
       const k = smoother(Math.min(1, t / 6));
-      cam.fov = lerp(52, 48, k); cam.near = 0.12; cam.far = 400; cam.updateProjectionMatrix();
+      cam.fov = lerp(52, 48, k); cam.near = 0.12; cam.far = 600; cam.updateProjectionMatrix();
       cam.position.set(lerp(0.35, 0.05, k), lerp(1.55, 1.42, k), lerp(5.7, 4.9, k));
       tmp.set(lerp(0.05, -0.1, k), lerp(1.55, 1.45, k), -1.4);
       cam.lookAt(tmp);
