@@ -48,7 +48,7 @@ jobs:
         working-directory: cartoon-world-pasarmalam
         run: |
           mkdir -p out
-          echo "{\"post\":{\"dpr\":${{ inputs.dpr }}}" > /tmp/props.json
+          printf '{\"post\":{\"dpr\":%s}}' "${{ inputs.dpr }}" > /tmp/props.json
           time npx remotion render src/index.ts pasarmalam out/shot.mp4 --codec=h264 --crf=18 --muted --frames=${{ inputs.frames }} --props=/tmp/props.json --gl=swangle --timeout=900000 --concurrency=2
           ls -lh out/shot.mp4
       - uses: actions/upload-artifact@v4
