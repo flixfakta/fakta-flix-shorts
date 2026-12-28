@@ -1,0 +1,58 @@
+name: Render Cartoon World Pasar Malam Video
+on:
+  workflow_dispatch:
+    inputs:
+      frames:
+        description: "frame range a-b"
+        default: "0-24"
+      dpr:
+        description: "render dpr"
+        default: "1"
+      name:
+        description: "artifact name"
+        default: "pasarmalam-test"
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: cartoon-world-pasarmalam
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: cartoon-world-pasarmalam/package-lock.json
+      - name: Install Chrome system libraries
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libnss3 libdbus-1-3 libatk1.0-0 libatk-bridge2.0-0 libcups2t64 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64 libpango-1.0-0 libcairo2
+      - name: Fetch CC0 assets (skill picks)
+        working-directory: cartoon-world-pasarmalam
+        run: |
+          python3 -X utf8 tools/fetch_assets.py examples/pasarmalam.picks.json --to public/assets
+          python3 -c "import json; m=json.load(open('public/assets/manifest.json')); m['models'].update(json.load(open('examples/pp-manifest.json'))); json.dump(m,open('public/assets/manifest.json','w'),indent=1)"
+      - name: Install dependencies
+        working-directory: cartoon-world-pasarmalam
+        run: npm ci --no-audit --no-fund
+      - name: Typecheck
+        working-directory: cartoon-world-pasarmalam
+        run: npx tsc --noEmit
+      - name: Ensure Remotion browser
+        working-directory: cartoon-world-pasarmalam
+        run: npx remotion browser ensure
+      - name: Render frames
+        working-directory: cartoon-world-pasarmalam
+        run: |
+          mkdir -p out
+          echo "{\"post\":{\"dpr\":${{ inputs.dpr }}}" > /tmp/props.json
+          time npx remotion render src/index.ts pasarmalam out/shot.mp4 --codec=h264 --crf=18 --muted --frames=${{ inputs.frames }} --props=/tmp/props.json --gl=swangle --timeout=900000 --concurrency=2
+          ls -lh out/shot.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.name }}
+          path: cartoon-world-pasarmalam/out/shot.mp4
+          if-no-files-found: error
