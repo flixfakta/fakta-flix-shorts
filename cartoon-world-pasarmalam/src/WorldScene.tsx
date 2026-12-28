@@ -73,7 +73,7 @@ const Inner: React.FC<{ id: WorldId; assets: WAssets; t: number }> = ({ id, asse
 export const WorldScene: React.FC<{ id: WorldId; sampleTimes?: number[] }> = ({ id, sampleTimes }) => {
   const f = useCurrentFrame();
   const [assets, setAssets] = useState<WAssets | null>(null);
-  const [handle] = useState(() => delayRender("world assets " + id, { timeoutInMilliseconds: 170000 }));
+  const [handle] = useState(() => delayRender("world assets " + id, { timeoutInMilliseconds: 600000 }));
   useEffect(() => { loadWorldAssets(WORLDS[id].models, WORLDS[id].tex).then((a) => { setAssets(a); continueRender(handle); }); }, [handle, id]);
   if (!assets) return null;
   const t = sampleTimes ? sampleTimes[Math.min(sampleTimes.length - 1, f)] : f / FPS;

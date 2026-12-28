@@ -1,0 +1,46 @@
+{
+ "ferris": {
+  "path": "assets/pp/ferris.glb",
+  "height_m": 14
+ },
+ "palm": {
+  "path": "assets/pp/palm.glb",
+  "height_m": 9
+ },
+ "stall": {
+  "path": "assets/pp/stall.glb",
+  "height_m": 2.4
+ },
+ "stallB": {
+  "path": "assets/pp/stallB.glb",
+  "height_m": 2.4
+ },
+ "gazebo": {
+  "path": "assets/pp/gazebo.glb",
+  "height_m": 2.6
+ },
+ "cart": {
+  "path": "assets/pp/cart.glb",
+  "height_m": 1.9
+ },
+ "propane": {
+  "path": "assets/pp/propane.glb",
+  "height_m": 0.6
+ },
+ "cone": {
+  "path": "assets/pp/cone.glb",
+  "height_m": 0.55
+ },
+ "lantern": {
+  "path": "assets/pp/lantern.glb",
+  "height_m": 0.45
+ },
+ "flag": {
+  "path": "assets/pp/flag.glb",
+  "height_m": 2.6
+ },
+ "motorcycle": {
+  "path": "assets/pp/motorcycle.glb",
+  "height_m": 1.1
+ }
+}
