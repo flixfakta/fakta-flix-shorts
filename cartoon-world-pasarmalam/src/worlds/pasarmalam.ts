@@ -29,7 +29,7 @@ export function makePasarMalam(a: WAssets): World {
 
   const hemi = new THREE.HemisphereLight("#3d4a8a", "#1c130e", 0.55);
   const moon = new THREE.DirectionalLight("#7d92e8", 0.45);
-  moon.position.set(-10, 26, 8); moon.castShadow = true; moon.shadow.mapSize.set(1024, 1024);
+  moon.position.set(-10, 26, 8); moon.castShadow = false; moon.shadow.mapSize.set(1024, 1024);
   Object.assign(moon.shadow.camera, { left: -18, right: 18, top: 18, bottom: -18, near: 1, far: 80 });
   moon.shadow.bias = -0.0005;
   root.add(hemi, moon, moon.target);
@@ -42,7 +42,7 @@ export function makePasarMalam(a: WAssets): World {
   plight(MAGENTA, 6, 16, 3.5, 5, -16);
 
   a.tex.asphaltDiff.repeat.set(4, 12); a.tex.asphaltNor.repeat.set(4, 12);
-  const wet = new WetGround([11, 44], a.tex.asphaltDiff, a.tex.asphaltNor, 1024);
+  const wet = new WetGround([11, 44], a.tex.asphaltDiff, a.tex.asphaltNor, 256);
   wet.mesh.position.set(0, 0, -14); wet.uni.uPuddle.value = 0.68; wet.uni.uPuddleScale.value = 0.3; wet.uni.uDark.value = 0.4;
   root.add(wet.mesh);
   a.tex.mudDiff.repeat.set(6, 16); a.tex.mudNor.repeat.set(6, 16);
