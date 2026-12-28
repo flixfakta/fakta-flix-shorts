@@ -194,24 +194,24 @@ export function makePasarMalam(a: WAssets): World {
   thickCable([V(1.2, 4.2, 2.4), V(1.2, 2.6, 2.4)], 0.014, "#0c0c12");
 
   // Foreground bottom fill: cable crossing + cover, crate/lantern left, coil/lantern/cone right
-  thickCable([V(-2.6, 0.07, 4.45), V(-1.1, 0.05, 3.85), V(0.45, 0.05, 4.25), V(2.4, 0.07, 3.6)], 0.055, "#101016");
-  thickCable([V(-2.4, 0.06, 3.55), V(-0.7, 0.05, 4.35), V(1.1, 0.05, 3.8), V(2.5, 0.06, 4.4)], 0.04, "#1c1c24");
+  thickCable([V(-2.7, 0.07, 2.95), V(-1.1, 0.05, 2.45), V(0.45, 0.05, 2.8), V(2.5, 0.07, 2.35)], 0.055, "#101016");
+  thickCable([V(-2.5, 0.06, 2.25), V(-0.7, 0.05, 2.95), V(1.1, 0.05, 2.5), V(2.6, 0.06, 3.0)], 0.04, "#1c1c24");
   const cover2 = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.11, 0.52),
     new THREE.MeshStandardMaterial({ color: "#e8b91c", roughness: 0.55 }));
-  cover2.position.set(0.5, 0.055, 4.05); cover2.rotation.y = -0.22; cover2.castShadow = true; cover2.receiveShadow = true; root.add(cover2);
+  cover2.position.set(0.45, 0.055, 2.62); cover2.rotation.y = -0.22; cover2.castShadow = true; cover2.receiveShadow = true; root.add(cover2);
   for (let i = 0; i < 4; i++) {
     const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.115, 0.53),
       new THREE.MeshStandardMaterial({ color: "#1c1c22", roughness: 0.6 }));
-    stripe.position.set(0.5 + (i - 1.5) * 0.42, 0.058, 4.05 + (i - 1.5) * 0.09); stripe.rotation.y = -0.22; root.add(stripe);
+    stripe.position.set(0.45 + (i - 1.5) * 0.42, 0.058, 2.62 + (i - 1.5) * 0.09); stripe.rotation.y = -0.22; root.add(stripe);
   }
-  put(placeReal(a, "crate", 2.5), -1.95, 3.95, 0.55);
-  put(placeReal(a, "plasticCrate", 1.8), -1.35, 4.35, -0.4);
-  put(placeReal(a, "lantern", 1.35), -1.62, 3.6, 0.4, 0.92);
-  put(placeReal(a, "cableCoil", 1.6), 1.85, 3.85, 0.3);
-  put(placeReal(a, "lantern", 1.3), 1.32, 3.4, 1.1, 0.28);
-  put(placeReal(a, "cone", 1.45), 2.15, 3.15, 0.7);
-  put(placeReal(a, "jerrycan", 1.15), -2.25, 3.3, 0.9);
-  plight(WARM, 7, 8, -1.5, 1.25, 3.5); plight("#ffd9a0", 6, 8, 1.45, 0.8, 3.4); plight(CYAN, 3.5, 7, 0, 0.6, 4.2);
+  put(placeReal(a, "crate", 2.5), -2.0, 2.65, 0.55);
+  put(placeReal(a, "plasticCrate", 1.8), -1.42, 3.0, -0.4);
+  put(placeReal(a, "lantern", 1.35), -1.72, 2.38, 0.4, 0.92);
+  put(placeReal(a, "cableCoil", 1.6), 1.98, 2.6, 0.3);
+  put(placeReal(a, "lantern", 1.3), 1.48, 2.25, 1.1, 0.28);
+  put(placeReal(a, "cone", 1.45), 2.22, 2.05, 0.7);
+  put(placeReal(a, "jerrycan", 1.15), -2.32, 2.15, 0.9);
+  plight(WARM, 7, 8, -1.6, 1.25, 2.3); plight("#ffd9a0", 6, 8, 1.5, 0.8, 2.2); plight(CYAN, 3.5, 7, 0, 0.6, 2.7);
 
   const smoke = new Particles({ count: 70, box: [V(-3.1, 1.2, -5.5), V(-2.6, 4.2, -4.9)], vel: [0.1, 0.5, 0.04], jit: [0.08, 0.14, 0.05], size: 0.42, sizeJit: 0.35,
     color: "#b8b0c8", opacity: 0.05, mode: "dot", wobble: 0.35, additive: false, seed: 91, yFade: 1, grow: 1.5 });
