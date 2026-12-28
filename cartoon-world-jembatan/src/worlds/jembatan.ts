@@ -148,11 +148,18 @@ export function makeJembatan(_a: WAssets): World {
     }
     for (let i = 0; i < 26; i++) { g.fillStyle = "rgba(190,170,100,0.20)"; g.beginPath(); g.ellipse(hash(i, 5) * 512, hash(i, 6) * 512, 26 + hash(i, 7) * 46, 12 + hash(i, 8) * 20, hash(i, 9) * 3, 0, 7); g.fill(); }
   }, 14, 14);
+  const riverSamples: [number, number][] = [];
+  { const c0 = new THREE.CatmullRomCurve3([V(-26, 0, 20), V(-17, 0, 10), V(-10.5, 0, 2), V(-5.5, 0, -4.5), V(1.5, 0, -11), V(9, 0, -18), V(16, 0, -27), V(22, 0, -38)]);
+    for (let i = 0; i <= 60; i++) { const q = c0.getPoint(i / 60); riverSamples.push([q.x, q.z]); } }
   const groundH = (x: number, z: number) => {
     let h = 0;
     h += Math.max(0, (-z - 7)) * 0.16;                    // far slope up
     h += Math.max(0, (z - 9)) * -0.10;                    // foreground falls
     h += 0.35 * Math.sin(x * 0.16) * Math.cos(z * 0.13);
+    let dMin = 1e9;
+    for (const [sx, sz] of riverSamples) { const d = (x - sx) * (x - sx) + (z - sz) * (z - sz); if (d < dMin) dMin = d; }
+    const d = Math.sqrt(dMin);
+    if (d < 7) h = Math.min(h, -0.55 + Math.max(0, d - 3.4) * 0.55);  // carve the river channel
     return h;
   };
   const terrGeo = new THREE.PlaneGeometry(110, 95, 72, 60);
@@ -191,8 +198,8 @@ export function makeJembatan(_a: WAssets): World {
     geo.setIndex(idx); geo.computeVertexNormals();
     const m = new THREE.Mesh(geo, mat); m.receiveShadow = true; return m;
   };
-  root.add(ribbon(4.6, 0.06, std("#9a6b42", 1)));                                     // muddy banks
-  const water = ribbon(3.9, 0.22, new THREE.MeshStandardMaterial({ map: rippleTex, roughness: 0.18, metalness: 0.25 }));
+  root.add(ribbon(4.7, -0.02, std("#9a6b42", 1)));                                     // muddy banks
+  const water = ribbon(4.0, 0.14, new THREE.MeshStandardMaterial({ map: rippleTex, roughness: 0.18, metalness: 0.25 }));
   root.add(water);
   // rocks along banks
   const rockMat = std("#8d8578", 0.95, { flatShading: true });
@@ -286,7 +293,7 @@ export function makeJembatan(_a: WAssets): World {
 
   // ---------- rice fields (left far bank) ----------
   const sawahCols = ["#b9c94e", "#a3bd42", "#cdd45e"];
-  [[-19.5, -13.5, 8.5, 5.5, 0.22], [-12.5, -10.5, 7, 4.6, 0.3], [-22, -19, 9, 6, 0.15]].forEach(([x, z, w, d, r], i) => {
+  [[-17.5, -12.5, 8.5, 5.5, 0.22], [-13.5, -8.5, 6.5, 4.2, 0.3], [-21, -18, 9, 6, 0.15]].forEach(([x, z, w, d, r], i) => {
     const f = new THREE.Group(); f.position.set(x, gy(x, z) + 0.14, z); f.rotation.y = r;
     const bed = box(w, 0.22, d, std(sawahCols[i % 3], 1), 0, 0, 0); f.add(bed);
     for (let k = 0; k < 7; k++) f.add(box(w * 0.96, 0.1, 0.16, std("#7d9c3a", 1), 0, 0.14, -d / 2 + (k + 0.5) * (d / 7)));
@@ -307,10 +314,10 @@ export function makeJembatan(_a: WAssets): World {
       seg.castShadow = true; gPalm.add(seg);
     }
     for (let i = 0; i < 11; i++) {
-      const frond = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 0.55, 6, 1), leafMat);
+      const frond = new THREE.Mesh(new THREE.PlaneGeometry(3.9, 0.36, 6, 1), leafMat);
       const pp = frond.geometry.attributes.position;
-      for (let j = 0; j < pp.count; j++) { const fx = pp.getX(j); pp.setY(j, pp.getY(j) * (1 - Math.abs(fx) / 2.2) - Math.max(0, fx) * Math.max(0, fx) * 0.16); }
-      frond.geometry.translate(1.7, 0, 0); frond.geometry.computeVertexNormals();
+      for (let j = 0; j < pp.count; j++) { const fx = pp.getX(j); pp.setY(j, pp.getY(j) * (1 - Math.abs(fx) / 2.4) - Math.max(0, fx) * Math.max(0, fx) * 0.30); }
+      frond.geometry.translate(1.95, 0, 0); frond.geometry.computeVertexNormals();
       const holder = new THREE.Group(); holder.position.set(px, py + 0.1, 0);
       holder.rotation.y = (i / 11) * Math.PI * 2 + hash(i, x) * 0.4;
       frond.rotation.z = 0.5 - hash(i, z) * 0.35; frond.castShadow = true;
@@ -334,8 +341,8 @@ export function makeJembatan(_a: WAssets): World {
     }
     root.add(gBush);
   };
-  bush(-7.5, 6.5, 1.5, 51); bush(-11, 11, 1.9, 52); bush(3.2, -6.8, 1.3, 53); bush(12.5, 7.5, 1.6, 54);
-  bush(-14, -4, 1.4, 55); bush(6.5, -12.5, 1.2, 56); bush(-3, 13.5, 2.1, 57); bush(15, 1, 1.4, 58);
+  bush(-7.5, 6.5, 1.5, 51); bush(-12.5, 11, 1.4, 52); bush(3.2, -6.8, 1.3, 53); bush(12.5, 7.5, 1.6, 54);
+  bush(-14, -4, 1.4, 55); bush(6.5, -12.5, 1.2, 56); bush(-6.5, 15.5, 1.3, 57); bush(15, 1, 1.4, 58);
   // foreground grass tufts (instanced cones, NOINK via scatter rule: small things get no outline)
   const tuft = new THREE.InstancedMesh(new THREE.ConeGeometry(0.13, 0.4, 5), std("#7fae4c", 1, { flatShading: true }), 260);
   { const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
@@ -397,9 +404,9 @@ export function makeJembatan(_a: WAssets): World {
     root, fog, exposure: 1.06, bloom: { intensity: 0.32, threshold: 0.88, radius: 0.55 },
     update(t, cam) {
       const k = smoother(Math.min(1, t / 6));
-      cam.fov = lerp(56, 53, k); cam.near = 0.15; cam.far = 500; cam.updateProjectionMatrix();
-      cam.position.set(lerp(-1.5, -0.8, k), lerp(13.5, 12.8, k), lerp(27, 25.8, k));
-      cam.lookAt(lerp(0.4, 0.7, k), 1.2, -5);
+      cam.fov = lerp(60, 57, k); cam.near = 0.15; cam.far = 500; cam.updateProjectionMatrix();
+      cam.position.set(lerp(2.2, 2.8, k), lerp(10.5, 10.0, k), lerp(21.5, 20.4, k));
+      cam.lookAt(lerp(0.8, 1.1, k), 1.0, -4.5);
       cam.rotateZ(0.008);
       rippleTex.offset.y = -t * 0.045;
       galih.position.y = GALIH.y + 2.9 / 2 + 0.035 * Math.sin(t * 2.1);
